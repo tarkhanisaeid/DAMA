@@ -231,8 +231,7 @@ def header(prefix, active=""):
     return f'''<header class="site-header">
   <div class="container site-header__bar">
     <a class="brand" href="{prefix}index.html" aria-label="DAMA — صفحهٔ اصلی">
-      <span class="brand__mark">DAMA</span>
-      <span class="brand__txt">DAMA GROUP<small>زیست‌بوم صنایع خلاق</small></span>
+      <img class="brand__logo" src="{prefix}assets/brand/dama-logo-horizontal-black.png" alt="DAMA — Ai-Augmented Crowd Creative" width="176">
     </a>
     <nav class="nav" aria-label="منوی اصلی">{nav_items(prefix, active)}</nav>
     <div class="header-actions">
@@ -256,7 +255,7 @@ def footer(prefix):
     return f'''<footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand"><span class="brand__mark">DAMA</span><span>DAMA GROUP</span></div>
+      <div class="footer-brand"><img class="brand__logo" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="DAMA" width="196"></div>
       <p style="font-size:.9rem;max-width:34ch;color:#aebccd">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
       <a class="btn btn--gold" style="margin-top:8px" href="{prefix}up/index.html">وب‌سایت DAMA UP</a>
     </div>
@@ -293,8 +292,10 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots=""):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="{prefix}assets/brand/og-default.png">
 {"" if not robots else "<meta name=\"robots\" content=\"noindex, nofollow\">"}
 <link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="{prefix}assets/brand/favicon.png" type="image/png">
 <link rel="stylesheet" href="{prefix}assets/css/main.css">
 </head>
 <body class="{extra_class}">
@@ -316,7 +317,7 @@ def eco_cards(prefix, exclude=None):
         href = f'{prefix}up/index.html' if e["slug"] == "up" else f'{prefix}ecosystems/{e["slug"]}.html'
         cards.append(f'''<a class="card card--link" href="{href}">
   <div class="card__icon">{esc(e["en"].split()[-1][:3])}</div>
-  <h3>{esc(e["en"])} — {esc(e["fa"])}</h3>
+  <h3><span class="en">{esc(e["en"])}</span> — {esc(e["fa"])}</h3>
   <p>{esc(e["short"])}</p>
   <div class="card__meta"><span class="tag">{esc("مرحلهٔ " + e["step"])}</span><span class="tag tag--{e["status_tone"]}">{esc(e["status"])}</span></div>
 </a>''')
@@ -342,6 +343,7 @@ def build_home():
     body = f'''
 <section class="hero">
   <div class="container">
+    <img class="hero__logo" src="assets/brand/dama-mark-color.png" alt="" width="112">
     <span class="eyebrow">DAMA GROUP · برند مادر</span>
     <h1>جایی که ایده‌ها بال می‌گیرند</h1>
     <p class="lead">داما زیست‌بوم یکپارچهٔ کشف و شتاب‌دهی استعدادها و ایده‌های ارزشمند در عصر هوش مصنوعی است؛ شبکه‌ای از کسب‌وکارها، پلتفرم‌ها و واحدهای تخصصی که زنجیرهٔ کامل ایده تا بازار را پوشش می‌دهد.</p>
@@ -487,6 +489,7 @@ def build_about():
 <section class="page-hero">
   <div class="container">
     <nav class="crumbs"><a href="index.html">خانه</a> ← <span>دربارهٔ داما</span></nav>
+    <img src="assets/brand/dama-logo-fa-horizontal-color.png" alt="داما — هوش مصنوعی، خلاقیت جمعی مبتنی بر اکوسیستم" style="height:64px;width:auto;margin-bottom:18px">
     <span class="eyebrow">DAMA GROUP</span>
     <h1>دربارهٔ داما</h1>
     <p class="lead">داما زیست‌بوم یکپارچهٔ توسعهٔ ایده، استعداد و دارایی فکری در صنایع خلاق است؛ جایی که ایده‌ها با تکیه بر هوش مصنوعی و قدرت یک اکوسیستم خلاق، از مرحلهٔ رؤیا عبور می‌کنند.</p>
@@ -870,7 +873,7 @@ def up_header(prefix, active=""):
     links = "".join(f'<a class="{act}" href="{prefix}{href}">{esc(t)}</a>' for href, t, act in items)
     return f'''<header class="site-header">
   <div class="container site-header__bar">
-    <a class="brand" href="{prefix}index.html"><span class="brand__mark">UP</span><span class="brand__txt">DAMA UP<small>رویداد، آموزش و جامعه</small></span></a>
+    <a class="brand" href="{prefix}index.html"><img class="brand__logo brand__logo--up" src="{prefix}../assets/brand/damaup-logo-horizontal-color.png" alt="DAMA UP — رویداد، آموزش و جامعه" width="190"></a>
     <nav class="nav" aria-label="منوی داماپ">{links}</nav>
     <div class="header-actions">
       <a class="btn btn--ghost" href="{prefix}../index.html">سایت داما</a>
