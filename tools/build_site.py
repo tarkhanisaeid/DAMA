@@ -284,12 +284,16 @@ def footer(prefix, up_site=False):
     <div>
       <h4>ارتباط با ما</h4>
       <ul class="footer-list">
-        <li><a href="mailto:info@damastudio.ir">info@damastudio.ir</a></li>
-        <li><a href="{prefix}contact.html">چهار مسیر درخواست</a></li>
+        <li><a class="ltr" href="tel:{CONTACT["phone_tel"]}">{CONTACT["phone_display"]}</a></li>
+        <li><a class="ltr" href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></li>
+        <li>{esc(CONTACT["addr1"])}<br>{esc(CONTACT["addr2"])}</li>
+        <li><a href="{prefix}contact.html">مسیرهای درخواست و تماس</a></li>
         <li><a href="{prefix}presentation.html">صفحهٔ معرفی (QR)</a></li>
-        <li><a href="https://damastudio.ir">damastudio.ir</a></li>
       </ul>
-      <p style="font-size:.76rem;color:#93a3b8;margin-top:14px">اطلاعات تماس و شناسه‌ها تا تأیید نهایی موقت است.</p>
+      <a class="enamad" href="{CONTACT["enamad"]}" target="_blank" rel="noopener noreferrer" aria-label="نماد اعتماد الکترونیکی">
+        <span class="enamad__mark" aria-hidden="true">✓</span>
+        <span><strong>نماد اعتماد الکترونیکی</strong><small>دارای مجوز رسمی</small></span>
+      </a>
       <ul class="footer-legal">{legal_links}</ul>
     </div>
   </div>
@@ -300,7 +304,7 @@ def footer(prefix, up_site=False):
 </footer>'''
 
 
-def page(path, title, desc, body, prefix, active="", extra_class="", robots=""):
+def page(path, title, desc, body, prefix, active="", extra_class="", robots="", jsonld=None):
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -316,6 +320,7 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots=""):
 <link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="{prefix}assets/brand/favicon.png" type="image/png">
 <link rel="stylesheet" href="{prefix}assets/css/main.css">
+{f'<script type="application/ld+json">{jsonld}</script>' if jsonld else ""}
 </head>
 <body class="{extra_class}">
 {header(prefix, active)}
@@ -471,10 +476,30 @@ def build_home():
 </section>'''
     page(p, "DAMA GROUP — زیست‌بوم یکپارچهٔ صنایع خلاق",
          "داما گروه و برند مادرِ زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق؛ هشت اکوسیستم تخصصی و زیرساخت دیجیتال مشترک.",
-         body, "", "home")
+         body, "", "home", jsonld=ORGANIZATION_JSONLD)
 
 
 # ---------------------------------------------------------------- درباره داما
+CONTACT = dict(
+    addr1="تهران، خیابان ولیعصر، بعد از پلهٔ دوم",
+    addr2="برج سپهر ساعی، طبقهٔ ۸، واحد ۸۰۶",
+    phone_display="۰۲۱ ۸۸۷۰۸۲۰۱",
+    phone_tel="+982188708201",
+    email="info@atlaseco.io",
+    enamad="https://trustseal.enamad.ir/?id=7544445&amp;Code=CszfJWwtnSqAPkIoameQla3lcW3drx15",
+    atlas="https://atlaseco.io/",
+    rezwan="https://rezwanstudio.ir/",
+)
+
+ORGANIZATION_JSONLD = """{"@context":"https://schema.org","@type":"Organization",
+"name":"DAMA GROUP","alternateName":"گروه داما","url":"https://damagroup.ir",
+"logo":"https://damagroup.ir/assets/brand/dama-logo-horizontal-color.png",
+"description":"گروه داما؛ زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق.",
+"address":{"@type":"PostalAddress","streetAddress":"خیابان ولیعصر، بعد از پلهٔ دوم، برج سپهر ساعی، طبقهٔ ۸، واحد ۸۰۶","addressLocality":"تهران","addressCountry":"IR"},
+"telephone":"+982188708201","email":"info@atlaseco.io",
+"sameAs":["https://www.instagram.com/damastudio_ir","https://t.me/damastudio_ir","https://eitaa.com/damastudio_ir","https://ble.ir/damastudio_ir","https://rubika.ir/damastudio_ir"]}"""
+
+
 ABOUT_SECTIONS = [
     ("از ایدهٔ خلاق تا دارایی ماندگار",
      "داما با گردآوردن کسب‌وکارها، تیم‌ها، متخصصان، سرمایه‌گذاران، پلتفرم‌ها و شرکای مستقل، مسیر تبدیل ایده و استعداد به محصول، کسب‌وکار و دارایی فکری ارزشمند را طراحی و تسهیل می‌کند. هدف، ایجاد چرخه‌ای پایدار برای خلق، توسعه و بهره‌برداری از دارایی‌های فکری و محصولات صنایع خلاق است."),
@@ -485,7 +510,7 @@ ABOUT_SECTIONS = [
     ("ویژگی‌های داما",
      "شبکهٔ خالقان و متخصصان، شفافیت مالکیت و مشارکت، تصمیم‌گیری داده‌محور، به‌کارگیری فناوری‌های نوین و ارتباط مستقیم با بازار؛ چهار ویژگی‌ای که داما را از یک مجموعهٔ تولیدی معمولی جدا می‌کند."),
     ("مأموریت و چشم‌انداز",
-     "مأموریت داما، ایجاد زیرساختی است که در آن ایده‌ها و استعدادها با تکیه بر هوش مصنوعی و قدرت یک اکوسیستم خلاق، از مرحلهٔ رؤیا عبور کنند و به محصولات، کسب‌وکارها و شرکت‌های اثرگذار آینده تبدیل شوند."),
+     "مأموریت: ایجاد زیرساختی هوشمند و مشارکتی برای کشف و توسعهٔ ایده‌ها، شناسایی استعدادها و شکل‌دهی تیم‌های خلاق؛ با هدف تولید محتوای دیجیتال و تبدیل آثار خلاق به دارایی‌های فکری ارزشمند و کسب‌وکارهای پایدار. چشم‌انداز: تبدیل‌شدن به قطب پیشرو تولید مشارکتی و توسعهٔ دارایی‌های فکری در ایران و منطقه؛ مرکزی برای تبدیل استعدادها، ایده‌ها و روایت‌های خلاق به دارایی‌هایی ماندگار، توسعه‌پذیر و رقابت‌پذیر."),
     ("مدل اجرایی داما",
      "مدل اجرایی داما ترکیبی است: گروه، برخی کسب‌وکارها و زیرساخت‌های راهبردی را مالکیت یا راهبری می‌کند؛ در پروژه‌ها و شرکت‌های منتخب مشارکت و سرمایه‌گذاری می‌کند؛ و هم‌زمان شبکه‌ای باز از اعضا، استودیوها و شرکای مستقل را به فرصت‌ها و خدمات متصل می‌سازد."),
 ]
@@ -544,6 +569,18 @@ def build_about():
     <div class="quote-card">
       <strong>اصل اجرایی</strong>
       <p>جامع‌بودن معماری به معنای راه‌اندازی هم‌زمان همهٔ واحدها نیست. توسعه بر اساس تقاضای واقعی، ظرفیت تیم، توان مالی و عبور موفق از نقاط عطف انجام می‌شود.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mint">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">وابستگی سازمانی</span><h2>داما در کجای زیست‌بوم می‌ایستد</h2></div>
+      <p>داما با همکاری مؤسسهٔ رسانهٔ خلاق اطلس، به‌عنوان بازوی صنایع خلاق زیست‌بوم فناوری و نوآوری اطلس و شتاب‌دهندهٔ دانش‌بنیان رضوان شکل گرفته است.</p></div>
+    <div class="grid grid-3">
+      <a class="card partner" href="{CONTACT["atlas"]}" target="_blank" rel="noopener"><span class="card__icon">ا</span><h3>زیست‌بوم نوآوری اطلس</h3><p>بستر فناوری و نوآوری که داما بازوی صنایع خلاق آن است.</p><span class="partner__link">atlaseco.io ↗</span></a>
+      <a class="card partner" href="{CONTACT["rezwan"]}" target="_blank" rel="noopener"><span class="card__icon">ر</span><h3>شتاب‌دهندهٔ دانش‌بنیان رضوان</h3><p>مسیر رشد و شتاب‌دهی کسب‌وکارهای خلاق و دانش‌بنیان.</p><span class="partner__link">rezwanstudio.ir ↗</span></a>
+      <div class="card"><span class="card__icon">د</span><h3>مؤسسهٔ رسانهٔ خلاق اطلس</h3><p>همکار شکل‌گیری داما در حوزهٔ رسانه و محتوای خلاق.</p></div>
     </div>
   </div>
 </section>
@@ -684,25 +721,33 @@ def build_contact():
     <div>
       <span class="eyebrow">اطلاعات تماس</span>
       <h2>راه‌های ارتباطی</h2>
-      <ul class="feature-list">
-        <li>ایمیل رسمی: <a href="mailto:info@damastudio.ir">info@damastudio.ir</a></li>
-        <li>شناسهٔ رسمی در همهٔ شبکه‌ها: <span class="ltr">damastudio_ir</span></li>
-        <li>آدرس و ساعات پاسخ‌گویی پس از تأیید کارفرما در این بخش قرار می‌گیرد.</li>
+      <ul class="contact-list">
+        <li><span class="contact-list__k">نشانی</span><span>{esc(CONTACT["addr1"])}<br>{esc(CONTACT["addr2"])}</span></li>
+        <li><span class="contact-list__k">تلفن</span><a class="ltr" href="tel:{CONTACT["phone_tel"]}">{CONTACT["phone_display"]}</a></li>
+        <li><span class="contact-list__k">ایمیل</span><a class="ltr" href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></li>
+        <li><span class="contact-list__k">شبکه‌ها</span><span>شناسهٔ رسمی <span class="ltr">damastudio_ir</span> در اینستاگرام، تلگرام، ایتا، بله و روبیکا</span></li>
       </ul>
       <p class="footer-social__label" style="color:var(--muted);margin:22px 0 10px">ما را در شبکه‌های اجتماعی دنبال کنید</p>
       <div class="footer-social footer-social--light">{social_links()}</div>
       <p style="margin-top:18px;font-size:.84rem;color:#8a5b13">اطلاعات تماس، آدرس و شناسه‌ها تا تأیید نهایی موقت‌اند.</p>
     </div>
-    <div class="card">
-      <h3>وب‌سایت داماپ</h3>
-      <p>رویدادها، آموزش و جامعهٔ داما در وب‌سایت مستقل داماپ میزبانی می‌شوند.</p>
-      <a class="btn btn--primary" style="margin-top:10px" href="up/index.html">ورود به داماپ</a>
+    <div>
+      <div class="card">
+        <h3>وب‌سایت داماپ</h3>
+        <p>رویدادها، آموزش و جامعهٔ داما در وب‌سایت مستقل داماپ میزبانی می‌شوند.</p>
+        <a class="btn btn--primary" style="margin-top:10px" href="up/index.html">ورود به داماپ</a>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>وابستگی سازمانی</h3>
+        <p>داما بازوی صنایع خلاق زیست‌بوم فناوری و نوآوری اطلس و شتاب‌دهندهٔ دانش‌بنیان رضوان است.</p>
+        <p style="margin-top:10px;font-size:.88rem"><a href="{CONTACT["atlas"]}" target="_blank" rel="noopener">زیست‌بوم نوآوری اطلس ↗</a><br><a href="{CONTACT["rezwan"]}" target="_blank" rel="noopener">شتاب‌دهندهٔ رضوان ↗</a></p>
+      </div>
     </div>
   </div>
 </section>'''
     page(p, "تماس با داما | DAMA GROUP",
-         "چهار مسیر ارتباط با داما: ثبت ایده، همکاری در تولید، سرمایه‌گذاری و همکاری سازمانی.",
-         body, "", "contact")
+         "نشانی، تلفن، ایمیل و شبکه‌های اجتماعی داما و چهار مسیر ارتباط: ثبت ایده، همکاری در تولید، سرمایه‌گذاری و همکاری سازمانی.",
+         body, "", "contact", jsonld=ORGANIZATION_JSONLD)
 
 
 FORM_DEFS = {

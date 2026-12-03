@@ -300,3 +300,21 @@ ul { padding-inline-start: 1.2em; }
   .legal-layout { grid-template-columns: 1fr; gap: 28px; }
   .legal-aside { position: static; }
 }
+
+/* ---------- اطلاعات تماس و وابستگی ---------- */
+.contact-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.contact-list li { display: grid; gap: 3px; padding-bottom: 13px; border-bottom: 1px dashed var(--line); }
+.contact-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.contact-list__k { font-size: .78rem; color: var(--muted); letter-spacing: .02em; }
+.contact-list li > a, .contact-list li > span:last-child { font-size: .95rem; color: var(--navy); line-height: 1.75; }
+.contact-list a:hover { color: #7d5410; }
+.partner { display: flex; flex-direction: column; }
+.partner__link { margin-top: auto; padding-top: 12px; font-size: .8rem; color: #7d5410; font-family: var(--font-en); direction: ltr; text-align: right; }
+.partner:hover { border-color: var(--brand-gold); box-shadow: var(--shadow); }
+
+/* ---------- نماد اعتماد ---------- */
+.enamad { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 9px 13px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: rgba(255,255,255,.04); transition: border-color .18s, background .18s; }
+.enamad:hover { border-color: var(--brand-gold); background: rgba(252,192,38,.08); }
+.enamad__mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand-mint); color: #10403a; font-weight: 700; font-size: .85rem; flex: 0 0 auto; }
+.enamad strong { display: block; color: #fff; font-size: .8rem; font-weight: 600; }
+.enamad small { display: block; color: #9a948a; font-size: .72rem; }
