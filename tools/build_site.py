@@ -4,7 +4,8 @@
 اجرا: python3 tools/build_site.py
 خروجی در پوشهٔ site/ ساخته می‌شود؛ فایل‌های دستی (css/js/fonts) دست نمی‌خورند.
 """
-import os, html, json, pathlib
+import os, html, json, pathlib, re
+from legal_content import LEGAL, SOCIAL, UPDATED
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "site"
 SITE_NAME = "DAMA"
@@ -250,14 +251,31 @@ def header(prefix, active=""):
 </header>'''
 
 
-def footer(prefix):
+def social_links(prefix=""):
+    return "".join(
+        f'<a class="social-chip" href="{x["url"]}" target="_blank" rel="noopener noreferrer me" '
+        f'aria-label="{esc(x["fa"])} داما (در تب جدید)">{esc(x["fa"])}</a>' for x in SOCIAL)
+
+
+def footer(prefix, up_site=False):
     eco_links = "".join(f'<li><a href="{prefix}ecosystems/{e["slug"]}.html">{esc(e["fa"])}</a></li>' for e in ECOSYSTEMS[:7])
+    if up_site:
+        legal_links = (f'<li><a href="{prefix}up/legal/privacy.html">حریم خصوصی</a></li>'
+                       f'<li><a href="{prefix}up/legal/terms.html">قوانین و شرایط استفاده</a></li>'
+                       f'<li><a href="{prefix}up/legal/refund.html">لغو ثبت‌نام و بازگشت وجه</a></li>')
+        social_note = "شبکه‌های اجتماعی داما"
+    else:
+        legal_links = (f'<li><a href="{prefix}legal/privacy.html">حریم خصوصی</a></li>'
+                       f'<li><a href="{prefix}legal/terms.html">قوانین و شرایط استفاده</a></li>')
+        social_note = "شبکه‌های اجتماعی داما"
     return f'''<footer class="site-footer">
   <div class="container footer-grid">
     <div>
       <div class="footer-brand"><img class="brand__logo" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="DAMA" width="196"></div>
       <p style="font-size:.9rem;max-width:34ch;color:#aebccd">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
       <a class="btn btn--gold" style="margin-top:8px" href="{prefix}up/index.html">وب‌سایت DAMA UP</a>
+      <p class="footer-social__label">{social_note}</p>
+      <div class="footer-social">{social_links()}</div>
     </div>
     <div>
       <h4>اکوسیستم‌ها</h4>
@@ -272,6 +290,7 @@ def footer(prefix):
         <li><a href="https://damastudio.ir">damastudio.ir</a></li>
       </ul>
       <p style="font-size:.76rem;color:#93a3b8;margin-top:14px">اطلاعات تماس و شناسه‌ها تا تأیید نهایی موقت است.</p>
+      <ul class="footer-legal">{legal_links}</ul>
     </div>
   </div>
   <div class="container footer-bottom">
@@ -667,10 +686,11 @@ def build_contact():
       <h2>راه‌های ارتباطی</h2>
       <ul class="feature-list">
         <li>ایمیل رسمی: <a href="mailto:info@damastudio.ir">info@damastudio.ir</a></li>
-        <li>شبکه‌های اجتماعی: ایتا، بله، روبیکا، تلگرام و اینستاگرام</li>
-        <li>شناسهٔ پیشنهادی: damastudio_ir (در انتظار تأیید نهایی)</li>
+        <li>شناسهٔ رسمی در همهٔ شبکه‌ها: <span class="ltr">damastudio_ir</span></li>
         <li>آدرس و ساعات پاسخ‌گویی پس از تأیید کارفرما در این بخش قرار می‌گیرد.</li>
       </ul>
+      <p class="footer-social__label" style="color:var(--muted);margin:22px 0 10px">ما را در شبکه‌های اجتماعی دنبال کنید</p>
+      <div class="footer-social footer-social--light">{social_links()}</div>
       <p style="margin-top:18px;font-size:.84rem;color:#8a5b13">اطلاعات تماس، آدرس و شناسه‌ها تا تأیید نهایی موقت‌اند.</p>
     </div>
     <div class="card">
@@ -777,7 +797,9 @@ def build_form(key):
       <h2 style="font-size:1.15rem">اطلاعات درخواست</h2>
       <div class="form-grid">{fields}</div>
       <div class="field field--full" style="margin-top:14px">
-        <label class="check"><input type="checkbox" name="consent" required aria-required="true"><span>رضایت می‌دهم اطلاعات ارسال‌شده برای بررسی این درخواست و ارتباط با من در داما پردازش شود.</span></label>
+        <label class="check"><input type="checkbox" name="consent" required aria-required="true"><span>رضایت می‌دهم اطلاعات ارسال‌شده مطابق <a href="../legal/privacy.html">سیاست حریم خصوصی</a> داما برای بررسی این درخواست و ارتباط با من پردازش شود.</span></label>
+        <label class="check"><input type="checkbox" name="marketing"><span>مایلم اخبار و فرصت‌های همکاری داما را دریافت کنم. (اختیاری)</span></label>
+        <span class="error" role="alert"></span>
       </div>
       <div style="margin-top:19px"><button class="btn btn--primary btn--block" type="submit">{esc(meta["cta"])}</button></div>
       <p class="form-note">درخواست شما با شمارهٔ پیگیری ثبت می‌شود. در صورت وجود زمینهٔ همکاری، کارشناسان داما با شما ارتباط خواهند گرفت؛ ارسال درخواست به‌معنی پذیرش یا تعهد همکاری نیست.</p>
@@ -897,7 +919,7 @@ def up_page(path, title, desc, body, prefix="", active=""):
 <body>
 {up_header(prefix, active)}
 <main>{body}</main>
-{footer(prefix + "../")}
+{footer(prefix + "../", up_site=True)}
 <script src="{prefix}../assets/js/app.js" defer></script>
 </body></html>
 '''
@@ -1080,7 +1102,8 @@ def build_up():
         <li><strong>ظرفیت باقی‌مانده:</strong> {seats} نفر</li>
       </ul>
       <div style="margin-top:18px">{cta}</div>
-      <p style="margin-top:14px;font-size:.78rem;color:var(--muted)">پس از پرداخت، رسید و شناسهٔ ثبت‌نام در داشبورد شما قابل مشاهده است. سیاست لغو و بازپرداخت هر رویداد جداگانه اعلام می‌شود.</p>
+      <p style="margin-top:14px;font-size:.78rem;color:var(--muted)">پس از پرداخت، رسید و شناسهٔ ثبت‌نام در داشبورد شما قابل مشاهده است.</p>
+      <p style="margin-top:10px;font-size:.82rem"><a href="../legal/refund.html" style="color:#7d5410;text-decoration:underline">سیاست لغو ثبت‌نام و بازگشت وجه</a> · <a href="../legal/terms.html" style="color:#7d5410;text-decoration:underline">قوانین خرید</a></p>
     </aside>
   </div>
 </section>'''
@@ -1108,7 +1131,7 @@ def build_up():
         if e["status"] != "open":
             continue
         paid = "رایگان" not in e["price"]
-        pay_block = f'''<div class="card" style="margin-top:16px"><h3>پرداخت</h3><p>هزینهٔ رویداد: <strong>{esc(e["price"])}</strong></p><p style="font-size:.86rem;color:var(--muted)">پرداخت از طریق درگاه بانک مهر انجام می‌شود و پس از تأیید سمت سرور، ثبت‌نام قطعی و رسید صادر می‌شود.</p><label class="check"><input type="checkbox" name="pay_terms" required><span>شرایط پرداخت، لغو و بازپرداخت این رویداد را می‌پذیرم.</span></label></div>''' if paid else '''<div class="card" style="margin-top:16px"><h3>رویداد رایگان</h3><p>برای این رویداد پرداختی لازم نیست؛ ثبت‌نام پس از ارسال فرم نهایی می‌شود.</p></div>'''
+        pay_block = f'''<div class="card" style="margin-top:16px"><h3>پرداخت</h3><p>هزینهٔ رویداد: <strong>{esc(e["price"])}</strong></p><p style="font-size:.86rem;color:var(--muted)">پرداخت از طریق درگاه بانک مهر انجام می‌شود و پس از تأیید سمت سرور، ثبت‌نام قطعی و رسید صادر می‌شود.</p><label class="check"><input type="checkbox" name="pay_terms" required><span><a href="legal/refund.html" target="_blank" rel="noopener">سیاست لغو ثبت‌نام و بازگشت وجه</a> را خوانده‌ام و شرایط این رویداد را می‌پذیرم.</span></label></div>''' if paid else '''<div class="card" style="margin-top:16px"><h3>رویداد رایگان</h3><p>برای این رویداد پرداختی لازم نیست؛ ثبت‌نام پس از ارسال فرم نهایی می‌شود.</p></div>'''
         b = f'''<section class="page-hero">
   <div class="container">
     <nav class="crumbs"><a href="events.html">رویدادها</a> ← <a href="events/{e["slug"]}.html">{esc(e["title"])}</a> ← <span>ثبت‌نام</span></nav>
@@ -1124,7 +1147,12 @@ def build_up():
       <div class="field"><label for="r-email">ایمیل</label><input id="r-email" name="email" type="email" autocomplete="email"><span class="error" role="alert"></span></div>
       <div class="field"><label for="r-city">شهر *</label><select id="r-city" name="city" required><option value="">انتخاب کنید…</option>{"".join(f"<option>{c}</option>" for c in CITIES)}</select><span class="error" role="alert"></span></div>
       <div class="field field--full"><label for="r-exp">سابقه و انگیزهٔ شرکت (اختیاری)</label><textarea id="r-exp" name="exp" rows="4"></textarea></div>
-      <div class="field field--full"><label class="check"><input type="checkbox" name="consent" required><span>رضایت می‌دهم اطلاعات من برای ثبت‌نام و اطلاع‌رسانی این رویداد پردازش شود.</span></label></div>
+      <div class="field field--full checks">
+        <label class="check"><input type="checkbox" name="terms" required aria-required="true"><span><a href="legal/terms.html" target="_blank" rel="noopener">قوانین و شرایط ثبت‌نام، خرید و استرداد وجه داماپ</a> را مطالعه کرده‌ام و می‌پذیرم. *</span></label>
+        <label class="check"><input type="checkbox" name="consent" required aria-required="true"><span>رضایت می‌دهم اطلاعات من مطابق <a href="legal/privacy.html" target="_blank" rel="noopener">سیاست حریم خصوصی</a> داماپ برای ثبت‌نام و اطلاع‌رسانی این رویداد پردازش شود. *</span></label>
+        <label class="check"><input type="checkbox" name="marketing"><span>مایلم اخبار دوره‌ها و پیشنهادهای آموزشی داماپ را دریافت کنم. (اختیاری)</span></label>
+        <span class="error" role="alert"></span>
+      </div>
     </div>
     {pay_block}
     <div style="margin-top:19px"><button class="btn btn--primary btn--block" type="submit">{"ادامه به پرداخت" if paid else "ثبت‌نام"}</button></div>
@@ -1159,6 +1187,71 @@ def build_up():
     up_page("up/academy.html", "آکادمی داما | DAMA UP", "DAMA ACADEMY؛ بازوی آموزشی داماپ با مسیرهای یادگیری، ارزیابی مهارت و اتصال به بازار کار.", b, "")
 
 
+# ---------------------------------------------------------------- اسناد حقوقی
+def ph(t):
+    """جای‌نگهدارهای [ ] را به نشانگر قابل‌تشخیص تبدیل می‌کند."""
+    return re.sub(r"\[([^\]]+)\]", r'<span class="ph" title="نیازمند تکمیل پیش از انتشار">\1</span>', esc(t))
+
+
+def legal_body(doc, prefix, siblings, contact_href="../contact.html"):
+    secs = []
+    for sec in doc["sections"]:
+        inner = "".join(f"<p>{ph(x)}</p>" for x in sec["p"])
+        if sec["ul"]:
+            inner += "<ul>" + "".join(f"<li>{ph(x)}</li>" for x in sec["ul"]) + "</ul>"
+        secs.append(f'<section class="legal-sec" id="s{sec["n"]}"><h2><span class="legal-sec__n">{sec["n"]}</span>{esc(sec["h"])}</h2>{inner}</section>')
+    c = doc["contact"]
+    rows = "".join(
+        f'<li><span>{ph(k)}</span><strong>{ph(v) if v else ""}</strong></li>' if v else f'<li><strong>{ph(k)}</strong></li>'
+        for k, v in c["rows"])
+    notice = f'<p class="legal-notice">{ph(doc["notice"])}</p>' if doc.get("notice") else ""
+    others = "".join(f'<li><a href="{o["href"]}">{esc(o["title"])}</a></li>' for o in siblings)
+    return f'''
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="crumbs"><a href="{prefix}index.html">خانه</a> ← <span>{esc(doc["title"])}</span></nav>
+    <span class="eyebrow">{esc(doc["en"])}</span>
+    <h1>{esc(doc["title"])}</h1>
+    <p class="lead">{ph(doc["intro"])}</p>
+    <p class="legal-meta">{esc(doc["org"])} · آخرین به‌روزرسانی: {esc(UPDATED)}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container legal-layout">
+    <article class="legal-body">
+      {notice}
+      {"".join(secs)}
+      <section class="legal-sec" id="contact"><h2><span class="legal-sec__n">◈</span>{esc(c["h"])}</h2>
+        {f"<p>{ph(c['note'])}</p>" if c["note"] else ""}
+        <ul class="legal-contact">{rows}</ul>
+      </section>
+      <p class="legal-foot">این سند پیش‌نویس آمادهٔ انتشار است؛ موارد نشانه‌گذاری‌شده باید پیش از انتشار تکمیل و با عملکرد واقعی سامانه تطبیق داده شوند. این متن جایگزین بررسی نهایی حقوقی نیست.</p>
+    </article>
+    <aside class="legal-aside">
+      <h3>اسناد مرتبط</h3>
+      <ul>{others}</ul>
+      <a class="btn btn--ghost btn--block" style="margin-top:12px" href="{contact_href}">تماس با ما</a>
+    </aside>
+  </div>
+</section>'''
+
+
+def build_legal():
+    for doc in LEGAL:
+        if doc["scope"] == "dama":
+            sib = [dict(title=x["title"], href=x["path"].split("/")[-1]) for x in LEGAL if x["scope"] == "dama" and x["key"] != doc["key"]]
+            sib += [dict(title="لغو ثبت‌نام و بازگشت وجه (داماپ)", href="../up/legal/refund.html")]
+            body = legal_body(doc, "../", sib)
+            page(doc["path"], f'{doc["title"]} | DAMA GROUP', doc["desc"], body, "../")
+        else:
+            sib = [dict(title=x["title"], href=x["path"].split("/")[-1]) for x in LEGAL if x["scope"] == "up" and x["key"] != doc["key"]]
+            sib += [dict(title="حریم خصوصی داما", href="../../legal/privacy.html"),
+                    dict(title="قوانین داما", href="../../legal/terms.html")]
+            body = legal_body(doc, "../", sib, "../../contact.html")
+            up_page(doc["path"], f'{doc["title"]} | DAMA UP', doc["desc"], body, "../")
+
+
+
 def main():
     build_home()
     build_about()
@@ -1167,6 +1260,7 @@ def main():
     for key in FORM_TYPES:
         build_form(key)
     build_presentation()
+    build_legal()
     build_up()
     print("ساخته شد:", len(list(ROOT.rglob('*.html'))), "صفحه")
 

@@ -34,9 +34,14 @@
       <div class="field"><label for="r-email">ایمیل</label><input id="r-email" name="email" type="email" autocomplete="email"><span class="error" role="alert"></span></div>
       <div class="field"><label for="r-city">شهر *</label><select id="r-city" name="city" required><option value="">انتخاب کنید…</option><option>تهران</option><option>اصفهان</option><option>مشهد</option><option>شیراز</option><option>تبریز</option><option>رشت</option><option>یزد</option><option>کرج</option><option>سایر</option></select><span class="error" role="alert"></span></div>
       <div class="field field--full"><label for="r-exp">سابقه و انگیزهٔ شرکت (اختیاری)</label><textarea id="r-exp" name="exp" rows="4"></textarea></div>
-      <div class="field field--full"><label class="check"><input type="checkbox" name="consent" required><span>رضایت می‌دهم اطلاعات من برای ثبت‌نام و اطلاع‌رسانی این رویداد پردازش شود.</span></label></div>
+      <div class="field field--full checks">
+        <label class="check"><input type="checkbox" name="terms" required aria-required="true"><span><a href="legal/terms.html" target="_blank" rel="noopener">قوانین و شرایط ثبت‌نام، خرید و استرداد وجه داماپ</a> را مطالعه کرده‌ام و می‌پذیرم. *</span></label>
+        <label class="check"><input type="checkbox" name="consent" required aria-required="true"><span>رضایت می‌دهم اطلاعات من مطابق <a href="legal/privacy.html" target="_blank" rel="noopener">سیاست حریم خصوصی</a> داماپ برای ثبت‌نام و اطلاع‌رسانی این رویداد پردازش شود. *</span></label>
+        <label class="check"><input type="checkbox" name="marketing"><span>مایلم اخبار دوره‌ها و پیشنهادهای آموزشی داماپ را دریافت کنم. (اختیاری)</span></label>
+        <span class="error" role="alert"></span>
+      </div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>پرداخت</h3><p>هزینهٔ رویداد: <strong>۹۵۰٬۰۰۰ تومان</strong></p><p style="font-size:.86rem;color:var(--muted)">پرداخت از طریق درگاه بانک مهر انجام می‌شود و پس از تأیید سمت سرور، ثبت‌نام قطعی و رسید صادر می‌شود.</p><label class="check"><input type="checkbox" name="pay_terms" required><span>شرایط پرداخت، لغو و بازپرداخت این رویداد را می‌پذیرم.</span></label></div>
+    <div class="card" style="margin-top:16px"><h3>پرداخت</h3><p>هزینهٔ رویداد: <strong>۹۵۰٬۰۰۰ تومان</strong></p><p style="font-size:.86rem;color:var(--muted)">پرداخت از طریق درگاه بانک مهر انجام می‌شود و پس از تأیید سمت سرور، ثبت‌نام قطعی و رسید صادر می‌شود.</p><label class="check"><input type="checkbox" name="pay_terms" required><span><a href="legal/refund.html" target="_blank" rel="noopener">سیاست لغو ثبت‌نام و بازگشت وجه</a> را خوانده‌ام و شرایط این رویداد را می‌پذیرم.</span></label></div>
     <div style="margin-top:19px"><button class="btn btn--primary btn--block" type="submit">ادامه به پرداخت</button></div>
     <p class="form-note">ظرفیت باقی‌مانده: 8 نفر. در صورت تکمیل ظرفیت، امکان ثبت در فهرست انتظار فراهم می‌شود.</p>
   </form>
@@ -53,6 +58,8 @@
       <div class="footer-brand"><img class="brand__logo" src="../assets/brand/dama-logo-horizontal-white.png" alt="DAMA" width="196"></div>
       <p style="font-size:.9rem;max-width:34ch;color:#aebccd">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
       <a class="btn btn--gold" style="margin-top:8px" href="../up/index.html">وب‌سایت DAMA UP</a>
+      <p class="footer-social__label">شبکه‌های اجتماعی داما</p>
+      <div class="footer-social"><a class="social-chip" href="https://www.instagram.com/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="اینستاگرام داما (در تب جدید)">اینستاگرام</a><a class="social-chip" href="https://t.me/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="تلگرام داما (در تب جدید)">تلگرام</a><a class="social-chip" href="https://eitaa.com/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="ایتا داما (در تب جدید)">ایتا</a><a class="social-chip" href="https://ble.ir/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="بله داما (در تب جدید)">بله</a><a class="social-chip" href="https://rubika.ir/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="روبیکا داما (در تب جدید)">روبیکا</a></div>
     </div>
     <div>
       <h4>اکوسیستم‌ها</h4>
@@ -67,6 +74,7 @@
         <li><a href="https://damastudio.ir">damastudio.ir</a></li>
       </ul>
       <p style="font-size:.76rem;color:#93a3b8;margin-top:14px">اطلاعات تماس و شناسه‌ها تا تأیید نهایی موقت است.</p>
+      <ul class="footer-legal"><li><a href="../up/legal/privacy.html">حریم خصوصی</a></li><li><a href="../up/legal/terms.html">قوانین و شرایط استفاده</a></li><li><a href="../up/legal/refund.html">لغو ثبت‌نام و بازگشت وجه</a></li></ul>
     </div>
   </div>
   <div class="container footer-bottom">
