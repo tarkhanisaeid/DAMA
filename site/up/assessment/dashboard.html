@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem("dama-theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>داشبورد ارزیابی | DAMA UP</title><meta name="description" content="داشبورد تحلیلی ارزیابی داماپ: شاخص‌ها، گروه‌بندی، اولویت‌ها، مقایسهٔ قبل و بعد و کیفیت داده.">
+<meta property="og:title" content="داشبورد ارزیابی | DAMA UP"><meta property="og:description" content="داشبورد تحلیلی ارزیابی داماپ: شاخص‌ها، گروه‌بندی، اولویت‌ها، مقایسهٔ قبل و بعد و کیفیت داده.">
+<link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body class="" data-assess-page="index">
+<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<header class="site-header">
+  <div class="container site-header__bar">
+    <a class="brand" href="../index.html" aria-label="داماپ — صفحهٔ اصلی">
+      <img class="brand__logo brand__logo--up logo-on-light" src="../../assets/brand/damaup-logo-horizontal-color.png" alt="DAMA UP" width="190" height="40">
+      <img class="brand__logo brand__logo--up logo-on-dark" src="../../assets/brand/damaup-logo-horizontal-white.png" alt="" width="190" height="40" aria-hidden="true">
+    </a>
+    <nav class="nav" aria-label="منوی داماپ"><a class="" href="../index.html">خانه</a><a class="" href="../events.html">رویدادها</a><a class="" href="../academy.html">آکادمی</a><a class="active" href="../assessment/index.html">ارزیابی هوشمند</a><a class="" href="../index.html#path">مسیر یادگیری</a><a class="" href="../index.html#contact">تماس با ما</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر حالت روشن و تیره" title="حالت روشن / تیره"><span class="theme-icon-sun" aria-hidden="true">☀</span><span class="theme-icon-moon" aria-hidden="true">☾</span></button>
+      <a class="btn btn--ghost btn--sm" href="../../index.html">سایت داما</a>
+      <a class="btn btn--primary" href="../events.html">ثبت‌نام رویداد</a>
+      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="باز کردن منو">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav container" id="mobile-nav" data-mobile-nav data-open="false" aria-label="منوی موبایل">
+    <a class="" href="../index.html">خانه</a><a class="" href="../events.html">رویدادها</a><a class="" href="../academy.html">آکادمی</a><a class="active" href="../assessment/index.html">ارزیابی هوشمند</a><a class="" href="../index.html#path">مسیر یادگیری</a><a class="" href="../index.html#contact">تماس با ما</a>
+    <a href="../../index.html">وب‌سایت داما</a>
+    <a class="btn btn--primary" href="../events.html">ثبت‌نام رویداد</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">داماپ</a> ← <a href="index.html">ارزیابی هوشمند</a> ← <span aria-current="page">داشبورد</span></nav>
+    <span class="eyebrow">داشبورد تحلیلی</span>
+    <h1>داشبورد ارزیابی و طراحی بوت‌کمپ</h1>
+    <p class="lead" data-ctx-title>—</p>
+    <p class="small muted" data-ctx-meta>—</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="kpis" data-kpis></div>
+
+    <div class="grid grid-2" style="margin-top:26px">
+      <div class="card">
+        <h3>پنج شاخص مهارتی</h3>
+        <table class="atable atable--plain">
+          <thead><tr><th>شاخص</th><th>میانگین</th><th></th><th>تعداد معتبر</th></tr></thead>
+          <tbody data-indicators></tbody>
+        </table>
+        <p class="form-note">مقیاس ۰ تا ۱۰۰. هر شاخص فقط از دادهٔ معتبر خودش محاسبه می‌شود.</p>
+      </div>
+      <div class="card">
+        <h3>گروه‌بندی آموزشی</h3>
+        <div data-groups class="groups"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:22px">
+      <div class="card">
+        <h3>اولویت‌های آموزشی</h3>
+        <table class="atable atable--plain">
+          <thead><tr><th>#</th><th>نیاز</th><th>اول</th><th>دوم</th><th>سوم</th><th>وزن</th><th>امتیاز</th></tr></thead>
+          <tbody data-priorities></tbody>
+        </table>
+        <p class="form-note">امتیاز وزنی = ۳ × اولویت اول + ۲ × دوم + اولویت سوم. اولویت تکراری کنار گذاشته می‌شود.</p>
+      </div>
+      <div class="card">
+        <h3>پس از رویداد</h3>
+        <table class="atable atable--plain">
+          <thead><tr><th>شاخص</th><th>مقدار</th><th>تعداد معتبر</th></tr></thead>
+          <tbody data-post></tbody>
+        </table>
+        <p class="form-note">تغییر یادگیری فقط برای افراد دارای هر دو نمره محاسبه می‌شود، نه اختلاف میانگین دو گروه متفاوت.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h3>آمادگی و کیفیت داده</h3>
+      <table class="atable atable--plain">
+        <thead><tr><th>شاخص</th><th>تعداد</th><th>معنا</th></tr></thead>
+        <tbody data-quality></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:30px">
+      <div class="sec-head"><div><span class="eyebrow">توصیه‌ها</span><h2>تصمیم‌های آموزشی پیشنهادی</h2></div>
+        <a class="link-arrow" href="brief.html">تولید بریف مدرس</a></div>
+      <div class="grid grid-2" data-recs></div>
+      <p class="form-note">این توصیه‌ها قاعده‌محورند و جای تفسیر مدیر آموزشی و مدرس را نمی‌گیرند.</p>
+    </div>
+  </div>
+</section></main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="footer-brand"><img class="brand__logo" src="../../assets/brand/dama-logo-horizontal-white.png" alt="DAMA GROUP" width="196" height="46"></div>
+      <p style="font-size:.88rem;max-width:34ch;color:#aab4bf">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
+      <p class="footer-social__label">شبکه‌های اجتماعی داما</p>
+      <div class="footer-social"><a class="social-chip" href="https://www.instagram.com/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="اینستاگرام داما (در تب جدید)">اینستاگرام</a><a class="social-chip" href="https://t.me/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="تلگرام داما (در تب جدید)">تلگرام</a><a class="social-chip" href="https://eitaa.com/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="ایتا داما (در تب جدید)">ایتا</a><a class="social-chip" href="https://ble.ir/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="بله داما (در تب جدید)">بله</a><a class="social-chip" href="https://rubika.ir/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="روبیکا داما (در تب جدید)">روبیکا</a></div>
+      <a class="enamad" href="https://trustseal.enamad.ir/?id=7544445&amp;Code=CszfJWwtnSqAPkIoameQla3lcW3drx15" target="_blank" rel="noopener noreferrer" aria-label="نماد اعتماد الکترونیکی">
+        <span class="enamad__mark" aria-hidden="true">✓</span>
+        <span><strong>نماد اعتماد الکترونیکی</strong><small>دارای مجوز رسمی</small></span>
+      </a>
+    </div>
+    <div>
+      <h4>زیست‌بوم‌های داما</h4>
+      <ul class="footer-list"><li><a href="../../up/index.html">داماپ</a></li><li><a href="../../ecosystems/studio.html">داما استودیو</a></li><li><a href="../../ecosystems/fund.html">داما فاند</a></li><li><a href="../../ecosystems/global.html">داما گلوبال</a></li><li><a href="../../ecosystems/see.html">داما سی</a></li><li><a href="../../ecosystems/shop.html">داما شاپ</a></li><li><a href="../../ecosystems/land.html">داما لند</a></li><li><a href="../../ecosystems/lab.html">داما لب</a></li><li><a href="../../ecosystems/zi.html">داما زی</a></li></ul>
+    </div>
+    <div>
+      <h4>دسترسی سریع</h4>
+      <ul class="footer-list">
+        <li><a href="../../index.html">خانه</a></li>
+        <li><a href="../../about.html">دربارهٔ داما</a></li>
+        <li><a href="../../ecosystems/index.html">نقشهٔ زیست‌بوم‌ها</a></li>
+        <li><a href="../../contact.html">تماس و همکاری</a></li>
+        <li><a href="../../up/index.html">وب‌سایت داماپ</a></li>
+        <li><a href="../../presentation.html">صفحهٔ معرفی (QR)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>ارتباط با ما</h4>
+      <ul class="footer-list">
+        <li><a class="ltr" href="tel:+982188708201">۰۲۱ ۸۸۷۰۸۲۰۱</a></li>
+        <li><a class="ltr" href="mailto:info@atlaseco.io">info@atlaseco.io</a></li>
+        <li>تهران، خیابان ولیعصر، بعد از پلهٔ دوم<br>برج سپهر ساعی، طبقهٔ ۸، واحد ۸۰۶</li>
+      </ul>
+      <ul class="footer-legal"><li><a href="../../up/legal/privacy.html">حریم خصوصی</a></li><li><a href="../../up/legal/terms.html">قوانین و شرایط استفاده</a></li><li><a href="../../up/legal/refund.html">لغو ثبت‌نام و بازگشت وجه</a></li></ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© ۱۴۰۴ DAMA GROUP — تمام حقوق محفوظ است.</span>
+    <span>نسخهٔ پیش‌نمایش طراحی — محتوا و داده‌های نمونه در حال تکمیل است.</span>
+  </div>
+</footer>
+<script src="../../assets/js/app.js" defer></script>
+<script src="../../assets/js/assessment.js" defer></script><script src="../../assets/js/assessment-ui.js" defer></script>
+</body></html>

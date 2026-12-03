@@ -6,6 +6,7 @@
 """
 import os, html, json, pathlib, re
 from legal_content import LEGAL, SOCIAL, UPDATED
+from assessment_pages import build_assessment
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "site"
 SITE_NAME = "DAMA"
@@ -1140,7 +1141,8 @@ def event_card(e, prefix=""):
 
 def up_header(prefix, active=""):
     items = [("index.html", "خانه", "home"), ("events.html", "رویدادها", "events"),
-             ("academy.html", "آکادمی", "academy"), ("index.html#path", "مسیر یادگیری", ""),
+             ("academy.html", "آکادمی", "academy"), ("assessment/index.html", "ارزیابی هوشمند", "assessment"),
+             ("index.html#path", "مسیر یادگیری", ""),
              ("index.html#contact", "تماس با ما", "")]
     links = "".join(f'<a class="{"active" if active == k else ""}" href="{prefix}{href}">{esc(t)}</a>'
                     for href, t, k in items)
@@ -1167,7 +1169,7 @@ def up_header(prefix, active=""):
 </header>'''
 
 
-def up_page(path, title, desc, body, prefix="", active=""):
+def up_page(path, title, desc, body, prefix="", active="", extra_class="", scripts=""):
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
@@ -1177,11 +1179,12 @@ def up_page(path, title, desc, body, prefix="", active=""):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <link rel="stylesheet" href="{prefix}../assets/css/main.css">
 </head>
-<body>
+<body class="{extra_class}"{f' data-assess-page="{scripts}"' if scripts else ""}>
 {up_header(prefix, active)}
 <main id="main">{body}</main>
 {footer(prefix + "../", up_site=True)}
 <script src="{prefix}../assets/js/app.js" defer></script>
+{f'<script src="{prefix}../assets/js/assessment.js" defer></script><script src="{prefix}../assets/js/assessment-ui.js" defer></script>' if scripts else ""}
 </body></html>
 '''
     out = ROOT / path
@@ -1645,6 +1648,7 @@ def main():
     build_presentation()
     build_legal()
     build_up()
+    build_assessment(page, up_page, esc, media_panel, ECOSYSTEMS)
     print("ساخته شد:", len(list(ROOT.rglob('*.html'))), "صفحه")
 
 
