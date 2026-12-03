@@ -12,6 +12,11 @@ SITE_NAME = "DAMA"
 DOMAIN = "https://damagroup.ir"
 UP_DOMAIN = "https://up.damagroup.ir"
 
+THEME_INIT = ('<script>(function(){try{var t=localStorage.getItem("dama-theme");'
+              'if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}'
+              'document.documentElement.setAttribute("data-theme",t);}'
+              'catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>')
+
 # ---------------------------------------------------------------- داده‌ها
 ECOSYSTEMS = [
     dict(slug="lab", en="DAMA LAB", fa="داما لب",
@@ -130,7 +135,25 @@ ECOSYSTEMS = [
          audience=["هنرجویان و دانشجویان", "هنرمندان و تولیدکنندگان محتوا", "سازمان‌ها و حامیان"],
          cta_label="مشاهده رویدادها", cta_href="up/events.html", cta_2="دربارهٔ داماپ", cta_2_href="up/index.html",
          step="۱، ۳ و ۸"),
+    dict(slug="land", en="DAMA LAND", fa="داما لند",
+         short="سرگرمی و تجربه‌های حضوری مبتنی بر شخصیت‌ها و جهان‌های داستانی",
+         status="در حال برنامه‌ریزی", status_tone="info",
+         mission="DAMA LAND زیست‌بوم تجربه‌های حضوری و فیزیکی داما است؛ جایی که شخصیت‌ها، جهان‌های داستانی و دارایی‌های فکری از صفحه و پرده بیرون می‌آیند و به تجربه‌های قابل لمس تبدیل می‌شوند: نمایشگاه، پارک موضوعی، اتاق فرار، رویداد خانوادگی و فروشگاه تجربه‌محور. مأموریت آن تبدیل مخاطب دیجیتال به مخاطب حاضر و ساخت درآمد تکرارشدنی از دارایی‌های فکری است.",
+         areas=["طراحی و اجرای نمایشگاه‌ها و تجربه‌های موضوعی مبتنی بر IP داما",
+                "تجربه‌های تعاملی حضوری: اتاق فرار، ماجراجویی روایی و بازی محیطی",
+                "رویدادهای خانوادگی، جشنواره‌ها و کمپین‌های حضور برند",
+                "همکاری با مراکز تفریحی، شهرداری‌ها و مجموعه‌های فرهنگی برای میزبانی"],
+         outputs=["تجربهٔ حضوری طراحی‌شده و اجراشده",
+                  "جریان بازدیدکننده و درآمد بلیت",
+                  "دادهٔ تعامل مخاطب برای توسعهٔ IP"],
+         audience=["خانواده‌ها و مخاطبان کودک و نوجوان", "مراکز تفریحی و فرهنگی", "برندهای دارای جهان داستانی"],
+         cta_label="درخواست همکاری تجاری", cta_href="forms/organization.html", cta_2="ارتباط با داما", cta_2_href="contact.html",
+         step="۷–۸"),
 ]
+
+# ترتیب نمایش مطابق ساختار مصوب: ۹ زیست‌بوم
+_ECO_ORDER = ["up", "studio", "fund", "global", "see", "shop", "land", "lab", "zi"]
+ECOSYSTEMS.sort(key=lambda e: _ECO_ORDER.index(e["slug"]))
 
 CHAIN = [
     ("شناسایی ایده و استعداد", "DAMA LAB · DAMA UP"),
@@ -208,45 +231,87 @@ CITIES = ["تهران", "اصفهان", "مشهد", "شیراز", "تبریز", 
 FIELDS_DIRS = ["انیمیشن", "فیلم و سریال", "بازی و سرگرمی", "داستان و فیلم‌نامه", "محتوای دیجیتال", "هنرهای تجسمی", "سایر"]
 
 
+CONTACT = dict(
+    addr1="تهران، خیابان ولیعصر، بعد از پلهٔ دوم",
+    addr2="برج سپهر ساعی، طبقهٔ ۸، واحد ۸۰۶",
+    phone_display="۰۲۱ ۸۸۷۰۸۲۰۱",
+    phone_tel="+982188708201",
+    email="info@atlaseco.io",
+    enamad="https://trustseal.enamad.ir/?id=7544445&amp;Code=CszfJWwtnSqAPkIoameQla3lcW3drx15",
+    atlas="https://atlaseco.io/",
+    rezwan="https://rezwanstudio.ir/",
+)
+
+ORGANIZATION_JSONLD = """{"@context":"https://schema.org","@type":"Organization",
+"name":"DAMA GROUP","alternateName":"گروه داما","url":"https://damagroup.ir",
+"logo":"https://damagroup.ir/assets/brand/dama-logo-horizontal-color.png",
+"description":"گروه داما؛ زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق.",
+"address":{"@type":"PostalAddress","streetAddress":"خیابان ولیعصر، بعد از پلهٔ دوم، برج سپهر ساعی، طبقهٔ ۸، واحد ۸۰۶","addressLocality":"تهران","addressCountry":"IR"},
+"telephone":"+982188708201","email":"info@atlaseco.io",
+"sameAs":["https://www.instagram.com/damastudio_ir","https://t.me/damastudio_ir","https://eitaa.com/damastudio_ir","https://ble.ir/damastudio_ir","https://rubika.ir/damastudio_ir"]}"""
+
+
 def esc(t):
     return html.escape(t, quote=True)
 
 
 # ---------------------------------------------------------------- قالب مشترک
+def eco_href(e, prefix):
+    return f'{prefix}up/index.html' if e["slug"] == "up" else f'{prefix}ecosystems/{e["slug"]}.html'
+
+
+def theme_toggle():
+    return ('<button class="icon-btn theme-toggle" type="button" data-theme-toggle '
+            'aria-label="تغییر حالت روشن و تیره" title="حالت روشن / تیره">'
+            '<span class="theme-icon-sun" aria-hidden="true">☀</span>'
+            '<span class="theme-icon-moon" aria-hidden="true">☾</span></button>')
+
+
 def nav_items(prefix, active=""):
-    out = [f'<a href="{prefix}index.html"{" class=nav-active" if active == "home" else ""}>خانه</a>',
-           f'<a href="{prefix}about.html"{" class=nav-active" if active == "about" else ""}>دربارهٔ داما</a>']
     eco_links = "".join(
-        (f'<a href="{prefix}up/index.html">' if e["slug"] == "up" else f'<a href="{prefix}ecosystems/{e["slug"]}.html">')
-        + f'<span>{esc(e["en"])}</span>{esc(e["fa"])}</a>'
+        f'<a href="{eco_href(e, prefix)}"><strong>{esc(e["fa"])}</strong>'
+        f'<span><span class="en">{esc(e["en"])}</span> — {esc(e["short"].split("؛")[0])}</span></a>'
         for e in ECOSYSTEMS)
-    out.append(f'''<div class="nav__item">
-  <button class="nav__btn" data-menu-trigger aria-expanded="false" aria-haspopup="true">اکوسیستم‌ها ▾</button>
-  <div class="nav__menu" data-menu data-open="false">{eco_links}</div>
-</div>''')
-    out.append(f'<a href="{prefix}contact.html"{" class=nav-active" if active == "contact" else ""}>تماس با ما</a>')
-    return "".join(out)
+    eco_links += (f'<a class="nav__all" href="{prefix}ecosystems/index.html">'
+                  'همهٔ زیست‌بوم‌ها و نقشهٔ زنجیرهٔ ارزش ←</a>')
+    home = " active" if active == "home" else ""
+    about = " active" if active == "about" else ""
+    contact = " active" if active == "contact" else ""
+    eco = " active" if active == "ecosystems" else ""
+    return f'''<a class="{home.strip()}" href="{prefix}index.html">خانه</a>
+<a class="{about.strip()}" href="{prefix}about.html">دربارهٔ داما</a>
+<div class="nav__item{eco}">
+  <button type="button" data-menu-trigger aria-expanded="false" aria-haspopup="true" aria-controls="eco-menu">زیست‌بوم‌ها <span aria-hidden="true">▾</span></button>
+  <div class="nav__menu" id="eco-menu" data-menu data-open="false">{eco_links}</div>
+</div>
+<a class="{contact.strip()}" href="{prefix}contact.html">تماس با ما</a>'''
 
 
 def header(prefix, active=""):
-    return f'''<header class="site-header">
+    mobile_eco = "".join(
+        f'<a href="{eco_href(e, prefix)}">{esc(e["fa"])} — <span class="en">{esc(e["en"])}</span></a>'
+        for e in ECOSYSTEMS)
+    return f'''<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<header class="site-header">
   <div class="container site-header__bar">
     <a class="brand" href="{prefix}index.html" aria-label="DAMA — صفحهٔ اصلی">
-      <img class="brand__logo" src="{prefix}assets/brand/dama-logo-horizontal-black.png" alt="DAMA — Ai-Augmented Crowd Creative" width="176">
+      <img class="brand__logo logo-on-light" src="{prefix}assets/brand/dama-logo-horizontal-black.png" alt="DAMA GROUP" width="180" height="42">
+      <img class="brand__logo logo-on-dark" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="" width="180" height="42" aria-hidden="true">
     </a>
     <nav class="nav" aria-label="منوی اصلی">{nav_items(prefix, active)}</nav>
     <div class="header-actions">
-      <a class="btn btn--ghost" href="{prefix}contact.html">ارتباط با داما</a>
-      <a class="btn btn--primary" href="{prefix}up/index.html">DAMA UP</a>
-      <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="باز کردن منو">☰</button>
+      {theme_toggle()}
+      <a class="btn btn--primary btn--up" href="{prefix}up/index.html">داماپ <span aria-hidden="true">↗</span></a>
+      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="باز کردن منو">☰</button>
     </div>
   </div>
-  <nav class="mobile-nav container" data-mobile-nav data-open="false" aria-label="منوی موبایل">
+  <nav class="mobile-nav container" id="mobile-nav" data-mobile-nav data-open="false" aria-label="منوی موبایل">
     <a href="{prefix}index.html">خانه</a>
     <a href="{prefix}about.html">دربارهٔ داما</a>
-    {''.join((f'<a href="{prefix}up/index.html">' if e["slug"] == "up" else f'<a href="{prefix}ecosystems/{e["slug"]}.html">') + f'{esc(e["fa"])} — {esc(e["en"])}</a>' for e in ECOSYSTEMS)}
+    <a href="{prefix}ecosystems/index.html">زیست‌بوم‌ها</a>
+    <div class="mobile-sub">{mobile_eco}</div>
     <a href="{prefix}contact.html">تماس با ما</a>
-    <a href="{prefix}up/index.html">DAMA UP</a>
+    <a class="btn btn--primary" href="{prefix}up/index.html">ورود به داماپ</a>
   </nav>
 </header>'''
 
@@ -258,28 +323,40 @@ def social_links(prefix=""):
 
 
 def footer(prefix, up_site=False):
-    eco_links = "".join(f'<li><a href="{prefix}ecosystems/{e["slug"]}.html">{esc(e["fa"])}</a></li>' for e in ECOSYSTEMS[:7])
+    eco_links = "".join(f'<li><a href="{eco_href(e, prefix)}">{esc(e["fa"])}</a></li>' for e in ECOSYSTEMS)
     if up_site:
         legal_links = (f'<li><a href="{prefix}up/legal/privacy.html">حریم خصوصی</a></li>'
                        f'<li><a href="{prefix}up/legal/terms.html">قوانین و شرایط استفاده</a></li>'
                        f'<li><a href="{prefix}up/legal/refund.html">لغو ثبت‌نام و بازگشت وجه</a></li>')
-        social_note = "شبکه‌های اجتماعی داما"
     else:
         legal_links = (f'<li><a href="{prefix}legal/privacy.html">حریم خصوصی</a></li>'
                        f'<li><a href="{prefix}legal/terms.html">قوانین و شرایط استفاده</a></li>')
-        social_note = "شبکه‌های اجتماعی داما"
     return f'''<footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand"><img class="brand__logo" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="DAMA" width="196"></div>
-      <p style="font-size:.9rem;max-width:34ch;color:#aebccd">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
-      <a class="btn btn--gold" style="margin-top:8px" href="{prefix}up/index.html">وب‌سایت DAMA UP</a>
-      <p class="footer-social__label">{social_note}</p>
+      <div class="footer-brand"><img class="brand__logo" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="DAMA GROUP" width="196" height="46"></div>
+      <p style="font-size:.88rem;max-width:34ch;color:#aab4bf">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
+      <p class="footer-social__label">شبکه‌های اجتماعی داما</p>
       <div class="footer-social">{social_links()}</div>
+      <a class="enamad" href="{CONTACT["enamad"]}" target="_blank" rel="noopener noreferrer" aria-label="نماد اعتماد الکترونیکی">
+        <span class="enamad__mark" aria-hidden="true">✓</span>
+        <span><strong>نماد اعتماد الکترونیکی</strong><small>دارای مجوز رسمی</small></span>
+      </a>
     </div>
     <div>
-      <h4>اکوسیستم‌ها</h4>
-      <ul class="footer-list">{eco_links}<li><a href="{prefix}up/index.html">داماپ</a></li></ul>
+      <h4>زیست‌بوم‌های داما</h4>
+      <ul class="footer-list">{eco_links}</ul>
+    </div>
+    <div>
+      <h4>دسترسی سریع</h4>
+      <ul class="footer-list">
+        <li><a href="{prefix}index.html">خانه</a></li>
+        <li><a href="{prefix}about.html">دربارهٔ داما</a></li>
+        <li><a href="{prefix}ecosystems/index.html">نقشهٔ زیست‌بوم‌ها</a></li>
+        <li><a href="{prefix}contact.html">تماس و همکاری</a></li>
+        <li><a href="{prefix}up/index.html">وب‌سایت داماپ</a></li>
+        <li><a href="{prefix}presentation.html">صفحهٔ معرفی (QR)</a></li>
+      </ul>
     </div>
     <div>
       <h4>ارتباط با ما</h4>
@@ -287,13 +364,7 @@ def footer(prefix, up_site=False):
         <li><a class="ltr" href="tel:{CONTACT["phone_tel"]}">{CONTACT["phone_display"]}</a></li>
         <li><a class="ltr" href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></li>
         <li>{esc(CONTACT["addr1"])}<br>{esc(CONTACT["addr2"])}</li>
-        <li><a href="{prefix}contact.html">مسیرهای درخواست و تماس</a></li>
-        <li><a href="{prefix}presentation.html">صفحهٔ معرفی (QR)</a></li>
       </ul>
-      <a class="enamad" href="{CONTACT["enamad"]}" target="_blank" rel="noopener noreferrer" aria-label="نماد اعتماد الکترونیکی">
-        <span class="enamad__mark" aria-hidden="true">✓</span>
-        <span><strong>نماد اعتماد الکترونیکی</strong><small>دارای مجوز رسمی</small></span>
-      </a>
       <ul class="footer-legal">{legal_links}</ul>
     </div>
   </div>
@@ -306,10 +377,11 @@ def footer(prefix, up_site=False):
 
 def page(path, title, desc, body, prefix, active="", extra_class="", robots="", jsonld=None):
     full = f'''<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{THEME_INIT}
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}">
@@ -324,7 +396,7 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots="", 
 </head>
 <body class="{extra_class}">
 {header(prefix, active)}
-<main>{body}</main>
+<main id="main">{body}</main>
 {footer(prefix)}
 <script src="{prefix}assets/js/app.js" defer></script>
 </body>
@@ -360,328 +432,462 @@ def breadcrumbs(prefix, parts):
     return f'<div class="container crumbs">{" ← ".join(out)}</div>'
 
 
-# ---------------------------------------------------------------- صفحهٔ اصلی
+# ---------------------------------------------------------------- محتوای صفحهٔ اصلی و درباره
+AUDIENCES = [
+    ("هنرمندان و متخصصان", "پروفایل حرفه‌ای بساز و به تیم‌های پروژه‌محور بپیوند.", "forms/production.html", "ثبت پروفایل"),
+    ("استودیوها و شرکت‌ها", "ظرفیت تولید، توزیع و توسعهٔ محصول را با داما شریک شو.", "forms/organization.html", "درخواست همکاری"),
+    ("صاحبان ایده و پروژه", "ایده، داستان یا جهان داستانی را برای ارزیابی و توسعه ثبت کن.", "forms/idea.html", "ثبت ایده"),
+    ("سرمایه‌گذاران", "فرصت‌های ارزیابی‌شدهٔ صنایع خلاق را بررسی کن.", "forms/investor.html", "معرفی ظرفیت"),
+    ("مدارس و دانشگاه‌ها", "مسیرهای آموزشی، استعدادیابی و رویدادهای داماپ.", "up/index.html", "مشاهدهٔ داماپ"),
+    ("سازمان‌ها و برندها", "سفارش تولید، پروژهٔ مشترک، رویداد یا حمایت سازمانی.", "forms/organization.html", "درخواست سازمانی"),
+    ("شرکای بین‌المللی", "تولید مشترک، توزیع، لایسنس و حضور در بازارهای منطقه.", "forms/organization.html", "همکاری بین‌المللی"),
+]
+
+NEWS = [
+    dict(title="آغاز پذیرش ایده برای دورهٔ نخست DAMA LAB",
+         summary="ایده‌های دارای پتانسیل روایی و بازار، وارد مسیر ارزیابی، توسعهٔ پرونده و آماده‌سازی برای تولید می‌شوند.",
+         tag="فراخوان", tone="gold", date="آذر ۱۴۰۴"),
+    dict(title="گزارش رویداد استعدادیابی داماپ",
+         summary="معرفی استعدادهای مدارس و دانشگاه‌ها و اتصال آن‌ها به مسیرهای آموزشی و تیم‌های تولید.",
+         tag="رویداد", tone="info", date="مهر ۱۴۰۴"),
+    dict(title="همکاری تولید مشترک با شریک منطقه‌ای",
+         summary="مذاکرات DAMA GLOBAL برای تولید مشترک و توزیع منطقه‌ای یک عنوان انیمیشن در جریان است.",
+         tag="بین‌المللی", tone="ok", date="آبان ۱۴۰۴"),
+]
+
+VALUES = [
+    ("خلاقیت و نوآوری", "جست‌وجوی مداوم برای روایت، فرم و مدل تازه."),
+    ("همکاری و هم‌آفرینی", "اثر بزرگ حاصل شبکه است، نه یک نفر."),
+    ("احترام به مالکیت", "سهم، حق و مجوز هر مشارکت شفاف ثبت می‌شود."),
+    ("یادگیری و توانمندسازی", "استعداد بدون مسیر یادگیری رشد نمی‌کند."),
+    ("فناوری مسئولانه", "هوش مصنوعی دستیار خلاقیت است، نه جایگزین آن."),
+    ("نگاه بین‌المللی", "ساخت برای بازار منطقه و جهان، از روز اول."),
+]
+
+_MP = {"lab": "mp--gold", "studio": "mp--orange", "see": "mp--ink", "fund": "mp--mint",
+       "shop": "mp--mauve", "zi": "mp--sage", "global": "mp--gold", "up": "mp--orange", "land": "mp--mint"}
+
+
+def media_panel(e, cls="", label=None, ratio=None):
+    """پنل تصویری موقت تا رسیدن عکس واقعی؛ با رنگ برند و نام لاتین."""
+    style = f' style="aspect-ratio:{ratio}"' if ratio else ""
+    return (f'<div class="media-panel {_MP.get(e["slug"], "mp--gold")} {cls}"{style} aria-hidden="true">'
+            f'<span class="media-panel__latin">{esc(e["en"])}</span>'
+            f'<span class="media-panel__tag">{esc(label or e["fa"])}</span></div>')
+
+
 def build_home():
     p = "index.html"
-    cards = eco_cards("")
+    ecos = "".join(f'''<a class="eco-card reveal" href="{eco_href(e, '')}">
+  {media_panel(e, "eco-card__media", ratio="16/10")}
+  <div class="eco-card__body">
+    <span class="eco-card__arrow" aria-hidden="true">←</span>
+    <span class="eco-card__title"><strong>{esc(e["fa"])}</strong><span class="en">{esc(e["en"])}</span></span>
+  </div>
+  <p class="eco-card__desc">{esc(e["short"])}</p>
+</a>''' for e in ECOSYSTEMS)
+
+    chain_steps = "".join(f'''<button class="chain__step" type="button" aria-pressed="false" data-note="{esc(t)} — {esc(owner)}">
+  <span class="chain__num">{i+1:02d}</span><strong>{esc(t)}</strong><span>{esc(owner)}</span></button>''' for i, (t, owner) in enumerate(CHAIN))
+    chain_tabs = "".join(f'<a class="chip" href="{eco_href(e, "")}">{esc(e["fa"])}</a>' for e in ECOSYSTEMS)
+
+    auds = "".join(f'''<a class="aud-card reveal" href="{href}">
+  {media_panel(ECOSYSTEMS[i % len(ECOSYSTEMS)], "aud-card__media", ratio="4/3")}
+  <div class="aud-card__body"><strong>{esc(t)}</strong><p>{esc(d)}</p><span class="link-arrow">{esc(cta)}</span></div>
+</a>''' for i, (t, d, href, cta) in enumerate(AUDIENCES))
+
+    news = "".join(f'''<article class="news-card reveal">
+  {media_panel(ECOSYSTEMS[i % len(ECOSYSTEMS)], "news-card__media", ratio="16/10")}
+  <div class="news-card__body">
+    <div class="card__meta"><span class="tag tag--{n["tone"]}">{esc(n["tag"])}</span><span class="tag">{esc(n["date"])}</span></div>
+    <h3>{esc(n["title"])}</h3><p>{esc(n["summary"])}</p>
+    <span class="link-arrow">ادامهٔ مطلب</span>
+  </div>
+</article>''' for i, n in enumerate(NEWS))
+
+    up = ECOSYSTEMS[0]
     body = f'''
 <section class="hero">
-  <div class="container">
-    <img class="hero__logo" src="assets/brand/dama-mark-color.png" alt="" width="112">
-    <span class="eyebrow">DAMA GROUP · برند مادر</span>
-    <h1>جایی که ایده‌ها بال می‌گیرند</h1>
-    <p class="lead">داما زیست‌بوم یکپارچهٔ کشف و شتاب‌دهی استعدادها و ایده‌های ارزشمند در عصر هوش مصنوعی است؛ شبکه‌ای از کسب‌وکارها، پلتفرم‌ها و واحدهای تخصصی که زنجیرهٔ کامل ایده تا بازار را پوشش می‌دهد.</p>
-    <div class="hero__actions">
-      <a class="btn btn--gold" href="about.html">دربارهٔ داما</a>
-      <a class="btn btn--ghost" style="border-color:rgba(255,255,255,.3);color:#fff" href="#ecosystems">مشاهدهٔ اکوسیستم‌ها</a>
-    </div>
-    <div class="hero__badges">
-      <span class="chip">۸ اکوسیستم تخصصی</span>
-      <span class="chip">زنجیرهٔ ارزش ایده تا بازار</span>
-      <span class="chip">زیرساخت دیجیتال مشترک</span>
+  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="container hero__inner">
+    <div class="hero__content">
+      <span class="eyebrow">DAMA GROUP · زیست‌بوم صنایع خلاق</span>
+      <h1>از ایده تا بازار</h1>
+      <p class="lead">زیست‌بوم یکپارچهٔ صنایع خلاق محتوامحور؛ جایی که استعداد، خلاقیت، فناوری، سرمایه و بازار به هم متصل می‌شوند تا اثر ماندگار ساخته شود.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="ecosystems/index.html">کشف زیست‌بوم‌های داما</a>
+        <a class="btn btn--ghost" href="about.html">آشنایی با داما</a>
+      </div>
+      <div class="hero__badges">
+        <span class="chip">۹ زیست‌بوم تخصصی</span>
+        <span class="chip">زنجیرهٔ کامل ارزش</span>
+        <span class="chip">همکاری داخلی و بین‌المللی</span>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section section--white" id="about-brief">
+<section class="section">
   <div class="container split">
-    <div>
-      <span class="eyebrow">در یک نگاه</span>
-      <h2>داما فقط یک استودیوی تولید محتوا نیست</h2>
-      <p class="lead">داما گروه و برند مادرِ یک زیست‌بوم یکپارچه در صنایع خلاق و محتوامحور است. مسیر تبدیل ایده و استعداد به محصول، کسب‌وکار و دارایی فکری ارزشمند را طراحی و تسهیل می‌کند و در کنار هشت زیست‌بوم تخصصی، سکوی دیجیتال مشترکی برای اتصال افراد، پروژه‌ها، خدمات و سرمایه دارد.</p>
-      <ul class="feature-list">
-        <li>کشف و ارزیابی ایده و استعداد در یک شبکهٔ منسجم</li>
-        <li>آموزش، تیم‌سازی و تولید حرفه‌ای محصول خلاق</li>
-        <li>تأمین مالی، انتشار، تجاری‌سازی و توسعهٔ بازار</li>
-      </ul>
-      <p style="margin-top:22px"><a class="btn btn--ghost" href="about.html">داستان و مأموریت داما</a></p>
+    <div class="reveal">
+      <span class="eyebrow">DAMA GROUP</span>
+      <h2>داما چیست؟</h2>
+      <p class="lead">داما گروه و سکوی یکپارچهٔ صنایع خلاق محتوامحور است که با اتصال استعدادها، ایده‌ها، سرمایه، تولید، توزیع و بازار، مسیر تبدیل خلاقیت به محصولات، کسب‌وکارها و دارایی‌های فکری ارزشمند را فراهم می‌کند.</p>
+      <p>هر زیست‌بوم داما یک حلقهٔ مشخص از این زنجیره را می‌گرداند و همه در یک ساختار، یک زبان و یک استاندارد کار می‌کنند.</p>
+      <a class="link-arrow" href="about.html">بیشتر دربارهٔ داما</a>
     </div>
-    <div class="quote-card">
-      <strong>مدل کلان زیست‌بوم</strong>
-      <p>ایده و استعداد ← آموزش و توسعه ← تولید ← سرمایه‌گذاری ← توسعهٔ IP ← تجاری‌سازی ← انتشار ← محصول ← تجربه و سرگرمی</p>
-      <p style="margin:0;font-size:.86rem">این مسیر برای همهٔ پروژه‌ها یکسان نیست؛ هر پروژه بر اساس ماهیت و نیاز خود از خدمات زیست‌بوم‌های مرتبط استفاده می‌کند.</p>
+    <div class="reveal" style="border-radius:var(--radius-lg);overflow:hidden">
+      {media_panel(ECOSYSTEMS[1], "", label="DAMA GROUP", ratio="4/3")}
     </div>
   </div>
 </section>
 
-<section class="section" id="ecosystems">
+<section class="section section--alt">
+  <div class="container">
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">۹ زیست‌بوم، یک زنجیرهٔ ارزش</span>
+      <h2>زیست‌بوم‌های داما</h2>
+      <p>هر زیست‌بوم یک تخصص مستقل دارد و در کنار بقیه، مسیر کامل ایده تا بازار را می‌سازد.</p>
+    </div>
+    <div class="eco-grid">{ecos}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">معماری داما</span>
+      <h2>از خلاقیت تا خلق ارزش</h2>
+      <p>هشت گام زنجیرهٔ ارزش داما؛ روی هر گام بزنید تا زیست‌بوم‌های مسئول آن را ببینید.</p>
+    </div>
+    <div class="chain" data-chain>{chain_steps}</div>
+    <p class="chain-note" data-chain-note role="status" aria-live="polite"></p>
+    <div class="chain-tabs">{chain_tabs}</div>
+  </div>
+</section>
+
+<section class="section section--alt">
   <div class="container">
     <div class="sec-head">
-      <div><span class="eyebrow">هشت اکوسیستم</span><h2>نقشهٔ زیست‌بوم داما</h2></div>
-      <p>هر کارت، صفحهٔ معرفی همان اکوسیستم را باز می‌کند.</p>
+      <div><span class="eyebrow">فرصت‌های همکاری</span><h2>با داما همراه شوید</h2></div>
+      <p>فرصت‌های همکاری متناسب با نقش شما؛ هر مسیر به یک اقدام مشخص ختم می‌شود.</p>
     </div>
-    <div class="grid grid-4">{cards}</div>
+    <div class="aud-grid">{auds}</div>
   </div>
 </section>
 
-<section class="section section--mint">
+<section class="section">
   <div class="container">
-    <div class="sec-head"><div><span class="eyebrow">جریان ارزش</span><h2>از ایده تا بازار</h2></div><p>هشت مرحله و نقش اکوسیستم‌ها در هر مرحله.</p></div>
-    {chain_block()}
+    <div class="sec-head">
+      <div><span class="eyebrow">اخبار و رویدادها</span><h2>تازه‌های داما</h2></div>
+      <a class="link-arrow" href="contact.html">همهٔ اخبار و فراخوان‌ها</a>
+    </div>
+    <div class="news-grid">{news}</div>
   </div>
 </section>
 
-<section class="section section--white">
+<section class="section section--alt">
   <div class="container split">
-    <div>
-      <span class="eyebrow">توانمندی‌های مشترک گروه</span>
-      <h2>DAMA PLATFORM</h2>
-      <p class="lead">زیرساخت دیجیتال و عملیاتی مشترک برای اتصال اعضا، شرکت‌ها، پروژه‌ها، خدمات، سرمایه، محتوا و مخاطبان؛ با هدف یکپارچه‌سازی تجربه و داده و کاهش اصطکاک همکاری.</p>
-      <ul class="feature-list">
-        <li>هویت و حساب کاربری واحد برای دسترسی به زیست‌بوم‌ها</li>
-        <li>مدیریت پروژه، نقش‌ها، فایل‌ها، نسخه‌ها و بازخورد</li>
-        <li>اتصال ابزارهای هوش مصنوعی و مدیریت اعتبار و مصرف</li>
-        <li>داشبورد و گزارش عملکرد برای اعضا و مدیران</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>وضعیت نسخهٔ اول</h3>
-      <p>سایت مادر و داماپ با زیرساخت API-first و ماژولار ساخته می‌شوند تا اتصال به DAMA PLATFORM در آینده بدون بازطراحی ممکن باشد. در نسخهٔ اول، پلتفرم معرفی می‌شود و ساخت کامل آن پروژهٔ مستقلی است.</p>
-      <div class="card__meta"><span class="tag tag--info">معرفی و آمادگی اتصال</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="background:var(--navy);color:#eef2f8">
-  <div class="container split">
-    <div>
+    <div class="reveal">
       <span class="eyebrow">DAMA UP</span>
-      <h2 style="color:#fff">جامعه، رویداد و آموزش</h2>
-      <p class="lead">داماپ نقطهٔ اتصال یادگیری، تجربه، استعدادیابی و توسعهٔ مهارت است. ورکشاپ‌ها، بوت‌کمپ‌ها، مسابقات و رویدادهای شبکه‌سازی، مسیر ورود به زیست‌بوم داما را باز می‌کنند.</p>
-      <a class="btn btn--gold" href="up/index.html">ورود به وب‌سایت داماپ</a>
+      <h2>رویدادها و برنامه‌های داماپ</h2>
+      <p class="lead">داماپ بازوی آموزش، رویداد و جامعهٔ داما است: کارگاه، بوت‌کمپ، مسابقه و مسیر استعدادیابی. ثبت‌نام و پرداخت به‌صورت کامل در وب‌سایت مستقل داماپ انجام می‌شود.</p>
+      <ul class="feature-list">
+        <li>کارگاه‌ها و بوت‌کمپ‌های تخصصی تولید محتوا</li>
+        <li>مسابقات و فراخوان‌های استعدادیابی</li>
+        <li>آکادمی و مسیرهای یادگیری مرحله‌به‌مرحله</li>
+      </ul>
+      <div class="hero__actions"><a class="btn btn--primary" href="up/index.html">مشاهدهٔ رویدادها و دوره‌ها</a></div>
     </div>
-    <div class="grid" style="gap:14px">
-      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#eef2f8">
-        <h3 style="color:#fff">رویدادهای پیش‌رو</h3><p style="color:#b9c5d8">ورکشاپ دو ساعته، بوت‌کمپ یک‌روزه و سه‌روزه با ثبت‌نام آنلاین.</p>
-      </div>
-      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#eef2f8">
-        <h3 style="color:#fff">DAMA ACADEMY</h3><p style="color:#b9c5d8">بازوی آموزشی داماپ؛ مسیرهای یادگیری مبتنی بر پروژه و ارزیابی مهارت.</p>
-      </div>
+    <div class="reveal" style="border-radius:var(--radius-lg);overflow:hidden">
+      {media_panel(up, "", label="DAMA UP", ratio="4/3")}
     </div>
   </div>
 </section>
 
-<section class="section section--white">
-  <div class="container center">
-    <span class="eyebrow">دعوت به همکاری</span>
-    <h2>برای شروع، مسیر خودت را انتخاب کن</h2>
-    <p class="lead center">چهار مسیر مستقل برای ثبت ایده، همکاری در تولید، سرمایه‌گذاری و همکاری سازمانی.</p>
-    <div class="grid grid-4" style="margin-top:30px">
-      <a class="card card--link" href="forms/idea.html"><h3>ایده دارم</h3><p>ثبت و ارزیابی اولیهٔ ایده برای توسعه و همکاری.</p></a>
-      <a class="card card--link" href="forms/production.html"><h3>متخصصم</h3><p>ساخت پروفایل تخصصی و اتصال به پروژه‌های تولید.</p></a>
-      <a class="card card--link" href="forms/investor.html"><h3>سرمایه‌گذارم</h3><p>معرفی فرصت‌ها و زمینه‌های سرمایه‌گذاری.</p></a>
-      <a class="card card--link" href="forms/organization.html"><h3>سازمان هستم</h3><p>سفارش تولید، پروژهٔ مشترک و حمایت سازمانی.</p></a>
+<section class="section section--navy">
+  <div class="container split">
+    <div class="reveal">
+      <span class="eyebrow">دعوت به همکاری</span>
+      <h2 style="font-size:clamp(1.7rem,3.4vw,2.6rem)">آیندهٔ صنایع خلاق را با هم بسازیم</h2>
+      <p class="lead">اگر ایده، استعداد، سرمایه یا ظرفیت سازمانی دارید، جای شما در شبکهٔ داما خالی است.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="contact.html">شروع همکاری با داما</a>
+        <a class="btn btn--ghost" href="ecosystems/index.html">کشف زیست‌بوم‌ها</a>
+      </div>
+    </div>
+    <div class="reveal" style="display:grid;place-items:center">
+      <img src="assets/brand/dama-mark-color.png" alt="" width="220" style="max-height:220px;width:auto;opacity:.95">
     </div>
   </div>
 </section>'''
     page(p, "DAMA GROUP — زیست‌بوم یکپارچهٔ صنایع خلاق",
-         "داما گروه و برند مادرِ زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق؛ هشت اکوسیستم تخصصی و زیرساخت دیجیتال مشترک.",
+         "داما گروه و برند مادرِ زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق؛ ۹ زیست‌بوم تخصصی و زیرساخت دیجیتال مشترک.",
          body, "", "home", jsonld=ORGANIZATION_JSONLD)
 
 
-# ---------------------------------------------------------------- درباره داما
-CONTACT = dict(
-    addr1="تهران، خیابان ولیعصر، بعد از پلهٔ دوم",
-    addr2="برج سپهر ساعی، طبقهٔ ۸، واحد ۸۰۶",
-    phone_display="۰۲۱ ۸۸۷۰۸۲۰۱",
-    phone_tel="+982188708201",
-    email="info@atlaseco.io",
-    enamad="https://trustseal.enamad.ir/?id=7544445&amp;Code=CszfJWwtnSqAPkIoameQla3lcW3drx15",
-    atlas="https://atlaseco.io/",
-    rezwan="https://rezwanstudio.ir/",
-)
-
-ORGANIZATION_JSONLD = """{"@context":"https://schema.org","@type":"Organization",
-"name":"DAMA GROUP","alternateName":"گروه داما","url":"https://damagroup.ir",
-"logo":"https://damagroup.ir/assets/brand/dama-logo-horizontal-color.png",
-"description":"گروه داما؛ زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق.",
-"address":{"@type":"PostalAddress","streetAddress":"خیابان ولیعصر، بعد از پلهٔ دوم، برج سپهر ساعی، طبقهٔ ۸، واحد ۸۰۶","addressLocality":"تهران","addressCountry":"IR"},
-"telephone":"+982188708201","email":"info@atlaseco.io",
-"sameAs":["https://www.instagram.com/damastudio_ir","https://t.me/damastudio_ir","https://eitaa.com/damastudio_ir","https://ble.ir/damastudio_ir","https://rubika.ir/damastudio_ir"]}"""
-
-
-ABOUT_SECTIONS = [
-    ("از ایدهٔ خلاق تا دارایی ماندگار",
-     "داما با گردآوردن کسب‌وکارها، تیم‌ها، متخصصان، سرمایه‌گذاران، پلتفرم‌ها و شرکای مستقل، مسیر تبدیل ایده و استعداد به محصول، کسب‌وکار و دارایی فکری ارزشمند را طراحی و تسهیل می‌کند. هدف، ایجاد چرخه‌ای پایدار برای خلق، توسعه و بهره‌برداری از دارایی‌های فکری و محصولات صنایع خلاق است."),
-    ("سه جریان، یک مقصد",
-     "ایده، استعداد و سرمایه سه عنصر اصلی شکل‌گیری یک محصول خلاق‌اند. داما این سه جریان را در یک شبکهٔ هماهنگ به هم متصل می‌کند تا هر ایده، در صورت داشتن ظرفیت واقعی، مسیر روشنی برای رشد، تولید و رسیدن به بازار داشته باشد."),
-    ("داما؛ نقطهٔ اتصال فناوری و خلاقیت هنری",
-     "نام داما از گوزن زرد ایرانی گرفته شده است؛ گونه‌ای کمیاب و اصیل که نماد استعدادهای منحصربه‌فرد این سرزمین است. داما به استعدادها بال نمی‌دهد؛ محیطی فراهم می‌کند تا آن‌ها بال‌های خود را باز کنند و سریع‌تر پرواز کنند."),
-    ("ویژگی‌های داما",
-     "شبکهٔ خالقان و متخصصان، شفافیت مالکیت و مشارکت، تصمیم‌گیری داده‌محور، به‌کارگیری فناوری‌های نوین و ارتباط مستقیم با بازار؛ چهار ویژگی‌ای که داما را از یک مجموعهٔ تولیدی معمولی جدا می‌کند."),
-    ("مأموریت و چشم‌انداز",
-     "مأموریت: ایجاد زیرساختی هوشمند و مشارکتی برای کشف و توسعهٔ ایده‌ها، شناسایی استعدادها و شکل‌دهی تیم‌های خلاق؛ با هدف تولید محتوای دیجیتال و تبدیل آثار خلاق به دارایی‌های فکری ارزشمند و کسب‌وکارهای پایدار. چشم‌انداز: تبدیل‌شدن به قطب پیشرو تولید مشارکتی و توسعهٔ دارایی‌های فکری در ایران و منطقه؛ مرکزی برای تبدیل استعدادها، ایده‌ها و روایت‌های خلاق به دارایی‌هایی ماندگار، توسعه‌پذیر و رقابت‌پذیر."),
-    ("مدل اجرایی داما",
-     "مدل اجرایی داما ترکیبی است: گروه، برخی کسب‌وکارها و زیرساخت‌های راهبردی را مالکیت یا راهبری می‌کند؛ در پروژه‌ها و شرکت‌های منتخب مشارکت و سرمایه‌گذاری می‌کند؛ و هم‌زمان شبکه‌ای باز از اعضا، استودیوها و شرکای مستقل را به فرصت‌ها و خدمات متصل می‌سازد."),
-]
-
 def build_about():
     p = "about.html"
-    secs = "".join(f'''<div class="card"><h3>{i+1}. {esc(t)}</h3><p style="margin:0">{esc(txt)}</p></div>''' for i, (t, txt) in enumerate(ABOUT_SECTIONS))
-    paths = f'''<div class="grid grid-2" style="margin-top:26px">
-      <div class="card"><h3>تولید تجاری</h3><p>مناسب پروژه‌هایی با ظرفیت اقتصادی و امکان درآمدزایی مشخص. صفحه باید اطلاعات سرمایه‌گذاری و تأمین منابع، تشکیل تیم و پرداخت دستمزد، و تعیین سهم مالکیت و حقوق بر اساس قرارداد را منتقل کند.</p></div>
-      <div class="card"><h3>تولید مشارکتی باز</h3><p>مناسب پروژه‌هایی که افراد با منابع مختلف در توسعهٔ آن مشارکت می‌کنند. مشارکت با سرمایه، زمان، تخصص یا تجهیزات ثبت می‌شود و سهم و نحوهٔ تقسیم درآمد احتمالی بر اساس توافق تعیین می‌شود.</p>
-        <p style="margin-top:10px;font-size:.82rem;color:#8a5b13">ثبت مشارکت به‌تنهایی مالکیت یا سهام ایجاد نمی‌کند. حقوق، سهم و مجوز بهره‌برداری باید با قرارداد معتبر و شفاف تعیین شوند.</p></div>
-    </div>'''
-    domains = f'''<div class="grid grid-4" style="margin-top:26px">
-      <div class="card"><span class="card__icon">ان</span><h3>انیمیشن</h3></div>
-      <div class="card"><span class="card__icon">فی</span><h3>فیلم و سریال</h3></div>
-      <div class="card"><span class="card__icon">با</span><h3>بازی</h3></div>
-      <div class="card"><span class="card__icon">دی</span><h3>محتوای دیجیتال و تجربه‌های تعاملی</h3></div>
-    </div>'''
+    why = "".join(f'''<div class="card reveal"><span class="card__icon">{i+1:02d}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>''' for i, (t, d) in enumerate([
+        ("پراکندگی فعالیت‌های خلاق", "استعداد، سرمایه و بازار در جزیره‌های جدا کار می‌کنند و اثر بزرگ شکل نمی‌گیرد."),
+        ("فاصلهٔ ایده تا بازار", "بسیاری از ایده‌های خوب، مسیر روشن تولید و تجاری‌سازی ندارند."),
+        ("دسترسی محدود به سرمایه و فناوری", "تیم‌های کوچک به ابزار، سرمایه و زیرساخت حرفه‌ای دسترسی کافی ندارند."),
+        ("ضرورت توسعهٔ بازار", "محصول خلاق برای رشد، به بازار منطقه و جهان نیاز دارد."),
+    ]))
+
+    values = "".join(f'''<div class="card card--flat reveal"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>''' for t, d in VALUES)
+
+    sats = "".join(f'''<a class="sat sat--{i}" href="{eco_href(e, '')}"><span class="en">{esc(e["en"].replace("DAMA ", ""))}</span><small>{esc(e["fa"])}</small></a>'''
+                   for i, e in enumerate(ECOSYSTEMS))
+
+    tech = "".join(f"<li>{esc(x)}</li>" for x in [
+        "تحلیل، توسعه و ارزیابی ایده‌ها",
+        "توسعهٔ داستان، شخصیت و جهان روایی",
+        "طراحی مفهومی، استوری‌بورد و مقایسهٔ اتودها",
+        "پشتیبانی از تولید تصویر، انیمیشن، صدا، موسیقی و تدوین",
+        "برنامه‌ریزی، هماهنگی تیم و کنترل نسخه‌ها",
+        "تحلیل مخاطب، کیفیت، هزینه و ظرفیت بازار",
+    ])
+    formats = "".join(f"<li>{esc(x)}</li>" for x in [
+        "فیلم، سریال و آثار کوتاه", "انیمیشن دوبعدی و سه‌بعدی", "بازی رایانه‌ای و موبایلی",
+        "کتاب، کمیک و رمان گرافیکی", "موسیقی و پادکست", "محتوای آموزشی",
+        "تبلیغات و محتوای برند", "تجربه‌های تعاملی و فراگیر", "محصولات جانبی و لایسنس",
+    ])
+    auds = "".join(f'<span class="chip">{esc(t)}</span>' for t, *_ in AUDIENCES)
+
     body = f'''
-<section class="page-hero">
-  <div class="container">
-    <nav class="crumbs"><a href="index.html">خانه</a> ← <span>دربارهٔ داما</span></nav>
-    <img src="assets/brand/dama-logo-fa-horizontal-color.png" alt="داما — هوش مصنوعی، خلاقیت جمعی مبتنی بر اکوسیستم" style="height:64px;width:auto;margin-bottom:18px">
-    <span class="eyebrow">DAMA GROUP</span>
-    <h1>دربارهٔ داما</h1>
-    <p class="lead">داما زیست‌بوم یکپارچهٔ توسعهٔ ایده، استعداد و دارایی فکری در صنایع خلاق است؛ جایی که ایده‌ها با تکیه بر هوش مصنوعی و قدرت یک اکوسیستم خلاق، از مرحلهٔ رؤیا عبور می‌کنند.</p>
+<section class="hero hero--compact">
+  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="container hero__inner">
+    <div class="hero__content">
+      <span class="eyebrow">ABOUT DAMA GROUP</span>
+      <h1>دربارهٔ داما</h1>
+      <p class="lead">خلاقیت، فناوری و بازار؛ در یک زیست‌بوم یکپارچه. داما، پویندهٔ ظرفیت‌ها و فرصت‌ها در صنایع خلاق محتوامحور.</p>
+    </div>
   </div>
-</section>
-
-<section class="section section--white">
-  <div class="container"><div class="grid grid-3">{secs}</div></div>
 </section>
 
 <section class="section">
-  <div class="container">
-    <div class="sec-head"><div><span class="eyebrow">مدل تولید</span><h2>دو مسیر برای تولید و مشارکت</h2></div><p>انتخاب مسیر بر اساس ماهیت پروژه، منابع و توافق میان طرف‌ها انجام می‌شود.</p></div>
-    {paths}
-  </div>
-</section>
-
-<section class="section section--mint">
-  <div class="container">
-    <div class="sec-head"><div><span class="eyebrow">حوزه‌ها</span><h2>حوزه‌های تولید و محصولات خلاقانه</h2></div></div>
-    {domains}
-    <p style="margin-top:22px;font-size:.86rem;color:var(--muted)">گیت محتوای دیجیتال داما فضای مشترک مدیریت پروژه، فایل‌ها، وظایف، نسخه‌ها و بازخورد است و جریان تولید را برای همهٔ عوامل شفاف می‌کند.</p>
-  </div>
-</section>
-
-<section class="section section--white">
   <div class="container split">
-    <div>
-      <span class="eyebrow">فناوری</span>
-      <h2>فناوری در خدمت خلاقیت</h2>
-      <p class="lead">هوش مصنوعی در داما یک اکوسیستم مستقل نیست؛ قابلیتی فراگیر است که در آموزش، توسعهٔ ایده، تولید، انتشار، بازاریابی و تحلیل به کار می‌رود. استفاده از آن با رعایت مجوز تجاری، حقوق ورودی و خروجی، محرمانگی داده و کنترل کیفیت انسانی همراه است.</p>
+    <div class="reveal">
+      <span class="eyebrow">چیستی</span>
+      <h2>داما چیست؟</h2>
+      <p class="lead">داما گروه و سکوی یکپارچهٔ صنایع خلاق محتوامحور است که با اتصال زیست‌بوم‌های تخصصی، مسیر تبدیل ایده و استعداد به محصولات، کسب‌وکارها و دارایی‌های فکری ارزشمند را فراهم می‌کند.</p>
+      <p>داما یک استودیوی تولید یا یک آژانس نیست؛ ساختاری است که کشف، آموزش، تولید، تأمین مالی، انتشار، تجاری‌سازی و توسعهٔ بازار را در یک زنجیرهٔ منسجم سازمان می‌دهد.</p>
     </div>
-    <div class="quote-card">
-      <strong>اصل اجرایی</strong>
-      <p>جامع‌بودن معماری به معنای راه‌اندازی هم‌زمان همهٔ واحدها نیست. توسعه بر اساس تقاضای واقعی، ظرفیت تیم، توان مالی و عبور موفق از نقاط عطف انجام می‌شود.</p>
+    <div class="reveal" style="border-radius:var(--radius-lg);overflow:hidden">
+      {media_panel(ECOSYSTEMS[1], "", label="DAMA GROUP", ratio="4/3")}
     </div>
   </div>
 </section>
 
-<section class="section section--mint">
+<section class="section section--alt">
   <div class="container">
-    <div class="sec-head"><div><span class="eyebrow">وابستگی سازمانی</span><h2>داما در کجای زیست‌بوم می‌ایستد</h2></div>
-      <p>داما با همکاری مؤسسهٔ رسانهٔ خلاق اطلس، به‌عنوان بازوی صنایع خلاق زیست‌بوم فناوری و نوآوری اطلس و شتاب‌دهندهٔ دانش‌بنیان رضوان شکل گرفته است.</p></div>
-    <div class="grid grid-3">
-      <a class="card partner" href="{CONTACT["atlas"]}" target="_blank" rel="noopener"><span class="card__icon">ا</span><h3>زیست‌بوم نوآوری اطلس</h3><p>بستر فناوری و نوآوری که داما بازوی صنایع خلاق آن است.</p><span class="partner__link">atlaseco.io ↗</span></a>
-      <a class="card partner" href="{CONTACT["rezwan"]}" target="_blank" rel="noopener"><span class="card__icon">ر</span><h3>شتاب‌دهندهٔ دانش‌بنیان رضوان</h3><p>مسیر رشد و شتاب‌دهی کسب‌وکارهای خلاق و دانش‌بنیان.</p><span class="partner__link">rezwanstudio.ir ↗</span></a>
-      <div class="card"><span class="card__icon">د</span><h3>مؤسسهٔ رسانهٔ خلاق اطلس</h3><p>همکار شکل‌گیری داما در حوزهٔ رسانه و محتوای خلاق.</p></div>
+    <div class="sec-head sec-head--center"><span class="eyebrow">چرایی</span><h2>چرا داما؟</h2><p>از ظرفیت‌های پراکنده تا فرصت‌های مشترک.</p></div>
+    <div class="grid grid-4">{why}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <span class="eyebrow">مأموریت</span>
+        <h3>از کشف ایده تا تولید، توسعه و تجاری‌سازی</h3>
+        <p>ایجاد زیرساختی هوشمند و مشارکتی برای کشف و توسعهٔ ایده‌ها، شناسایی استعدادها و شکل‌دهی تیم‌های خلاق؛ با هدف تولید محتوای دیجیتال و تبدیل آثار خلاق به دارایی‌های فکری ارزشمند و کسب‌وکارهای پایدار.</p>
+      </div>
+      <div class="card reveal">
+        <span class="eyebrow">چشم‌انداز</span>
+        <h3>مرجع منطقه‌ای تولید مشارکتی و توسعهٔ IP</h3>
+        <p>تبدیل‌شدن به قطب پیشرو تولید مشارکتی و توسعهٔ دارایی‌های فکری در ایران و منطقه؛ مرکزی برای تبدیل استعدادها، ایده‌ها و روایت‌های خلاق به دارایی‌هایی ماندگار، توسعه‌پذیر و رقابت‌پذیر.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <div class="sec-head sec-head--center"><span class="eyebrow">ساختار</span><h2>معماری زیست‌بوم داما</h2><p>۹ زیست‌بوم تخصصی، یک ساختار یکپارچه. داما گرد هم آوردن این زیست‌بوم‌هاست، نه جمع سادهٔ آن‌ها.</p></div>
+    <div class="orbit" role="img" aria-label="نمودار معماری ۹ زیست‌بوم داما حول برند مادر">
+      <div class="orbit__core"><img src="assets/brand/dama-mark-color.png" alt="" width="64"><strong class="en">DAMA</strong><small>GROUP</small></div>
+      {sats}
+    </div>
+    <div class="orbit-list">{''.join(f'<a class="chip" href="{eco_href(e, "")}">{esc(e["fa"])}</a>' for e in ECOSYSTEMS)}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">ارزش‌ها</span><h2>ارزش‌هایی که به آن‌ها باور داریم</h2></div></div>
+    <div class="grid grid-3">{values}</div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container split">
+    <div class="reveal">
+      <span class="eyebrow">فناوری</span>
+      <h2>هوش مصنوعی در خدمت خلاقیت</h2>
+      <p class="lead">در داما فناوری بخشی از تمام مسیر تولید است؛ هوش مصنوعی به تیم‌های خلاق برای توسعهٔ ایده، ساخت اثر، مدیریت پروژه و شناخت بازار کمک می‌کند.</p>
+      <ul class="feature-list">{tech}</ul>
+    </div>
+    <div class="reveal">
+      <div class="quote-card">
+        <strong>اصل اجرایی</strong>
+        <p>هوش مصنوعی جایگزین خلاقیت انسانی نیست؛ دستیار و تقویت‌کنندهٔ توان تیم‌های خلاق است. استفاده از آن با رعایت مجوز تجاری، حقوق ورودی و خروجی، محرمانگی داده و کنترل کیفیت انسانی همراه است.</p>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="section">
+  <div class="container split split--reverse">
+    <div class="reveal">
+      <span class="eyebrow">دارایی فکری</span>
+      <h2>از محتوا تا دارایی فکری</h2>
+      <p class="lead">داما توسعه و مدیریت دارایی‌های فکری را برای خلق برندها، شخصیت‌ها و جهان‌های داستانی در بازارهای داخلی و جهانی دنبال می‌کند.</p>
+      <h3 style="margin-top:22px;font-size:1rem">قالب‌های تولید</h3>
+      <ul class="feature-list">{formats}</ul>
+    </div>
+    <div class="reveal" style="border-radius:var(--radius-lg);overflow:hidden">
+      {media_panel(ECOSYSTEMS[3], "", label="IP & MARKET", ratio="4/3")}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
   <div class="container center">
-    <span class="eyebrow">دعوت به همکاری</span>
-    <h2>مسیر همکاری خود را انتخاب کنید</h2>
-    <p class="lead center">ایده، تخصص، سرمایه یا ظرفیت سازمانی؛ هر مسیر فرم اختصاصی خود را دارد.</p>
-    <div style="margin-top:22px"><a class="btn btn--primary" href="contact.html">تماس با داما</a></div>
+    <span class="eyebrow">مخاطبان</span>
+    <h2>داما برای چه کسانی است؟</h2>
+    <p class="lead" style="margin-inline:auto">از خالقان و متخصصان تا سرمایه‌گذاران، نهادها و شرکای بین‌المللی.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px">{auds}</div>
+    <div style="margin-top:28px"><a class="btn btn--primary" href="contact.html">انتخاب مسیر همکاری</a></div>
   </div>
 </section>'''
     page(p, "دربارهٔ داما | DAMA GROUP",
-         "معرفی مأموریت، چشم‌انداز، مدل اجرایی و قابلیت‌های گروه داما؛ زیست‌بوم یکپارچهٔ صنایع خلاق.",
+         "معرفی مأموریت، چشم‌انداز، مدل اجرایی و معماری زیست‌بوم‌های گروه داما؛ زیست‌بوم یکپارچهٔ صنایع خلاق.",
          body, "", "about")
 
 
 # ---------------------------------------------------------------- اکوسیستم‌ها
 def build_ecosystems():
+    # ---- فهرست زیست‌بوم‌ها
+    cards = "".join(f'''<a class="eco-card reveal" href="{eco_href(e, "../").replace("../ecosystems/", "")}">
+  {media_panel(e, "eco-card__media", ratio="16/10")}
+  <div class="eco-card__body"><span class="eco-card__arrow" aria-hidden="true">←</span>
+    <span class="eco-card__title"><strong>{esc(e["fa"])}</strong><span class="en">{esc(e["en"])}</span></span></div>
+  <p class="eco-card__desc">{esc(e["short"])}</p>
+</a>''' for e in ECOSYSTEMS)
+    steps = "".join(f'''<div class="chain__step"><span class="chain__num">{i+1:02d}</span><strong>{esc(t)}</strong><span>{esc(o)}</span></div>''' for i, (t, o) in enumerate(CHAIN))
+    body = f'''
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span aria-current="page">زیست‌بوم‌ها</span></nav>
+    <span class="eyebrow">۹ زیست‌بوم، یک زنجیرهٔ ارزش</span>
+    <h1>زیست‌بوم‌های داما</h1>
+    <p class="lead">هر زیست‌بوم یک تخصص مستقل دارد و در کنار بقیه، مسیر کامل ایده تا بازار را می‌سازد. برای شناخت مأموریت، خدمات و مسیر همکاری هرکدام، وارد صفحهٔ آن شوید.</p>
+  </div>
+</section>
+<section class="section"><div class="container"><div class="eco-grid">{cards}</div></div></section>
+<section class="section section--alt"><div class="container">
+  <div class="sec-head sec-head--center"><span class="eyebrow">معماری</span><h2>از خلاقیت تا خلق ارزش</h2></div>
+  <div class="chain">{steps}</div>
+</div></section>'''
+    page("ecosystems/index.html", "زیست‌بوم‌های داما | DAMA GROUP",
+         "۹ زیست‌بوم تخصصی داما و جایگاه هرکدام در زنجیرهٔ ارزش صنایع خلاق.",
+         body, "../", "ecosystems")
+
     for e in ECOSYSTEMS:
         if e["slug"] == "up":
             continue
         p = f'ecosystems/{e["slug"]}.html'
-        areas = "".join(f"<li>{esc(a)}</li>" for a in e["areas"])
+        areas = "".join(f'''<div class="card card--flat reveal"><h3>{esc(a.split("،")[0] if "،" in a else a[:46])}</h3><p>{esc(a)}</p></div>''' for a in e["areas"])
         outs = "".join(f"<li>{esc(o)}</li>" for o in e["outputs"])
         aud = "".join(f'<span class="tag">{esc(a)}</span>' for a in e["audience"])
-        others = [x for x in ECOSYSTEMS if x["slug"] not in (e["slug"],)]
-        rel = "".join(f'''<a class="card card--link" href="{"../up/index.html" if x["slug"]=="up" else x["slug"]+".html"}"><h3>{esc(x["en"])}</h3><p>{esc(x["short"])}</p></a>''' for x in others[:4])
+        others = [x for x in ECOSYSTEMS if x["slug"] != e["slug"]]
+        rel = "".join(f'''<a class="card card--link" href="{eco_href(x, "../").replace("../ecosystems/", "")}"><h3>{esc(x["fa"])}</h3><p>{esc(x["short"])}</p></a>''' for x in others[:3])
+        idx = ECOSYSTEMS.index(e)
+        prev_e = ECOSYSTEMS[(idx - 1) % len(ECOSYSTEMS)]
+        next_e = ECOSYSTEMS[(idx + 1) % len(ECOSYSTEMS)]
         body = f'''
-<section class="hero" style="padding:64px 0 52px">
-  <div class="container">
-    <nav class="crumbs" style="color:#aebccd"><a href="../index.html" style="color:#fff">خانه</a> ← <a href="../index.html#ecosystems" style="color:#fff">اکوسیستم‌ها</a> ← <span>{esc(e["en"])}</span></nav>
-    <span class="eyebrow">{esc(e["en"])}</span>
-    <h1>{esc(e["fa"])}</h1>
-    <p class="lead">{esc(e["short"])}</p>
-    <div class="hero__badges">
-      <span class="chip">مرحلهٔ {esc(e["step"])} از جریان ارزش</span>
-      <span class="chip">{esc(e["status"])}</span>
-    </div>
-    <div class="hero__actions">
-      <a class="btn btn--gold" href="../{e["cta_href"]}">{esc(e["cta_label"])}</a>
-      <a class="btn btn--ghost" style="border-color:rgba(255,255,255,.3);color:#fff" href="../{e["cta_2_href"]}">{esc(e["cta_2"])}</a>
-    </div>
-  </div>
-</section>
-
-<section class="section section--white">
-  <div class="container split">
-    <div>
-      <span class="eyebrow">مأموریت</span>
-      <h2>{esc(e["en"])} چه می‌کند؟</h2>
-      <p class="lead">{esc(e["mission"])}</p>
-    </div>
-    <div class="card">
-      <h3>وضعیت فعلی</h3>
-      <p>{esc(e["status"])}. اطلاعات این صفحه مرجع معرفی است؛ برای بررسی امکان همکاری، از مسیر ارتباطی همین صفحه استفاده کنید.</p>
-      <div class="card__meta"><span class="tag tag--{e["status_tone"]}">{esc(e["status"])}</span></div>
+<section class="hero hero--compact">
+  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="container hero__inner">
+    <div class="hero__content">
+      <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="index.html">زیست‌بوم‌ها</a> ← <span>{esc(e["en"])}</span></nav>
+      <span class="eyebrow">{esc(e["en"])}</span>
+      <h1>{esc(e["fa"])}</h1>
+      <p class="lead">{esc(e["short"])}</p>
+      <div class="hero__badges">
+        <span class="chip">گام {esc(e["step"])} از زنجیرهٔ ارزش</span>
+        <span class="chip">{esc(e["status"])}</span>
+      </div>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="../{e["cta_href"]}">{esc(e["cta_label"])}</a>
+        <a class="btn btn--ghost" href="../{e["cta_2_href"]}">{esc(e["cta_2"])}</a>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="section">
-  <div class="container">
-    <div class="sec-head"><div><span class="eyebrow">خدمات و حوزه‌ها</span><h2>حوزه‌های فعالیت</h2></div></div>
-    <ul class="feature-list" style="font-size:1.02rem">{areas}</ul>
+  <div class="container split">
+    <div class="reveal">
+      <span class="eyebrow">مأموریت</span>
+      <h2>{esc(e["en"])} چه می‌کند؟</h2>
+      <p class="lead">{esc(e["mission"])}</p>
+      <div class="card__meta" style="margin-top:16px">{aud}</div>
+    </div>
+    <div class="reveal" style="border-radius:var(--radius-lg);overflow:hidden">
+      {media_panel(e, "", label=e["en"], ratio="4/3")}
+    </div>
   </div>
 </section>
 
-<section class="section section--mint">
+<section class="section section--alt">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">خدمات</span><h2>حوزه‌های فعالیت</h2></div><p>خدمات این زیست‌بوم در چارچوب زنجیرهٔ ارزش داما ارائه می‌شود.</p></div>
+    <div class="grid grid-3">{areas}</div>
+  </div>
+</section>
+
+<section class="section">
   <div class="container split">
-    <div>
+    <div class="reveal">
       <span class="eyebrow">خروجی</span>
       <h2>چه چیزی از این مسیر بیرون می‌آید؟</h2>
       <ul class="feature-list">{outs}</ul>
     </div>
-    <div>
-      <span class="eyebrow">مخاطبان</span>
-      <h2>برای چه کسانی؟</h2>
-      <div class="card__meta">{aud}</div>
+    <div class="reveal card">
+      <h3>وضعیت فعلی</h3>
+      <p>{esc(e["status"])}. این صفحه مرجع معرفی است؛ برای بررسی امکان همکاری، از مسیر ارتباطی همین صفحه استفاده کنید.</p>
+      <div class="card__meta" style="margin-top:12px"><span class="tag tag--{e["status_tone"]}">{esc(e["status"])}</span></div>
     </div>
   </div>
 </section>
 
-<section class="section section--white">
+<section class="section section--alt">
   <div class="container">
-    <div class="sec-head"><div><span class="eyebrow">زنجیرهٔ ارزش</span><h2>ارتباط با سایر اکوسیستم‌ها</h2></div><p><a href="../index.html#ecosystems">مشاهدهٔ همهٔ هشت اکوسیستم</a></p></div>
-    <div class="grid grid-4">{rel}</div>
+    <div class="sec-head"><div><span class="eyebrow">زنجیرهٔ ارزش</span><h2>ارتباط با سایر زیست‌بوم‌ها</h2></div><a class="link-arrow" href="index.html">همهٔ زیست‌بوم‌ها</a></div>
+    <div class="grid grid-3">{rel}</div>
+    <div style="display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap">
+      <a class="link-arrow" href="{eco_href(prev_e, "../").replace("../ecosystems/", "")}">قبلی: {esc(prev_e["fa"])}</a>
+      <a class="link-arrow" href="{eco_href(next_e, "../").replace("../ecosystems/", "")}">بعدی: {esc(next_e["fa"])}</a>
+    </div>
   </div>
 </section>
 
-<section class="section" style="background:var(--navy);color:#eef2f8">
+<section class="section section--navy">
   <div class="container center">
     <span class="eyebrow">دعوت به همکاری</span>
-    <h2 style="color:#fff">{esc(e["cta_label"])}</h2>
-    <p class="lead center">فرم اختصاصی این مسیر را تکمیل کنید؛ درخواست شما با شمارهٔ پیگیری ثبت می‌شود.</p>
-    <div style="margin-top:20px"><a class="btn btn--gold" href="../{e["cta_href"]}">{esc(e["cta_label"])}</a></div>
+    <h2>{esc(e["cta_label"])}</h2>
+    <p class="lead" style="margin-inline:auto">فرم اختصاصی این مسیر را تکمیل کنید؛ درخواست شما با شمارهٔ پیگیری ثبت می‌شود.</p>
+    <div style="margin-top:22px"><a class="btn btn--primary" href="../{e["cta_href"]}">{esc(e["cta_label"])}</a></div>
   </div>
 </section>'''
         page(p, f'{e["en"]} — {e["fa"]} | DAMA GROUP',
-             f'{e["en"]}: {e["short"]}. {e["mission"][:150]}...',
-             body, "../", "")
+             f'{e["en"]}: {e["short"]}. {e["mission"][:150]}',
+             body, "../", "ecosystems")
 
 
 # ---------------------------------------------------------------- تماس و فرم‌ها
@@ -933,37 +1139,47 @@ def event_card(e, prefix=""):
 
 
 def up_header(prefix, active=""):
-    items = [("index.html", "معرفی داماپ", ""), ("index.html#goals", "اهداف و مأموریت", ""),
-             ("events.html", "رویدادهای آموزشی", "active" if active == "events" else ""),
-             ("index.html#path", "مسیر توسعهٔ استعداد", ""), ("academy.html", "آکادمی", "active" if active == "academy" else ""),
-             ("index.html#support", "فرصت‌های همکاری", ""), ("index.html#contact", "تماس با ما", "")]
-    links = "".join(f'<a class="{act}" href="{prefix}{href}">{esc(t)}</a>' for href, t, act in items)
-    return f'''<header class="site-header">
+    items = [("index.html", "خانه", "home"), ("events.html", "رویدادها", "events"),
+             ("academy.html", "آکادمی", "academy"), ("index.html#path", "مسیر یادگیری", ""),
+             ("index.html#contact", "تماس با ما", "")]
+    links = "".join(f'<a class="{"active" if active == k else ""}" href="{prefix}{href}">{esc(t)}</a>'
+                    for href, t, k in items)
+    return f'''<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<header class="site-header">
   <div class="container site-header__bar">
-    <a class="brand" href="{prefix}index.html"><img class="brand__logo brand__logo--up" src="{prefix}../assets/brand/damaup-logo-horizontal-color.png" alt="DAMA UP — رویداد، آموزش و جامعه" width="190"></a>
+    <a class="brand" href="{prefix}index.html" aria-label="داماپ — صفحهٔ اصلی">
+      <img class="brand__logo brand__logo--up logo-on-light" src="{prefix}../assets/brand/damaup-logo-horizontal-color.png" alt="DAMA UP" width="190" height="40">
+      <img class="brand__logo brand__logo--up logo-on-dark" src="{prefix}../assets/brand/damaup-logo-horizontal-white.png" alt="" width="190" height="40" aria-hidden="true">
+    </a>
     <nav class="nav" aria-label="منوی داماپ">{links}</nav>
     <div class="header-actions">
-      <a class="btn btn--ghost" href="{prefix}../index.html">سایت داما</a>
-      <a class="btn btn--primary" href="{prefix}events.html">مشاهدهٔ رویدادها</a>
-      <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="باز کردن منو">☰</button>
+      {theme_toggle()}
+      <a class="btn btn--ghost btn--sm" href="{prefix}../index.html">سایت داما</a>
+      <a class="btn btn--primary" href="{prefix}events.html">ثبت‌نام رویداد</a>
+      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="باز کردن منو">☰</button>
     </div>
   </div>
-  <nav class="mobile-nav container" data-mobile-nav data-open="false">{links}</nav>
+  <nav class="mobile-nav container" id="mobile-nav" data-mobile-nav data-open="false" aria-label="منوی موبایل">
+    {links}
+    <a href="{prefix}../index.html">وب‌سایت داما</a>
+    <a class="btn btn--primary" href="{prefix}events.html">ثبت‌نام رویداد</a>
+  </nav>
 </header>'''
 
 
 def up_page(path, title, desc, body, prefix="", active=""):
     full = f'''<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{THEME_INIT}
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <link rel="stylesheet" href="{prefix}../assets/css/main.css">
 </head>
 <body>
 {up_header(prefix, active)}
-<main>{body}</main>
+<main id="main">{body}</main>
 {footer(prefix + "../", up_site=True)}
 <script src="{prefix}../assets/js/app.js" defer></script>
 </body></html>
@@ -978,18 +1194,44 @@ def build_up():
     upcoming = "".join(event_card(e, "") for e in EVENTS[:2])
     body = f'''
 <section class="hero">
-  <div class="container">
-    <span class="eyebrow">DAMA UP · داماپ</span>
-    <h1>نقطهٔ اتصال یادگیری، تجربه و استعدادیابی</h1>
-    <p class="lead">داماپ زیست‌بوم رویداد، آموزش و توسعهٔ جامعهٔ داما است؛ جایی که علاقه‌مندان، متخصصان و سازمان‌ها به مسیر حرفه‌ای تولید محتوای هوشمند متصل می‌شوند.</p>
-    <div class="hero__actions">
-      <a class="btn btn--gold" href="events.html">مشاهدهٔ رویدادها</a>
-      <a class="btn btn--ghost" style="border-color:rgba(255,255,255,.3);color:#fff" href="#support">فرصت‌های همکاری</a>
+  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="container hero__inner">
+    <div class="hero__content">
+      <span class="eyebrow">DAMA UP · داماپ</span>
+      <h1>آینده را خلق کن</h1>
+      <p class="lead">از کشف استعداد تا ورود به دنیای حرفه‌ای صنایع خلاق؛ با داماپ یاد بگیر، تجربه کن، خلق کن و به جامعهٔ افراد خلاق و حرفه‌ای بپیوند.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="events.html">کشف رویدادها و دوره‌ها</a>
+        <a class="btn btn--ghost" href="#about">آشنایی با داماپ</a>
+      </div>
+      <div class="hero__badges">
+        <span class="chip">کارگاه و بوت‌کمپ</span>
+        <span class="chip">مسابقه و فراخوان</span>
+        <span class="chip">آکادمی و مسیر یادگیری</span>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section section--white">
+<section class="section section--tight">
+  <div class="container">
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">مسیرها</span>
+      <h2>مسیر خلاقانهٔ خودت را پیدا کن</h2>
+      <p>شش حوزهٔ تخصصی؛ هر کدام با دوره، کارگاه و مسیر یادگیری مستقل.</p>
+    </div>
+    <div class="grid grid-3">
+      <a class="card card--link" href="events.html"><span class="card__icon">فی</span><h3>فیلم‌سازی و انیمیشن</h3><p>از ایده و فیلم‌نامه تا تولید و تدوین.</p></a>
+      <a class="card card--link" href="events.html"><span class="card__icon">هو</span><h3>هوش مصنوعی و تولید محتوا</h3><p>ابزارهای هوش مصنوعی در خدمت تولید حرفه‌ای.</p></a>
+      <a class="card card--link" href="events.html"><span class="card__icon">با</span><h3>بازی‌سازی و محتوای تعاملی</h3><p>طراحی تجربه، روایت تعاملی و توسعهٔ بازی.</p></a>
+      <a class="card card--link" href="events.html"><span class="card__icon">دا</span><h3>داستان‌پردازی و طراحی جهان</h3><p>شخصیت، جهان داستانی و ساختار روایت.</p></a>
+      <a class="card card--link" href="events.html"><span class="card__icon">هن</span><h3>هنرهای دیجیتال و طراحی</h3><p>طراحی بصری، تصویرسازی و هویت.</p></a>
+      <a class="card card--link" href="events.html"><span class="card__icon">کا</span><h3>کارآفرینی و کسب‌وکار خلاق</h3><p>مدل کسب‌وکار، بازار و توسعهٔ محصول خلاق.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="about">
   <div class="container split">
     <div>
       <span class="eyebrow">داماپ چیست؟</span>
@@ -1112,44 +1354,104 @@ def build_up():
     for e in EVENTS:
         tone = {"open": ("ok", "ثبت‌نام باز"), "full": ("warn", "تکمیل ظرفیت"), "soon": ("info", "به‌زودی")}[e["status"]]
         seats = max(e["capacity"] - e["registered"], 0)
-        cta = (f'<a class="btn btn--primary" href="../register-{e["slug"]}.html">ثبت‌نام در رویداد</a>'
-               if e["status"] == "open" else
-               '<a class="btn btn--ghost" href="#waitlist">اطلاع از ظرفیت خالی</a>')
-        agenda = "".join(f"<li>{esc(a)}</li>" for a in e["agenda"])
+        is_open = e["status"] == "open"
+        cta = (f'<a class="btn btn--primary btn--block" href="../register-{e["slug"]}.html">ثبت‌نام در رویداد</a>'
+               if is_open else '<a class="btn btn--ghost btn--block" href="#waitlist">اطلاع از ظرفیت خالی</a>')
+        agenda = "".join(f"<li><strong>{esc(a)}</strong></li>" for a in e["agenda"])
         outs = "".join(f"<li>{esc(o)}</li>" for o in e["outcomes"])
-        b = f'''<section class="page-hero">
-  <div class="container">
+        related = "".join(f'''<a class="news-card" href="{x["slug"]}.html">
+  {media_panel(ECOSYSTEMS[0], "news-card__media", ratio="16/10")}
+  <div class="news-card__body"><span class="tag">{esc(x["kind"])}</span><h3>{esc(x["title"])}</h3><p>{esc(x["date"])}</p></div>
+</a>''' for x in EVENTS if x["slug"] != e["slug"])
+        b = f'''
+<section class="event-hero">
+  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="container event-hero__inner">
     <nav class="crumbs"><a href="../events.html">رویدادها</a> ← <span>{esc(e["title"])}</span></nav>
-    <div class="card__meta" style="margin-bottom:12px"><span class="tag">{esc(e["kind"])}</span><span class="tag tag--{tone[0]}">{esc(tone[1])}</span><span class="tag">{esc(e["mode"])}</span></div>
+    <div class="card__meta"><span class="tag tag--gold">{esc(e["kind"])}</span><span class="tag tag--{tone[0]}">{esc(tone[1])}</span><span class="tag">{esc(e["mode"])}</span></div>
     <h1>{esc(e["title"])}</h1>
-    <p class="lead">{esc(e["summary"])}</p>
-    <div class="hero__actions"><a class="btn btn--primary" href="../events.html">بازگشت به فهرست رویدادها</a></div>
+    <p class="lead" style="color:#d9e0e8">{esc(e["summary"])}</p>
+    <div class="event-meta-strip">
+      <div><span>تاریخ</span><strong>{esc(e["date"])}</strong></div>
+      <div><span>ساعت</span><strong>{esc(e["time"])}</strong></div>
+      <div><span>محل برگزاری</span><strong>{esc(e["place"])}</strong></div>
+      <div><span>هزینه</span><strong>{esc(e["price"])}</strong></div>
+    </div>
   </div>
 </section>
+
 <section class="section">
-  <div class="container split">
-    <div>
-      <h2>دربارهٔ رویداد</h2>
-      <p class="lead">{esc(e["summary"])}</p>
-      <h3 style="margin-top:26px">برنامهٔ زمان‌بندی</h3><ul class="feature-list">{agenda}</ul>
-      <h3 style="margin-top:26px">دستاوردها</h3><ul class="feature-list">{outs}</ul>
-      <h3 style="margin-top:26px">پیش‌نیازها</h3><p>{esc(e["prerequisites"])}</p>
-      <h3>مخاطبان هدف</h3><p>{esc(e["audience"])}</p>
-    </div>
-    <aside class="card">
-      <h3>اطلاعات ثبت‌نام</h3>
-      <ul class="footer-list" style="color:var(--muted)">
-        <li><strong>تاریخ:</strong> {esc(e["date"])}</li>
-        <li><strong>ساعت:</strong> {esc(e["time"])}</li>
-        <li><strong>محل:</strong> {esc(e["place"])}</li>
-        <li><strong>هزینه:</strong> {esc(e["price"])}</li>
-        <li><strong>ظرفیت:</strong> {e["capacity"]} نفر — {e["registered"]} ثبت‌نام</li>
-        <li><strong>ظرفیت باقی‌مانده:</strong> {seats} نفر</li>
-      </ul>
-      <div style="margin-top:18px">{cta}</div>
-      <p style="margin-top:14px;font-size:.78rem;color:var(--muted)">پس از پرداخت، رسید و شناسهٔ ثبت‌نام در داشبورد شما قابل مشاهده است.</p>
-      <p style="margin-top:10px;font-size:.82rem"><a href="../legal/refund.html" style="color:#7d5410;text-decoration:underline">سیاست لغو ثبت‌نام و بازگشت وجه</a> · <a href="../legal/terms.html" style="color:#7d5410;text-decoration:underline">قوانین خرید</a></p>
+  <div class="container event-layout">
+    <aside class="event-aside" aria-label="اطلاعات ثبت‌نام">
+      {media_panel(ECOSYSTEMS[0], "event-aside__media", label=e["title"], ratio="4/3")}
+      <div class="event-aside__body">
+        <dl>
+          <div><dt>نوع رویداد</dt><dd>{esc(e["kind"])}</dd></div>
+          <div><dt>برگزارکننده</dt><dd>DAMA UP</dd></div>
+          <div><dt>مدت</dt><dd>{esc(e["time"])}</dd></div>
+          <div><dt>شیوهٔ برگزاری</dt><dd>{esc(e["mode"])}</dd></div>
+          <div><dt>ظرفیت</dt><dd>{e["capacity"]} نفر</dd></div>
+          <div><dt>هزینه</dt><dd>{esc(e["price"])}</dd></div>
+        </dl>
+        {cta}
+        <div class="event-aside__links">
+          <a href="../legal/terms.html">قوانین و شرایط ثبت‌نام</a>
+          <a href="../legal/refund.html">سیاست لغو و بازگشت وجه</a>
+          <a href="../index.html#contact">پشتیبانی</a>
+        </div>
+      </div>
     </aside>
+
+    <div>
+      <div class="tabs" role="tablist" data-tabs aria-label="بخش‌های رویداد">
+        <button role="tab" id="t-about" aria-controls="p-about" aria-selected="true">معرفی رویداد</button>
+        <button role="tab" id="t-agenda" aria-controls="p-agenda" aria-selected="false" tabindex="-1">سرفصل‌ها و برنامه</button>
+        <button role="tab" id="t-teacher" aria-controls="p-teacher" aria-selected="false" tabindex="-1">مدرس</button>
+        <button role="tab" id="t-faq" aria-controls="p-faq" aria-selected="false" tabindex="-1">پرسش‌های متداول</button>
+      </div>
+
+      <div class="prose" id="p-about" role="tabpanel" aria-labelledby="t-about">
+        <h2>دربارهٔ این رویداد</h2>
+        <p>{esc(e["summary"])}</p>
+        <h2>آنچه در این رویداد به دست می‌آورید</h2>
+        <ul class="check-list">{outs}</ul>
+        <h2>برای چه کسانی مناسب است؟</h2>
+        <p>{esc(e["audience"])}</p>
+        <h2>پیش‌نیازها</h2>
+        <p>{esc(e["prerequisites"])}</p>
+      </div>
+
+      <div class="prose" id="p-agenda" role="tabpanel" aria-labelledby="t-agenda" hidden>
+        <h2>سرفصل‌ها</h2>
+        <ul>{agenda}</ul>
+        <h2>برنامهٔ زمانی</h2>
+        <ul class="timeline">
+          <li><strong>{esc(e["time"].split("تا")[0].strip())}</strong><span>شروع رویداد و آشنایی</span></li>
+          <li><strong>ادامهٔ برنامه</strong><span>مطابق سرفصل‌های اعلام‌شده</span></li>
+          <li><strong>{esc(e["time"].split("تا")[-1].strip())}</strong><span>جمع‌بندی و پرسش و پاسخ</span></li>
+        </ul>
+      </div>
+
+      <div class="prose" id="p-teacher" role="tabpanel" aria-labelledby="t-teacher" hidden>
+        <h2>مدرس و سخنران</h2>
+        <p>مشخصات مدرس این رویداد پس از نهایی‌شدن قرارداد و تأیید کارفرما در همین بخش منتشر می‌شود. برای جلوگیری از انتشار اطلاعات نادرست، نام و سابقهٔ مدرس به‌صورت نمونه درج نمی‌شود.</p>
+      </div>
+
+      <div class="prose faq" id="p-faq" role="tabpanel" aria-labelledby="t-faq" hidden>
+        <h2>پرسش‌های متداول</h2>
+        <details><summary>آیا برای شرکت در رویداد پیش‌نیاز تخصصی لازم است؟</summary><p>{esc(e["prerequisites"])}</p></details>
+        <details><summary>ظرفیت باقی‌مانده چقدر است؟</summary><p>در حال حاضر {seats} صندلی خالی است. ظرفیت نمایش‌داده‌شده فقط زمانی معتبر است که از سامانهٔ ثبت‌نام خوانده شود.</p></details>
+        <details><summary>در صورت لغو، وجه چگونه بازگردانده می‌شود؟</summary><p>شرایط کامل در <a href="../legal/refund.html">سیاست لغو ثبت‌نام و بازگشت وجه</a> آمده است.</p></details>
+        <details><summary>گواهی حضور صادر می‌شود؟</summary><p>در رویدادهایی که گواهی اعلام شده باشد، صدور گواهی تابع حداقل حضور و انجام تمرین‌ها است.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">رویدادهای مرتبط</span><h2>شاید این‌ها هم برایتان مناسب باشد</h2></div><a class="link-arrow" href="../events.html">همهٔ رویدادها</a></div>
+    <div class="news-grid">{related}</div>
   </div>
 </section>'''
         up_page(f'up/events/{e["slug"]}.html', f'{e["title"]} | DAMA UP', e["summary"], b, "../")
@@ -1176,39 +1478,75 @@ def build_up():
         if e["status"] != "open":
             continue
         paid = "رایگان" not in e["price"]
-        pay_block = f'''<div class="card" style="margin-top:16px"><h3>پرداخت</h3><p>هزینهٔ رویداد: <strong>{esc(e["price"])}</strong></p><p style="font-size:.86rem;color:var(--muted)">پرداخت از طریق درگاه بانک مهر انجام می‌شود و پس از تأیید سمت سرور، ثبت‌نام قطعی و رسید صادر می‌شود.</p><label class="check"><input type="checkbox" name="pay_terms" required><span><a href="legal/refund.html" target="_blank" rel="noopener">سیاست لغو ثبت‌نام و بازگشت وجه</a> را خوانده‌ام و شرایط این رویداد را می‌پذیرم.</span></label></div>''' if paid else '''<div class="card" style="margin-top:16px"><h3>رویداد رایگان</h3><p>برای این رویداد پرداختی لازم نیست؛ ثبت‌نام پس از ارسال فرم نهایی می‌شود.</p></div>'''
-        b = f'''<section class="page-hero">
+        pay_block = f'''<div class="card card--flat" style="margin-top:6px"><h3>پرداخت</h3>
+          <p>هزینهٔ رویداد: <strong>{esc(e["price"])}</strong></p>
+          <p class="small">پرداخت از طریق درگاه بانک مهر انجام می‌شود و پس از تأیید سمت سرور، ثبت‌نام قطعی و رسید صادر می‌شود. ثبت درخواست پرداخت به‌تنهایی به معنای تکمیل ثبت‌نام نیست.</p>
+          <label class="check"><input type="checkbox" name="pay_terms" required><span><a href="legal/refund.html" target="_blank" rel="noopener">سیاست لغو ثبت‌نام و بازگشت وجه</a> را خوانده‌ام و شرایط این رویداد را می‌پذیرم. *</span></label>
+          <span class="error" role="alert"></span></div>''' if paid else '''<div class="card card--flat" style="margin-top:6px"><h3>رویداد رایگان</h3><p>برای این رویداد پرداختی لازم نیست؛ ثبت‌نام پس از ارسال فرم نهایی می‌شود.</p></div>'''
+        b = f'''
+<section class="page-hero page-hero--compact">
   <div class="container">
-    <nav class="crumbs"><a href="events.html">رویدادها</a> ← <a href="events/{e["slug"]}.html">{esc(e["title"])}</a> ← <span>ثبت‌نام</span></nav>
-    <span class="eyebrow">ثبت‌نام</span><h1>ثبت‌نام در {esc(e["title"])}</h1>
-    <p class="lead">{esc(e["date"])} · {esc(e["time"])} · {esc(e["place"])} · {esc(e["price"])}</p>
+    <nav class="crumbs"><a href="events.html">رویدادها</a> ← <a href="events/{e["slug"]}.html">{esc(e["title"])}</a> ← <span aria-current="page">ثبت‌نام</span></nav>
+    <span class="eyebrow">ثبت‌نام</span>
+    <h1>ثبت‌نام در {esc(e["title"])}</h1>
+    <p class="lead">{esc(e["date"])} · {esc(e["time"])} · {esc(e["place"])}</p>
   </div>
 </section>
 <section class="section"><div class="container">
-  <form class="form-shell" data-dama-form novalidate>
-    <div class="form-grid">
-      <div class="field"><label for="r-name">نام و نام خانوادگی *</label><input id="r-name" name="name" type="text" required autocomplete="name"><span class="error" role="alert"></span></div>
-      <div class="field"><label for="r-phone">شمارهٔ موبایل *</label><input id="r-phone" name="phone" type="tel" required autocomplete="tel" placeholder="09xxxxxxxxx"><span class="hint">کد تأیید به همین شماره ارسال می‌شود.</span><span class="error" role="alert"></span></div>
-      <div class="field"><label for="r-email">ایمیل</label><input id="r-email" name="email" type="email" autocomplete="email"><span class="error" role="alert"></span></div>
-      <div class="field"><label for="r-city">شهر *</label><select id="r-city" name="city" required><option value="">انتخاب کنید…</option>{"".join(f"<option>{c}</option>" for c in CITIES)}</select><span class="error" role="alert"></span></div>
-      <div class="field field--full"><label for="r-exp">سابقه و انگیزهٔ شرکت (اختیاری)</label><textarea id="r-exp" name="exp" rows="4"></textarea></div>
-      <div class="field field--full checks">
-        <label class="check"><input type="checkbox" name="terms" required aria-required="true"><span><a href="legal/terms.html" target="_blank" rel="noopener">قوانین و شرایط ثبت‌نام، خرید و استرداد وجه داماپ</a> را مطالعه کرده‌ام و می‌پذیرم. *</span></label>
-        <label class="check"><input type="checkbox" name="consent" required aria-required="true"><span>رضایت می‌دهم اطلاعات من مطابق <a href="legal/privacy.html" target="_blank" rel="noopener">سیاست حریم خصوصی</a> داماپ برای ثبت‌نام و اطلاع‌رسانی این رویداد پردازش شود. *</span></label>
-        <label class="check"><input type="checkbox" name="marketing"><span>مایلم اخبار دوره‌ها و پیشنهادهای آموزشی داماپ را دریافت کنم. (اختیاری)</span></label>
-        <span class="error" role="alert"></span>
+  <div class="event-layout">
+    <aside class="event-aside" aria-label="خلاصهٔ سفارش">
+      <div class="event-aside__body">
+        <h3 style="font-size:1rem">خلاصهٔ ثبت‌نام</h3>
+        <dl>
+          <div><dt>رویداد</dt><dd style="max-width:60%">{esc(e["title"])}</dd></div>
+          <div><dt>تاریخ</dt><dd>{esc(e["date"])}</dd></div>
+          <div><dt>شیوه</dt><dd>{esc(e["mode"])}</dd></div>
+          <div><dt>مبلغ قابل پرداخت</dt><dd>{esc(e["price"])}</dd></div>
+        </dl>
+        <p class="small">ظرفیت باقی‌مانده: {max(e["capacity"]-e["registered"],0)} نفر. در صورت تکمیل ظرفیت، امکان ثبت در فهرست انتظار فراهم می‌شود.</p>
+        <div class="event-aside__links">
+          <a href="legal/terms.html" target="_blank" rel="noopener">قوانین و شرایط</a>
+          <a href="legal/refund.html" target="_blank" rel="noopener">لغو و بازگشت وجه</a>
+          <a href="legal/privacy.html" target="_blank" rel="noopener">حریم خصوصی</a>
+        </div>
+      </div>
+    </aside>
+
+    <div>
+      <form class="form-shell" data-dama-form novalidate style="max-width:none">
+        <h2 style="font-size:1.05rem">۱. اطلاعات فردی</h2>
+        <div class="form-grid">
+          <div class="field"><label for="r-name">نام و نام خانوادگی *</label><input id="r-name" name="name" type="text" required autocomplete="name"><span class="error" role="alert"></span></div>
+          <div class="field"><label for="r-phone">شمارهٔ موبایل *</label><input id="r-phone" name="phone" type="tel" required autocomplete="tel" inputmode="numeric" placeholder="09xxxxxxxxx"><span class="hint">کد تأیید به همین شماره ارسال می‌شود.</span><span class="error" role="alert"></span></div>
+          <div class="field"><label for="r-email">ایمیل</label><input id="r-email" name="email" type="email" autocomplete="email" inputmode="email"><span class="error" role="alert"></span></div>
+          <div class="field"><label for="r-city">شهر *</label><select id="r-city" name="city" required><option value="">انتخاب کنید…</option>{"".join(f"<option>{c}</option>" for c in CITIES)}</select><span class="error" role="alert"></span></div>
+        </div>
+
+        <h2 style="font-size:1.05rem;margin-top:26px">۲. اطلاعات تکمیلی</h2>
+        <div class="form-grid">
+          <div class="field field--full"><label for="r-exp">سابقه و انگیزهٔ شرکت (اختیاری)</label><textarea id="r-exp" name="exp" rows="4"></textarea></div>
+        </div>
+
+        <h2 style="font-size:1.05rem;margin-top:26px">۳. تأییدها</h2>
+        <div class="checks" style="margin-top:8px">
+          <label class="check"><input type="checkbox" name="terms" required aria-required="true"><span><a href="legal/terms.html" target="_blank" rel="noopener">قوانین و شرایط ثبت‌نام، خرید و استرداد وجه داماپ</a> را مطالعه کرده‌ام و می‌پذیرم. *</span></label>
+          <label class="check"><input type="checkbox" name="consent" required aria-required="true"><span>رضایت می‌دهم اطلاعات من مطابق <a href="legal/privacy.html" target="_blank" rel="noopener">سیاست حریم خصوصی</a> داماپ برای ثبت‌نام و اطلاع‌رسانی این رویداد پردازش شود. *</span></label>
+          <label class="check"><input type="checkbox" name="marketing"><span>مایلم اخبار دوره‌ها و پیشنهادهای آموزشی داماپ را دریافت کنم. (اختیاری)</span></label>
+          <span class="error" role="alert"></span>
+        </div>
+
+        {pay_block}
+
+        <div style="margin-top:20px"><button class="btn btn--primary btn--block" type="submit">{"ادامه به پرداخت" if paid else "ثبت‌نام"}</button></div>
+        <p class="form-note">پس از ثبت، رسید و شناسهٔ ثبت‌نام در داشبورد شما قابل مشاهده است. نسخهٔ پیش‌نمایش: ثبت‌نام و پرداخت در این نسخه شبیه‌سازی می‌شوند.</p>
+      </form>
+      <div class="form-shell success-panel" data-success role="status" aria-live="polite">
+        <strong>ثبت‌نام ثبت شد</strong>
+        <p>شناسهٔ ثبت‌نام شما ایجاد شد. {"برای تکمیل، به مرحلهٔ پرداخت هدایت می‌شوید." if paid else "جزئیات رویداد به ایمیل/پیامک شما ارسال می‌شود."}</p>
+        <p>شناسهٔ ثبت‌نام: <span class="tracking" data-tracking>—</span></p>
       </div>
     </div>
-    {pay_block}
-    <div style="margin-top:19px"><button class="btn btn--primary btn--block" type="submit">{"ادامه به پرداخت" if paid else "ثبت‌نام"}</button></div>
-    <p class="form-note">ظرفیت باقی‌مانده: {max(e["capacity"]-e["registered"],0)} نفر. در صورت تکمیل ظرفیت، امکان ثبت در فهرست انتظار فراهم می‌شود.</p>
-  </form>
-  <div class="form-shell success-panel" data-success role="status" aria-live="polite">
-    <strong>ثبت‌نام ثبت شد</strong>
-    <p>شناسهٔ ثبت‌نام شما ایجاد شد. {"برای تکمیل، به مرحلهٔ پرداخت هدایت می‌شوید." if paid else "جزئیات رویداد به ایمیل/پیامک شما ارسال می‌شود."}</p>
-    <p>شناسهٔ ثبت‌نام: <span class="tracking" data-tracking>—</span></p>
   </div>
-  <p class="form-note center" style="max-width:640px;margin:18px auto 0">نسخهٔ پیش‌نمایش: ثبت‌نام و پرداخت در این نسخه شبیه‌سازی می‌شوند.</p>
 </div></section>'''
         up_page(f'up/register-{e["slug"]}.html', f'ثبت‌نام {e["title"]} | DAMA UP', f'ثبت‌نام در {e["title"]} — {e["date"]}', b, "")
 

@@ -1,71 +1,160 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem("dama-theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <title>ورکشاپ روایت‌گری با هوش مصنوعی | DAMA UP</title><meta name="description" content="از ایده تا پیش‌نویس روایت: چگونه هوش مصنوعی را به‌عنوان دستیار نویسنده به کار بگیریم و خروجی انسانی را حفظ کنیم.">
 <meta property="og:title" content="ورکشاپ روایت‌گری با هوش مصنوعی | DAMA UP"><meta property="og:description" content="از ایده تا پیش‌نویس روایت: چگونه هوش مصنوعی را به‌عنوان دستیار نویسنده به کار بگیریم و خروجی انسانی را حفظ کنیم.">
 <link rel="stylesheet" href="../../assets/css/main.css">
 </head>
 <body>
+<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
 <header class="site-header">
   <div class="container site-header__bar">
-    <a class="brand" href="../index.html"><img class="brand__logo brand__logo--up" src="../../assets/brand/damaup-logo-horizontal-color.png" alt="DAMA UP — رویداد، آموزش و جامعه" width="190"></a>
-    <nav class="nav" aria-label="منوی داماپ"><a class="" href="../index.html">معرفی داماپ</a><a class="" href="../index.html#goals">اهداف و مأموریت</a><a class="" href="../events.html">رویدادهای آموزشی</a><a class="" href="../index.html#path">مسیر توسعهٔ استعداد</a><a class="" href="../academy.html">آکادمی</a><a class="" href="../index.html#support">فرصت‌های همکاری</a><a class="" href="../index.html#contact">تماس با ما</a></nav>
+    <a class="brand" href="../index.html" aria-label="داماپ — صفحهٔ اصلی">
+      <img class="brand__logo brand__logo--up logo-on-light" src="../../assets/brand/damaup-logo-horizontal-color.png" alt="DAMA UP" width="190" height="40">
+      <img class="brand__logo brand__logo--up logo-on-dark" src="../../assets/brand/damaup-logo-horizontal-white.png" alt="" width="190" height="40" aria-hidden="true">
+    </a>
+    <nav class="nav" aria-label="منوی داماپ"><a class="" href="../index.html">خانه</a><a class="" href="../events.html">رویدادها</a><a class="" href="../academy.html">آکادمی</a><a class="active" href="../index.html#path">مسیر یادگیری</a><a class="active" href="../index.html#contact">تماس با ما</a></nav>
     <div class="header-actions">
-      <a class="btn btn--ghost" href="../../index.html">سایت داما</a>
-      <a class="btn btn--primary" href="../events.html">مشاهدهٔ رویدادها</a>
-      <button class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="باز کردن منو">☰</button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر حالت روشن و تیره" title="حالت روشن / تیره"><span class="theme-icon-sun" aria-hidden="true">☀</span><span class="theme-icon-moon" aria-hidden="true">☾</span></button>
+      <a class="btn btn--ghost btn--sm" href="../../index.html">سایت داما</a>
+      <a class="btn btn--primary" href="../events.html">ثبت‌نام رویداد</a>
+      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="باز کردن منو">☰</button>
     </div>
   </div>
-  <nav class="mobile-nav container" data-mobile-nav data-open="false"><a class="" href="../index.html">معرفی داماپ</a><a class="" href="../index.html#goals">اهداف و مأموریت</a><a class="" href="../events.html">رویدادهای آموزشی</a><a class="" href="../index.html#path">مسیر توسعهٔ استعداد</a><a class="" href="../academy.html">آکادمی</a><a class="" href="../index.html#support">فرصت‌های همکاری</a><a class="" href="../index.html#contact">تماس با ما</a></nav>
+  <nav class="mobile-nav container" id="mobile-nav" data-mobile-nav data-open="false" aria-label="منوی موبایل">
+    <a class="" href="../index.html">خانه</a><a class="" href="../events.html">رویدادها</a><a class="" href="../academy.html">آکادمی</a><a class="active" href="../index.html#path">مسیر یادگیری</a><a class="active" href="../index.html#contact">تماس با ما</a>
+    <a href="../../index.html">وب‌سایت داما</a>
+    <a class="btn btn--primary" href="../events.html">ثبت‌نام رویداد</a>
+  </nav>
 </header>
-<main><section class="page-hero">
-  <div class="container">
+<main id="main">
+<section class="event-hero">
+  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="container event-hero__inner">
     <nav class="crumbs"><a href="../events.html">رویدادها</a> ← <span>ورکشاپ روایت‌گری با هوش مصنوعی</span></nav>
-    <div class="card__meta" style="margin-bottom:12px"><span class="tag">ورکشاپ دو ساعته</span><span class="tag tag--ok">ثبت‌نام باز</span><span class="tag">حضوری</span></div>
+    <div class="card__meta"><span class="tag tag--gold">ورکشاپ دو ساعته</span><span class="tag tag--ok">ثبت‌نام باز</span><span class="tag">حضوری</span></div>
     <h1>ورکشاپ روایت‌گری با هوش مصنوعی</h1>
-    <p class="lead">از ایده تا پیش‌نویس روایت: چگونه هوش مصنوعی را به‌عنوان دستیار نویسنده به کار بگیریم و خروجی انسانی را حفظ کنیم.</p>
-    <div class="hero__actions"><a class="btn btn--primary" href="../events.html">بازگشت به فهرست رویدادها</a></div>
+    <p class="lead" style="color:#d9e0e8">از ایده تا پیش‌نویس روایت: چگونه هوش مصنوعی را به‌عنوان دستیار نویسنده به کار بگیریم و خروجی انسانی را حفظ کنیم.</p>
+    <div class="event-meta-strip">
+      <div><span>تاریخ</span><strong>۲۵ آذر ۱۴۰۴</strong></div>
+      <div><span>ساعت</span><strong>۱۶:۰۰ تا ۱۸:۰۰</strong></div>
+      <div><span>محل برگزاری</span><strong>خانهٔ خلاقیت داما، تهران</strong></div>
+      <div><span>هزینه</span><strong>۹۵۰٬۰۰۰ تومان</strong></div>
+    </div>
   </div>
 </section>
+
 <section class="section">
-  <div class="container split">
-    <div>
-      <h2>دربارهٔ رویداد</h2>
-      <p class="lead">از ایده تا پیش‌نویس روایت: چگونه هوش مصنوعی را به‌عنوان دستیار نویسنده به کار بگیریم و خروجی انسانی را حفظ کنیم.</p>
-      <h3 style="margin-top:26px">برنامهٔ زمان‌بندی</h3><ul class="feature-list"><li>تفاوت دستیار و جایگزین نویسنده</li><li>ساختار پرامپت برای روایت</li><li>تمرین عملی: از ایده تا سکانس</li><li>بازبینی انسانی و حقوق محتوا</li></ul>
-      <h3 style="margin-top:26px">دستاوردها</h3><ul class="feature-list"><li>یک سکانس روایت کامل</li><li>قالب قابل استفادهٔ پرامپت</li><li>چک‌لیست کنترل کیفیت انسانی</li></ul>
-      <h3 style="margin-top:26px">پیش‌نیازها</h3><p>آشنایی مقدماتی با ابزارهای متنی هوش مصنوعی</p>
-      <h3>مخاطبان هدف</h3><p>نویسندگان، فیلم‌نامه‌نویسان و تولیدکنندگان محتوا</p>
-    </div>
-    <aside class="card">
-      <h3>اطلاعات ثبت‌نام</h3>
-      <ul class="footer-list" style="color:var(--muted)">
-        <li><strong>تاریخ:</strong> ۲۵ آذر ۱۴۰۴</li>
-        <li><strong>ساعت:</strong> ۱۶:۰۰ تا ۱۸:۰۰</li>
-        <li><strong>محل:</strong> خانهٔ خلاقیت داما، تهران</li>
-        <li><strong>هزینه:</strong> ۹۵۰٬۰۰۰ تومان</li>
-        <li><strong>ظرفیت:</strong> 30 نفر — 22 ثبت‌نام</li>
-        <li><strong>ظرفیت باقی‌مانده:</strong> 8 نفر</li>
-      </ul>
-      <div style="margin-top:18px"><a class="btn btn--primary" href="../register-ai-storytelling-workshop.html">ثبت‌نام در رویداد</a></div>
-      <p style="margin-top:14px;font-size:.78rem;color:var(--muted)">پس از پرداخت، رسید و شناسهٔ ثبت‌نام در داشبورد شما قابل مشاهده است.</p>
-      <p style="margin-top:10px;font-size:.82rem"><a href="../legal/refund.html" style="color:#7d5410;text-decoration:underline">سیاست لغو ثبت‌نام و بازگشت وجه</a> · <a href="../legal/terms.html" style="color:#7d5410;text-decoration:underline">قوانین خرید</a></p>
+  <div class="container event-layout">
+    <aside class="event-aside" aria-label="اطلاعات ثبت‌نام">
+      <div class="media-panel mp--orange event-aside__media" style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">ورکشاپ روایت‌گری با هوش مصنوعی</span></div>
+      <div class="event-aside__body">
+        <dl>
+          <div><dt>نوع رویداد</dt><dd>ورکشاپ دو ساعته</dd></div>
+          <div><dt>برگزارکننده</dt><dd>DAMA UP</dd></div>
+          <div><dt>مدت</dt><dd>۱۶:۰۰ تا ۱۸:۰۰</dd></div>
+          <div><dt>شیوهٔ برگزاری</dt><dd>حضوری</dd></div>
+          <div><dt>ظرفیت</dt><dd>30 نفر</dd></div>
+          <div><dt>هزینه</dt><dd>۹۵۰٬۰۰۰ تومان</dd></div>
+        </dl>
+        <a class="btn btn--primary btn--block" href="../register-ai-storytelling-workshop.html">ثبت‌نام در رویداد</a>
+        <div class="event-aside__links">
+          <a href="../legal/terms.html">قوانین و شرایط ثبت‌نام</a>
+          <a href="../legal/refund.html">سیاست لغو و بازگشت وجه</a>
+          <a href="../index.html#contact">پشتیبانی</a>
+        </div>
+      </div>
     </aside>
+
+    <div>
+      <div class="tabs" role="tablist" data-tabs aria-label="بخش‌های رویداد">
+        <button role="tab" id="t-about" aria-controls="p-about" aria-selected="true">معرفی رویداد</button>
+        <button role="tab" id="t-agenda" aria-controls="p-agenda" aria-selected="false" tabindex="-1">سرفصل‌ها و برنامه</button>
+        <button role="tab" id="t-teacher" aria-controls="p-teacher" aria-selected="false" tabindex="-1">مدرس</button>
+        <button role="tab" id="t-faq" aria-controls="p-faq" aria-selected="false" tabindex="-1">پرسش‌های متداول</button>
+      </div>
+
+      <div class="prose" id="p-about" role="tabpanel" aria-labelledby="t-about">
+        <h2>دربارهٔ این رویداد</h2>
+        <p>از ایده تا پیش‌نویس روایت: چگونه هوش مصنوعی را به‌عنوان دستیار نویسنده به کار بگیریم و خروجی انسانی را حفظ کنیم.</p>
+        <h2>آنچه در این رویداد به دست می‌آورید</h2>
+        <ul class="check-list"><li>یک سکانس روایت کامل</li><li>قالب قابل استفادهٔ پرامپت</li><li>چک‌لیست کنترل کیفیت انسانی</li></ul>
+        <h2>برای چه کسانی مناسب است؟</h2>
+        <p>نویسندگان، فیلم‌نامه‌نویسان و تولیدکنندگان محتوا</p>
+        <h2>پیش‌نیازها</h2>
+        <p>آشنایی مقدماتی با ابزارهای متنی هوش مصنوعی</p>
+      </div>
+
+      <div class="prose" id="p-agenda" role="tabpanel" aria-labelledby="t-agenda" hidden>
+        <h2>سرفصل‌ها</h2>
+        <ul><li><strong>تفاوت دستیار و جایگزین نویسنده</strong></li><li><strong>ساختار پرامپت برای روایت</strong></li><li><strong>تمرین عملی: از ایده تا سکانس</strong></li><li><strong>بازبینی انسانی و حقوق محتوا</strong></li></ul>
+        <h2>برنامهٔ زمانی</h2>
+        <ul class="timeline">
+          <li><strong>۱۶:۰۰</strong><span>شروع رویداد و آشنایی</span></li>
+          <li><strong>ادامهٔ برنامه</strong><span>مطابق سرفصل‌های اعلام‌شده</span></li>
+          <li><strong>۱۸:۰۰</strong><span>جمع‌بندی و پرسش و پاسخ</span></li>
+        </ul>
+      </div>
+
+      <div class="prose" id="p-teacher" role="tabpanel" aria-labelledby="t-teacher" hidden>
+        <h2>مدرس و سخنران</h2>
+        <p>مشخصات مدرس این رویداد پس از نهایی‌شدن قرارداد و تأیید کارفرما در همین بخش منتشر می‌شود. برای جلوگیری از انتشار اطلاعات نادرست، نام و سابقهٔ مدرس به‌صورت نمونه درج نمی‌شود.</p>
+      </div>
+
+      <div class="prose faq" id="p-faq" role="tabpanel" aria-labelledby="t-faq" hidden>
+        <h2>پرسش‌های متداول</h2>
+        <details><summary>آیا برای شرکت در رویداد پیش‌نیاز تخصصی لازم است؟</summary><p>آشنایی مقدماتی با ابزارهای متنی هوش مصنوعی</p></details>
+        <details><summary>ظرفیت باقی‌مانده چقدر است؟</summary><p>در حال حاضر 8 صندلی خالی است. ظرفیت نمایش‌داده‌شده فقط زمانی معتبر است که از سامانهٔ ثبت‌نام خوانده شود.</p></details>
+        <details><summary>در صورت لغو، وجه چگونه بازگردانده می‌شود؟</summary><p>شرایط کامل در <a href="../legal/refund.html">سیاست لغو ثبت‌نام و بازگشت وجه</a> آمده است.</p></details>
+        <details><summary>گواهی حضور صادر می‌شود؟</summary><p>در رویدادهایی که گواهی اعلام شده باشد، صدور گواهی تابع حداقل حضور و انجام تمرین‌ها است.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">رویدادهای مرتبط</span><h2>شاید این‌ها هم برایتان مناسب باشد</h2></div><a class="link-arrow" href="../events.html">همهٔ رویدادها</a></div>
+    <div class="news-grid"><a class="news-card" href="content-production-bootcamp.html">
+  <div class="media-panel mp--orange news-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
+  <div class="news-card__body"><span class="tag">بوت‌کمپ یک‌روزه</span><h3>بوت‌کمپ یک‌روزهٔ تولید محتوای خلاق</h3><p>۵ دی ۱۴۰۴</p></div>
+</a><a class="news-card" href="creative-ip-bootcamp-3day.html">
+  <div class="media-panel mp--orange news-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
+  <div class="news-card__body"><span class="tag">بوت‌کمپ سه‌روزه</span><h3>بوت‌کمپ سه‌روزهٔ توسعهٔ دارایی فکری</h3><p>۱۸ تا ۲۰ دی ۱۴۰۴</p></div>
+</a><a class="news-card" href="b2b-creative-market.html">
+  <div class="media-panel mp--orange news-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
+  <div class="news-card__body"><span class="tag">نشست و رویداد شبکه‌سازی</span><h3>نشست B2B بازار صنایع خلاق</h3><p>۲ بهمن ۱۴۰۴</p></div>
+</a></div>
   </div>
 </section></main>
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand"><img class="brand__logo" src="../../assets/brand/dama-logo-horizontal-white.png" alt="DAMA" width="196"></div>
-      <p style="font-size:.9rem;max-width:34ch;color:#aebccd">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
-      <a class="btn btn--gold" style="margin-top:8px" href="../../up/index.html">وب‌سایت DAMA UP</a>
+      <div class="footer-brand"><img class="brand__logo" src="../../assets/brand/dama-logo-horizontal-white.png" alt="DAMA GROUP" width="196" height="46"></div>
+      <p style="font-size:.88rem;max-width:34ch;color:#aab4bf">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
       <p class="footer-social__label">شبکه‌های اجتماعی داما</p>
       <div class="footer-social"><a class="social-chip" href="https://www.instagram.com/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="اینستاگرام داما (در تب جدید)">اینستاگرام</a><a class="social-chip" href="https://t.me/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="تلگرام داما (در تب جدید)">تلگرام</a><a class="social-chip" href="https://eitaa.com/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="ایتا داما (در تب جدید)">ایتا</a><a class="social-chip" href="https://ble.ir/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="بله داما (در تب جدید)">بله</a><a class="social-chip" href="https://rubika.ir/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="روبیکا داما (در تب جدید)">روبیکا</a></div>
+      <a class="enamad" href="https://trustseal.enamad.ir/?id=7544445&amp;Code=CszfJWwtnSqAPkIoameQla3lcW3drx15" target="_blank" rel="noopener noreferrer" aria-label="نماد اعتماد الکترونیکی">
+        <span class="enamad__mark" aria-hidden="true">✓</span>
+        <span><strong>نماد اعتماد الکترونیکی</strong><small>دارای مجوز رسمی</small></span>
+      </a>
     </div>
     <div>
-      <h4>اکوسیستم‌ها</h4>
-      <ul class="footer-list"><li><a href="../../ecosystems/lab.html">داما لب</a></li><li><a href="../../ecosystems/studio.html">داما استودیو</a></li><li><a href="../../ecosystems/see.html">داما سی</a></li><li><a href="../../ecosystems/fund.html">داما فاند</a></li><li><a href="../../ecosystems/shop.html">داما شاپ</a></li><li><a href="../../ecosystems/zi.html">داما زی</a></li><li><a href="../../ecosystems/global.html">داما گلوبال</a></li><li><a href="../../up/index.html">داماپ</a></li></ul>
+      <h4>زیست‌بوم‌های داما</h4>
+      <ul class="footer-list"><li><a href="../../up/index.html">داماپ</a></li><li><a href="../../ecosystems/studio.html">داما استودیو</a></li><li><a href="../../ecosystems/fund.html">داما فاند</a></li><li><a href="../../ecosystems/global.html">داما گلوبال</a></li><li><a href="../../ecosystems/see.html">داما سی</a></li><li><a href="../../ecosystems/shop.html">داما شاپ</a></li><li><a href="../../ecosystems/land.html">داما لند</a></li><li><a href="../../ecosystems/lab.html">داما لب</a></li><li><a href="../../ecosystems/zi.html">داما زی</a></li></ul>
+    </div>
+    <div>
+      <h4>دسترسی سریع</h4>
+      <ul class="footer-list">
+        <li><a href="../../index.html">خانه</a></li>
+        <li><a href="../../about.html">دربارهٔ داما</a></li>
+        <li><a href="../../ecosystems/index.html">نقشهٔ زیست‌بوم‌ها</a></li>
+        <li><a href="../../contact.html">تماس و همکاری</a></li>
+        <li><a href="../../up/index.html">وب‌سایت داماپ</a></li>
+        <li><a href="../../presentation.html">صفحهٔ معرفی (QR)</a></li>
+      </ul>
     </div>
     <div>
       <h4>ارتباط با ما</h4>
@@ -73,13 +162,7 @@
         <li><a class="ltr" href="tel:+982188708201">۰۲۱ ۸۸۷۰۸۲۰۱</a></li>
         <li><a class="ltr" href="mailto:info@atlaseco.io">info@atlaseco.io</a></li>
         <li>تهران، خیابان ولیعصر، بعد از پلهٔ دوم<br>برج سپهر ساعی، طبقهٔ ۸، واحد ۸۰۶</li>
-        <li><a href="../../contact.html">مسیرهای درخواست و تماس</a></li>
-        <li><a href="../../presentation.html">صفحهٔ معرفی (QR)</a></li>
       </ul>
-      <a class="enamad" href="https://trustseal.enamad.ir/?id=7544445&amp;Code=CszfJWwtnSqAPkIoameQla3lcW3drx15" target="_blank" rel="noopener noreferrer" aria-label="نماد اعتماد الکترونیکی">
-        <span class="enamad__mark" aria-hidden="true">✓</span>
-        <span><strong>نماد اعتماد الکترونیکی</strong><small>دارای مجوز رسمی</small></span>
-      </a>
       <ul class="footer-legal"><li><a href="../../up/legal/privacy.html">حریم خصوصی</a></li><li><a href="../../up/legal/terms.html">قوانین و شرایط استفاده</a></li><li><a href="../../up/legal/refund.html">لغو ثبت‌نام و بازگشت وجه</a></li></ul>
     </div>
   </div>

@@ -1,28 +1,46 @@
-/* DAMA — رفتارهای مشترک: منو، فیلتر رویدادها و اعتبارسنجی فرم‌ها.
-   فرم‌ها در این نسخهٔ استاتیک فقط سمت کاربر پردازش می‌شوند؛
-   ثبت در دیتابیس، اعلان و شماره پیگیری واقعی در نسخهٔ متصل به سرور انجام می‌شود. */
+/* DAMA — رفتارهای مشترک: تم، منو، تب‌ها، فیلتر و اعتبارسنجی فرم‌ها.
+   فرم‌ها در نسخهٔ استاتیک فقط سمت کاربر پردازش می‌شوند؛
+   ثبت در پایگاه داده، اعلان و شماره پیگیری واقعی در نسخهٔ متصل به سرور انجام می‌شود. */
 (function () {
   "use strict";
 
-  /* ---------- Dropdown منوی اکوسیستم‌ها ---------- */
+  /* ---------- حالت روشن / تیره ---------- */
+  var root = document.documentElement;
+  function applyTheme(t) {
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("dama-theme", t); } catch (e) {}
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(t === "dark"));
+      b.setAttribute("aria-label", t === "dark" ? "تغییر به حالت روشن" : "تغییر به حالت تیره");
+    });
+  }
+  applyTheme(root.getAttribute("data-theme") || "light");
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+  });
+
+  /* ---------- مگامنوی زیست‌بوم‌ها ---------- */
   var trigger = document.querySelector("[data-menu-trigger]");
   var menu = document.querySelector("[data-menu]");
+  function setMenu(open) {
+    if (!menu || !trigger) return;
+    menu.setAttribute("data-open", String(open));
+    trigger.setAttribute("aria-expanded", String(open));
+  }
   if (trigger && menu) {
-    trigger.addEventListener("click", function () {
-      var open = menu.getAttribute("data-open") === "true";
-      menu.setAttribute("data-open", String(!open));
-      trigger.setAttribute("aria-expanded", String(!open));
+    trigger.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setMenu(menu.getAttribute("data-open") !== "true");
     });
     document.addEventListener("click", function (e) {
-      if (!menu.contains(e.target) && e.target !== trigger) {
-        menu.setAttribute("data-open", "false");
-        trigger.setAttribute("aria-expanded", "false");
-      }
+      if (!menu.contains(e.target) && !trigger.contains(e.target)) setMenu(false);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
-        menu.setAttribute("data-open", "false");
-        trigger.setAttribute("aria-expanded", "false");
+      if (e.key === "Escape" && menu.getAttribute("data-open") === "true") {
+        setMenu(false);
+        trigger.focus();
       }
     });
   }
@@ -35,10 +53,51 @@
       var open = mobile.getAttribute("data-open") === "true";
       mobile.setAttribute("data-open", String(!open));
       toggle.setAttribute("aria-expanded", String(!open));
+      toggle.setAttribute("aria-label", !open ? "بستن منو" : "بازکردن منو");
+      toggle.textContent = !open ? "✕" : "☰";
     });
   }
 
-  /* ---------- فیلتر سادهٔ فهرست رویدادها ---------- */
+  /* ---------- تب‌های صفحهٔ رویداد ---------- */
+  var tablist = document.querySelector("[data-tabs]");
+  if (tablist) {
+    var tabs = Array.prototype.slice.call(tablist.querySelectorAll("[role=tab]"));
+    function select(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { select(t); });
+      t.addEventListener("keydown", function (e) {
+        var i = tabs.indexOf(t), n = null;
+        if (e.key === "ArrowLeft") n = tabs[(i + 1) % tabs.length];
+        if (e.key === "ArrowRight") n = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (n) { e.preventDefault(); n.focus(); select(n); }
+      });
+    });
+  }
+
+  /* ---------- زنجیرهٔ ارزش: انتخاب مرحله ---------- */
+  var chain = document.querySelector("[data-chain]");
+  if (chain) {
+    var note = document.querySelector("[data-chain-note]");
+    var steps = Array.prototype.slice.call(chain.querySelectorAll(".chain__step"));
+    steps.forEach(function (step) {
+      step.addEventListener("click", function () {
+        var on = step.getAttribute("aria-pressed") === "true";
+        steps.forEach(function (s) { s.setAttribute("aria-pressed", "false"); });
+        step.setAttribute("aria-pressed", String(!on));
+        if (note) note.textContent = on ? "" : (step.getAttribute("data-note") || "");
+      });
+    });
+  }
+
+  /* ---------- فیلتر فهرست رویدادها ---------- */
   var filterBar = document.querySelector("[data-filters]");
   if (filterBar) {
     var items = Array.prototype.slice.call(document.querySelectorAll("[data-event]"));
@@ -60,6 +119,19 @@
     });
   }
 
+  /* ---------- انیمیشن ورود هنگام اسکرول ---------- */
+  var reveals = document.querySelectorAll(".reveal");
+  if (reveals.length && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("is-in"); });
+  }
+
   /* ---------- اعتبارسنجی و ارسال فرم‌ها ---------- */
   var forms = document.querySelectorAll("form[data-dama-form]");
   forms.forEach(function (form) {
@@ -67,7 +139,7 @@
     var submit = form.querySelector("[type=submit]");
 
     function setError(field, message) {
-      var wrap = field.closest(".field");
+      var wrap = field.closest(".field") || field.closest(".checks");
       if (!wrap) return;
       wrap.classList.add("has-error");
       var err = wrap.querySelector(".error");
@@ -76,7 +148,7 @@
     }
 
     function clearError(field) {
-      var wrap = field.closest(".field");
+      var wrap = field.closest(".field") || field.closest(".checks");
       if (!wrap) return;
       wrap.classList.remove("has-error");
       field.removeAttribute("aria-invalid");
@@ -96,7 +168,10 @@
         if (field.type === "checkbox") ok = field.checked;
         else ok = String(field.value || "").trim().length > 0;
 
-        if (ok && field.type === "tel") ok = /^09\d{9}$/.test(field.value.replace(/\s|-/g, ""));
+        if (ok && field.type === "tel") ok = /^09\d{9}$/.test(field.value.replace(/[\s\-۰-۹]/g, function (d) {
+          return d === "۰" ? "0" : d === "۱" ? "1" : d === "۲" ? "2" : d === "۳" ? "3" : d === "۴" ? "4" :
+                 d === "۵" ? "5" : d === "۶" ? "6" : d === "۷" ? "7" : d === "۸" ? "8" : d === "۹" ? "9" : "";
+        }));
         if (ok && field.type === "email") ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value);
 
         if (!ok) {
