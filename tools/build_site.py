@@ -282,7 +282,7 @@ def footer(prefix):
 </footer>'''
 
 
-def page(path, title, desc, body, prefix, active="", extra_class=""):
+def page(path, title, desc, body, prefix, active="", extra_class="", robots=""):
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -293,6 +293,7 @@ def page(path, title, desc, body, prefix, active="", extra_class=""):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
+{"" if not robots else "<meta name=\"robots\" content=\"noindex, nofollow\">"}
 <link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="{prefix}assets/css/main.css">
 </head>
@@ -810,7 +811,7 @@ def build_presentation():
     <p class="center" style="margin-top:26px;font-size:.8rem;color:var(--muted)">این صفحه در منوی عمومی قرار ندارد و برای موتورهای جست‌وجو ایندکس نمی‌شود.</p>
   </div>
 </section>'''
-    page("presentation.html", "معرفی داما", "صفحهٔ معرفی داما برای ارائهٔ حضوری، بروشور و QR Code.", body, "")
+    page("presentation.html", "معرفی داما", "صفحهٔ معرفی داما برای ارائهٔ حضوری، بروشور و QR Code.", body, "", robots="noindex")
 
     for slug, t, d in cards:
         if slug == "social":
@@ -835,7 +836,7 @@ def build_presentation():
     {inner}
   </div>
 </section>'''
-        page(f"presentation-{slug}.html", f"{t} | معرفی داما", d, b, "")
+        page(f"presentation-{slug}.html", f"{t} | معرفی داما", d, b, "", robots="noindex")
 
 
 # ---------------------------------------------------------------- DAMA UP
