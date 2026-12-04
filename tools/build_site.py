@@ -1890,6 +1890,34 @@ def build_calls():
          "فراخوان‌های باز داما و ارسال اثر با کد پیگیری.", body, "../", "calls")
 
 
+
+def sync_csp_hash():
+    """هش اسکریپت درون‌خطی تم را با مقدار واقعی هم‌گام می‌کند.
+
+    اگر اسکریپت تم تغییر کند و هش _headers به‌روز نشود، مرورگر آن را مسدود می‌کند
+    و حالت تیرهٔ ذخیره‌شده اعمال نمی‌شود.
+    """
+    import base64
+    import hashlib
+    import re as _re
+
+    body = THEME_INIT.replace("<script>", "", 1)
+    body = body[: body.rfind("</script>")]
+    digest = base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode()
+    new_hash = f"sha256-{digest}"
+
+    headers = ROOT / "_headers"
+    if not headers.exists():
+        return None
+    text = headers.read_text(encoding="utf-8")
+    updated, count = _re.subn(r"(script-src 'self') 'sha256-[A-Za-z0-9+/=]+'", rf"\1 '{new_hash}'", text, count=1)
+    if count == 0:
+        return None
+    if updated != text:
+        headers.write_text(updated, encoding="utf-8")
+    return new_hash
+
+
 def main():
     build_home()
     build_about()
@@ -1907,6 +1935,7 @@ def main():
     build_up()
     build_assessment(page, up_page, esc, media_panel, ECOSYSTEMS)
     build_admin(page, esc)
+    sync_csp_hash()
     print("ساخته شد:", len(list(ROOT.rglob('*.html'))), "صفحه")
 
 
