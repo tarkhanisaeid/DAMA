@@ -24,6 +24,8 @@ jobs:
           test -f site/index.html
           echo "pages: $(find site -name '*.html' | wc -l)"
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
