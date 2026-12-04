@@ -1,10 +1,8 @@
 name: Deploy to Cloudflare Workers
 
 # انتشار کامل روی Cloudflare از داخل GitHub.
-# فقط دو راز لازم است:
-#   CLOUDFLARE_API_TOKEN
-#   CLOUDFLARE_ACCOUNT_ID
-# پایگاه دادهٔ D1 در صورت نبود، خودکار ساخته می‌شود و شناسه‌اش در wrangler.toml گذاشته می‌شود.
+# فقط یک راز لازم است: CLOUDFLARE_API_TOKEN
+# شناسهٔ حساب (اگر داده نشود) و پایگاه دادهٔ D1 (اگر نباشد) خودکار پیدا یا ساخته می‌شوند.
 
 on:
   push:
@@ -24,91 +22,87 @@ permissions:
 
 env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Check Cloudflare credentials
-        id: creds
+      - name: Resolve account id
+        id: account
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT_SECRET: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+          if [ -z "$TOKEN" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Cloudflare secrets missing::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings → Secrets and variables → Actions, then run this workflow again."
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Cloudflare token missing::Add CLOUDFLARE_API_TOKEN in Settings -> Secrets and variables -> Actions and run again."
+            exit 0
           fi
 
+          ACCOUNT="$ACCOUNT_SECRET"
+          if [ -z "$ACCOUNT" ]; then
+            curl -sS -H "Authorization: Bearer $TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts" -o accounts.json || true
+            ACCOUNT=$(python3 tools/deploy/cf_helper.py account accounts.json)
+          fi
+
+          if [ -z "$ACCOUNT" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::error title=Account id unknown::Token works but the account id could not be resolved. Add CLOUDFLARE_ACCOUNT_ID (Workers and Pages page, right column) as a second secret."
+            exit 0
+          fi
+
+          echo "CLOUDFLARE_ACCOUNT_ID=$ACCOUNT" >> "$GITHUB_ENV"
+          echo "id=$ACCOUNT" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "account id: $ACCOUNT"
+
       - uses: actions/checkout@v4
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
 
       - uses: actions/setup-node@v4
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
         with:
           node-version: "22"
           cache: "npm"
 
       - name: Install dependencies
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
         run: npm ci
 
       - name: Run tests
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
         run: npm test
 
       - name: Resolve D1 database id
         id: d1
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
         run: |
-          set -euo pipefail
           npx wrangler d1 list --json > dbs.txt 2>/dev/null || true
-          DB_ID=$(python3 - <<'PY'
-          import json, sys
-          raw = open("dbs.txt", encoding="utf-8").read()
-          start = raw.find("[")
-          data = json.loads(raw[start:]) if start >= 0 else []
-          print(next((x.get("uuid", "") for x in data if x.get("name") == "dama"), ""))
-          PY
-          )
+          DB_ID=$(python3 tools/deploy/cf_helper.py d1-id dbs.txt dama)
+
           if [ -z "$DB_ID" ]; then
-            echo "Creating D1 database 'dama'…"
+            echo "No 'dama' database found; creating it..."
             npx wrangler d1 create dama
             npx wrangler d1 list --json > dbs.txt 2>/dev/null || true
-            DB_ID=$(python3 - <<'PY'
-          import json
-          raw = open("dbs.txt", encoding="utf-8").read()
-          start = raw.find("[")
-          data = json.loads(raw[start:]) if start >= 0 else []
-          print(next((x.get("uuid", "") for x in data if x.get("name") == "dama"), ""))
-          PY
-            )
+            DB_ID=$(python3 tools/deploy/cf_helper.py d1-id dbs.txt dama)
           fi
+
           if [ -z "$DB_ID" ]; then
             echo "::error title=D1 id not found::Could not create or find the 'dama' database. Check the API token has D1: Edit permission."
             exit 1
           fi
+
           echo "database id: $DB_ID"
-          python3 - "$DB_ID" <<'PY'
-          import re, sys, pathlib
-          db_id = sys.argv[1].strip()
-          p = pathlib.Path("wrangler.toml")
-          s = p.read_text(encoding="utf-8")
-          s = re.sub(r'database_id\s*=\s*"[^"]*"', f'database_id = "{db_id}"', s, count=1)
-          p.write_text(s, encoding="utf-8")
-          print("wrangler.toml updated")
-          PY
+          python3 tools/deploy/cf_helper.py set-db wrangler.toml "$DB_ID"
           echo "id=$DB_ID" >> "$GITHUB_OUTPUT"
 
       - name: Apply D1 migrations
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
         run: npx wrangler d1 migrations apply dama --remote
 
       - name: Set SETUP_TOKEN if provided
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
         env:
           SETUP_TOKEN: ${{ secrets.SETUP_TOKEN }}
         run: |
@@ -120,37 +114,37 @@ jobs:
 
       - name: Deploy Worker
         id: deploy
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
         run: |
-          set -o pipefail
           npx wrangler deploy 2>&1 | tee deploy.log
-          URL=$(grep -oE 'https://[A-Za-z0-9._-]+\.workers\.dev' deploy.log | head -1 || true)
+          URL=$(python3 tools/deploy/cf_helper.py worker-url deploy.log)
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test
-        if: steps.creds.outputs.ready == 'true' && steps.deploy.outputs.url != ''
+        if: steps.account.outputs.ready == 'true' && steps.deploy.outputs.url != ''
         run: |
           URL="${{ steps.deploy.outputs.url }}"
           echo "Checking $URL/api/v1/health"
+          CODE=000
           for i in $(seq 1 10); do
             CODE=$(curl -s -o health.json -w '%{http_code}' "$URL/api/v1/health" || true)
-            [ "$CODE" = "200" ] && break
+            if [ "$CODE" = "200" ]; then break; fi
             sleep 3
           done
           cat health.json 2>/dev/null || true
+          echo
           if [ "$CODE" != "200" ]; then
             echo "::error title=Health check failed::GET /api/v1/health returned $CODE"
             exit 1
           fi
 
       - name: Summary
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.account.outputs.ready == 'true'
         run: |
-          {
-            echo "### DAMA deployed"
-            echo ""
-            echo "- Worker URL: ${{ steps.deploy.outputs.url }}"
-            echo "- D1 database id: \`${{ steps.d1.outputs.id }}\`"
-            echo ""
-            echo "Open the site URL, then visit \`/setup\` once to create the first admin."
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "### DAMA deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Worker URL: ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Account id: ${{ steps.account.outputs.id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- D1 database id: ${{ steps.d1.outputs.id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Open the site URL, then visit /setup once to create the first admin." >> "$GITHUB_STEP_SUMMARY"

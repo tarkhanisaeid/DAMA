@@ -67,20 +67,20 @@ npm run check:deploy
 5. Worker را منتشر می‌کند.
 6. آدرس زنده را در خلاصهٔ اجرا نشان می‌دهد و `/api/v1/health` را چک می‌کند.
 
-### فقط دو راز لازم است
+### فقط یک راز لازم است
 
-در GitHub → **Settings → Secrets and variables → Actions** → **New repository secret**:
+اجباری:
 
 | نام | مقدار |
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | توکن API با دسترسی **Workers Scripts: Edit** و **D1: Edit** |
-| `CLOUDFLARE_ACCOUNT_ID` | شناسهٔ حساب؛ در داشبورد Cloudflare سمت راست صفحهٔ Workers دیده می‌شود |
 
 اختیاری:
 
 | نام | مقدار |
 |---|---|
-| `SETUP_TOKEN` | اگر بگذارید، workflow آن را روی Worker ثبت می‌کند. اگر نگذارید، همان توکنی که قبلاً با `wrangler secret put` ثبت کرده‌اید سر جایش می‌ماند. |
+| `CLOUDFLARE_ACCOUNT_ID` | اگر حساب شما بیشتر از یکی است. در حالت تک‌حسابی، workflow خودش شناسه را از توکن پیدا می‌کند. |
+| `SETUP_TOKEN` | اگر بگذارید، workflow آن را روی Worker ثبت می‌کند. اگر نگذارید، همان توکنی که قبلاً ثبت کرده‌اید می‌ماند. |
 
 ### ساخت توکن API
 
