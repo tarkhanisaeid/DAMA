@@ -162,6 +162,8 @@ jobs:
 
       - name: Summary
         run: |
+          echo "::notice title=Live URL::${{ steps.deploy.outputs.url }}"
+          echo "::notice title=D1 database id::${{ steps.d1.outputs.id }}"
           echo "### DAMA deployed" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "- Worker URL: ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
