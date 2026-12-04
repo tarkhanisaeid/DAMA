@@ -29,6 +29,14 @@ site/                          پیش‌نمایش استاتیک (بدون نی
   up/assessment/*.html         ماژول ارزیابی: پنل، داشبورد، بریف مدرس و دو فرم
   admin/index.html             کنسول مدیر کل: تنظیم شش تصمیم زیرساختی و حقوقی
 
+app/                           نسخهٔ واقعی: Cloudflare Worker + D1
+  src/index.js                 ورودی Worker و روتر صفحات/API
+  src/lib/                     http، رمزنگاری، نشست، RBAC، اعتبارسنجی، روتر
+  src/routes/api.js            API نسخهٔ ۱
+  migrations/0001_init.sql     ساختار پایگاه داده و دادهٔ اولیه
+  test/core.test.mjs           آزمون‌های پایه (node --test)
+site/panel/                    پنل مدیریت واقعی (کلاینت Worker)
+
 tools/build_site.py           تولید صفحات سایت از داده‌های ساختاریافته
 tools/make_docs.py            تولید اسناد Word با noqte-make
 tools/legal_content.py        منبع یکتای متن اسناد حقوقی (سایت + سند ۰۵)
@@ -46,6 +54,20 @@ work_extract/                  متن استخراج‌شدهٔ اسناد ور�
 ## انتشار پیش‌نمایش
 
 راهنمای انتشار روی GitHub Pages در `PUBLISH.md` آمده است: مخزن خصوصی، فعال‌سازی Source: GitHub Actions، و نشانی زیرمسیر مخزن. خروجی `site/` استاتیک است و هیچ build لازم ندارد.
+
+## نسخهٔ واقعی (Cloudflare)
+
+```bash
+npm test                                   # آزمون‌های پایه
+npx wrangler d1 create dama                # یک بار
+# شناسهٔ D1 را در wrangler.toml بگذارید
+npx wrangler d1 migrations apply dama --remote
+wrangler secret put SETUP_TOKEN
+npx wrangler deploy
+```
+
+پس از انتشار، `/setup` اولین مدیر کل را می‌سازد، ثبت‌نام عمومی در `/join` و پنل واقعی در `/panel/` است.
+ورود: شماره + رمز یا کد پیامکی. نقش‌ها در سرور بررسی می‌شوند؛ پیش‌فرض بسته.
 
 ## اجرا و بازتولید
 

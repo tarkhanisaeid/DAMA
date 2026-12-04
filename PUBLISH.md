@@ -1,57 +1,44 @@
-# انتشار پیش‌نمایش روی گیت‌هاب
+# انتشار نسخهٔ واقعی — Cloudflare Workers + D1
 
-این مخزن برای انتشار خودکار پوشهٔ `site/` روی GitHub Pages آماده شده است.
-خروجی کاملاً استاتیک است؛ هیچ build، نصب پکیج یا سروری لازم ندارد.
+```bash
+# ۱. نصب ابزار (یک بار، روی ماشین خودتان)
+npm i -D wrangler
+
+# ۲. ساخت پایگاه داده
+npx wrangler d1 create dama
+# database_id خروجی را در wrangler.toml جایگزین REPLACE_WITH_D1_ID کنید
+
+# ۳. ساخت جدول‌ها و دادهٔ اولیه
+npx wrangler d1 migrations apply dama --remote
+
+# ۴. رازها (هرگز در فایل ننویسید)
+npx wrangler secret put SETUP_TOKEN
+npx wrangler secret put SMS_API_KEY          # اختیاری تا اتصال پیامک
+npx wrangler secret put PAYMENT_WEBHOOK_SECRET
+npx wrangler secret put PAYMENT_MERCHANT_ID
+
+# ۵. آزمون و انتشار
+npm test
+npx wrangler deploy
+```
+
+سپس `/setup` را یک بار باز کنید و اولین مدیر کل را بسازید. ورود در `/login` و پنل واقعی در `/panel/` است.
+
+## متغیرها
+
+| متغیر | کاربرد |
+|---|---|
+| `SETUP_TOKEN` | توکن یک‌بارمصرف ساخت اولین مدیر |
+| `SMS_ENDPOINT` / `SMS_API_KEY` / `SMS_SENDER` | ارسال کد پیامکی؛ تا تنظیم، کد فقط در لاگ Worker چاپ می‌شود |
+| `PAYMENT_WEBHOOK_SECRET` / `PAYMENT_MERCHANT_ID` | تأیید callback بانک مهر |
+| `SITE_LEGAL_KEYS` | تنظیم مسیرهای حقوقی از پنل |
+
+## نکات مهم
+
+- `SMS_DRIVER=console` پیش‌فرض است؛ برای محیط واقعی روی `api` بگذارید.
+- پرداخت تا تنظیم رازهای بانک مهر غیرفعال می‌ماند و ثبت‌نام در وضعیت «در انتظار» می‌ماند.
+- کنسول استاتیک `/admin/index.html` برای پیش‌نمایش باقی است؛ پنل واقعی `/panel/` است.
+- دسترسی از ایران به Cloudflare را با کاربران واقعی بسنجید.
 
 ---
 
-## ۱. ساخت مخزن
-
-مخزن را **خصوصی** بسازید. دلیل: پوشهٔ `uploads/` متن کامل اسناد ورودی کارفرما و فایل تحلیلی Excel را دارد.
-اگر `uploads/` را عمومی کنید، این اسناد برای همه قابل دانلود می‌شوند.
-
-```bash
-git remote add origin git@github.com:<USER>/dama-group.git
-git push -u origin main
-```
-
-## ۲. فعال‌سازی Pages
-
-در گیت‌هاب: **Settings → Pages → Build and deployment → Source: GitHub Actions**
-پس از آن، هر push روی `main` خودکار منتشر می‌شود.
-
-نشانی پیش‌نمایش:
-
-```
-https://<USER>.github.io/dama-group/
-```
-
-## ۳. اگر `uploads/` نمی‌خواهید در مخزن باشد
-
-اسناد ورودی کارفرما فقط مرجع کارند و در خروجی سایت استفاده نمی‌شوند.
-برای حذف از مخزن (فایل‌های محلی حفظ می‌شوند):
-
-```bash
-git rm -r --cached uploads
-printf 'work_extract/\n__pycache__/\nuploads/\n' > .gitignore
-git add -A && git commit -m "خارج‌کردن اسناد ورودی کارفرما از مخزن"
-```
-
-سپس اگر از قبل عمومی شده است، تاریخچه را هم بازنویسی کنید یا مخزن را از نو بسازید؛
-حذف در یک commit بعدی، فایل را از تاریخچه پاک نمی‌کند.
-
-## ۴. نکات پیش‌نمایش
-
-- این نسخه **پیش‌نمایش طراحی** است، نه سایت نهایی. `site/robots.txt` همهٔ خزشگرها را مسدود می‌کند تا نسخهٔ نهایی ایندکس نشود.
-- کنسول `/admin/` هم `noindex` است و تنظیماتش در `localStorage` مرورگر همان بازدیدکننده می‌ماند؛ بین دستگاه‌ها مشترک نیست.
-- در دامنهٔ `github.io`، مسیرها نسبت به ریشهٔ مخزن کار می‌کنند و همهٔ لینک‌ها نسبی‌اند؛ بنابراین زیرمسیر `/dama-group/` مشکلی ایجاد نمی‌کند.
-- فرم‌ها و پرداخت شبیه‌سازی‌اند و هیچ داده‌ای به سرور نمی‌رود.
-- برای دامنهٔ اختصاصی (`damagroup.ir`)، در Settings → Pages → Custom domain دامنه را وارد و رکوردهای DNS را تنظیم کنید.
-
-## ۵. بازسازی پیش از push
-
-```bash
-python3 tools/build_site.py     # site/
-python3 tools/make_docs.py      # docs/
-python3 tools/make_dashboard_doc.py
-```

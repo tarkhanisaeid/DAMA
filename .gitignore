@@ -1,2 +1,4 @@
 work_extract/
 __pycache__/
+.wrangler/
+.dev.vars

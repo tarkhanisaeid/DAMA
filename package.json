@@ -1,0 +1,13 @@
+{
+  "name": "dama-group",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/build_site.py && python3 tools/make_docs.py && python3 tools/make_dashboard_doc.py",
+    "test": "node --test app/test",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply dama --local",
+    "db:remote": "wrangler d1 migrations apply dama --remote"
+  }
+}
