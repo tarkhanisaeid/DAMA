@@ -8,7 +8,9 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 migrations apply dama --local",
-    "db:remote": "wrangler d1 migrations apply dama --remote"
+    "db:remote": "wrangler d1 migrations apply dama --remote",
+    "start:local": "node tools/local/start.mjs",
+    "preview:local": "node tools/local/start.mjs --static"
   },
   "devDependencies": {
     "wrangler": "^4.171.0"
