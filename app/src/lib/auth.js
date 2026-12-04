@@ -124,3 +124,18 @@ export async function rateLimit(env, key, limit, windowSec) {
   const row = await env.DB.prepare("SELECT count, window_start FROM rate_limits WHERE key = ?").bind(key).first();
   return { allowed: (row?.count || 0) <= limit, count: row?.count || 0 };
 }
+
+/** آداپتور ایمیل — با EMAIL_DRIVER=console فقط در لاگ Worker چاپ می‌شود. */
+export async function sendEmail(env, to, subject, text) {
+  if (env.EMAIL_DRIVER === "console" || !env.EMAIL_API_KEY) {
+    console.log(`[email:${to}] ${subject} | ${String(text || "").slice(0, 200)}`);
+    return { driver: "console" };
+  }
+  const res = await fetch(env.EMAIL_ENDPOINT || "https://api.email.local/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.EMAIL_API_KEY}` },
+    body: JSON.stringify({ to, subject, text, from: env.EMAIL_FROM || "" }),
+  });
+  if (!res.ok) console.error("email_failed", res.status);
+  return { driver: "api", status: res.status };
+}

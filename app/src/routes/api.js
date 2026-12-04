@@ -1,10 +1,15 @@
 // همهٔ مسیرهای API نسخهٔ ۱.
 import { ok, fail, readJson, clientIp } from "../lib/http.js";
-import { requireAuth, requireCsrf, login, createSession, destroySession, issueOtp, verifyOtp, rateLimit, SID } from "../lib/auth.js";
+import {
+  requireAuth, requireCsrf, login, createSession, destroySession,
+  issueOtp, verifyOtp, rateLimit, sendSms, sendEmail, SID,
+} from "../lib/auth.js";
 import { can, permissionsOf, isKnownRole, isSuperAdmin, ROLES } from "../lib/rbac.js";
 import {
   normalizePhone, isPhone, isEmail, isPath, isDomain, isUrl, str, oneOf, bool,
-  validateLegalSettings, SITE_LEGAL_KEYS,
+  validateLegalSettings, SITE_LEGAL_KEYS, validateNews, validateContact, validateCampaign,
+  validateTicket, ECOSYSTEM_SLUGS, LEAD_STAGES, LIFECYCLES, CAMPAIGN_CHANNELS,
+  TICKET_CATEGORIES, TICKET_PRIORITIES, TICKET_STATUSES, certificateSerial,
 } from "../lib/validate.js";
 import { hashPassword, safeEqual, hmacHex, randomToken } from "../lib/crypto.js";
 
@@ -491,16 +496,23 @@ export async function recordConsent(env, request) {
 /* ─────────────────────────────── آمار و لاگ ─────────────────────────────── */
 export async function stats(env, request) {
   await guard(env, request, "report", "read");
-  const [users, events, regs, paid, faq] = await env.DB.batch([
+  const [users, events, regs, paid, faq, news, contacts, leads, openTickets, certs] = await env.DB.batch([
     env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE status='active'"),
     env.DB.prepare("SELECT COUNT(*) AS n FROM events"),
     env.DB.prepare("SELECT COUNT(*) AS n FROM registrations"),
     env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS sum FROM payments WHERE status='paid'"),
     env.DB.prepare("SELECT COUNT(*) AS n FROM faq WHERE published=1"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM news WHERE status='published'"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM crm_contacts"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM crm_leads WHERE stage NOT IN ('won','lost')"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM tickets WHERE status IN ('open','answered')"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM certificates WHERE revoked_at IS NULL"),
   ]);
   return ok({
     users: users.results[0].n, events: events.results[0].n, registrations: regs.results[0].n,
-    revenue: paid.results[0].sum, faq: faq.results[0].n,
+    revenue: paid.results[0].sum, faq: faq.results[0].n, news: news.results[0].n,
+    contacts: contacts.results[0].n, leads: leads.results[0].n,
+    tickets: openTickets.results[0].n, certificates: certs.results[0].n,
   });
 }
 
@@ -513,3 +525,482 @@ export async function listAudit(env, request) {
 }
 
 export { audit, guard, jsonWithCookie };
+
+/* ═══════════════════════════ فاز ۲: اخبار ═══════════════════════════ */
+const newsView = (n) => {
+  const { ecos, ...rest } = n;
+  return { ...rest, ecosystems: String(ecos || "").split(",").filter(Boolean) };
+};
+
+const NEWS_SELECT = `SELECT n.*, (SELECT GROUP_CONCAT(ne.ecosystem_slug, ',') FROM news_ecosystems ne WHERE ne.news_id = n.id) AS ecos FROM news n`;
+
+export async function listNewsPublic(env, request) {
+  const url = new URL(request.url);
+  const scope = url.searchParams.get("scope");
+  const ecosystem = url.searchParams.get("ecosystem");
+  const limit = Math.min(Number(url.searchParams.get("limit")) || 30, 50);
+  const errs = [];
+  if (scope && !["dama", "up"].includes(scope)) errs.push(["scope", "دامنهٔ خبر معتبر نیست."]);
+  if (ecosystem && !ECOSYSTEM_SLUGS.includes(ecosystem)) errs.push(["ecosystem", "زیست‌بوم معتبر نیست."]);
+  if (errs.length) failValidation(errs);
+
+  const where = ["n.status = 'published'"];
+  const binds = [];
+  if (scope) { where.push("n.scope = ?"); binds.push(scope); }
+  if (ecosystem) {
+    where.push("EXISTS (SELECT 1 FROM news_ecosystems x WHERE x.news_id = n.id AND x.ecosystem_slug = ?)");
+    binds.push(ecosystem);
+  }
+  const { results } = await env.DB.prepare(
+    `${NEWS_SELECT} WHERE ${where.join(" AND ")} ORDER BY n.published_at DESC, n.created_at DESC LIMIT ?`
+  ).bind(...binds, limit).all();
+  return ok(results.map(newsView));
+}
+
+export async function getNewsPublic(env, request, params) {
+  const row = await env.DB.prepare(`${NEWS_SELECT} WHERE n.slug = ? AND n.status = 'published'`).bind(params.slug).first();
+  if (!row) return fail("خبر پیدا نشد.", 404, "not_found");
+  return ok(newsView(row));
+}
+
+export async function listNews(env, request) {
+  await guard(env, request, "news", "read");
+  const url = new URL(request.url);
+  const status = url.searchParams.get("status");
+  const scope = url.searchParams.get("scope");
+  const where = ["1 = 1"];
+  const binds = [];
+  if (status && ["draft", "published", "archived"].includes(status)) { where.push("n.status = ?"); binds.push(status); }
+  if (scope && ["dama", "up"].includes(scope)) { where.push("n.scope = ?"); binds.push(scope); }
+  const { results } = await env.DB.prepare(
+    `${NEWS_SELECT} WHERE ${where.join(" AND ")} ORDER BY n.created_at DESC LIMIT 300`
+  ).bind(...binds).all();
+  return ok(results.map(newsView), { ecosystems: ECOSYSTEM_SLUGS });
+}
+
+export async function saveNews(env, request) {
+  const session = await guard(env, request, "news", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 128 * 1024);
+  const errs = validateNews(b);
+  if (errs.length) failValidation(errs);
+  const ecos = ecosystemsOf(b.ecosystems || []);
+  const id = b.id || randomToken(12);
+  const status = oneOf(String(b.status || "draft"), ["draft", "published", "archived"], "وضعیت");
+  if (status === "published" && !can(session.user.role, "news", "publish")) {
+    return fail("برای انتشار خبر مجوز ندارید.", 403, "forbidden");
+  }
+  try {
+    await env.DB.prepare(
+      `INSERT INTO news (id, slug, title, summary, body, scope, category, seo_title, seo_desc, status, sort_order, published_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, title = excluded.title, summary = excluded.summary,
+         body = excluded.body, scope = excluded.scope, category = excluded.category, seo_title = excluded.seo_title,
+         seo_desc = excluded.seo_desc, status = excluded.status, sort_order = excluded.sort_order,
+         published_at = excluded.published_at, updated_at = excluded.updated_at`
+    ).bind(id, String(b.slug).trim(), str(b.title, { label: "عنوان" }), String(b.summary || ""),
+           String(b.body || ""), String(b.scope || "dama"), str(b.category || "اخبار", { label: "دسته" }),
+           String(b.seo_title || ""), String(b.seo_desc || ""), status, Number(b.sort_order) || 0,
+           status === "published" ? (b.published_at || now()) : null, now(), now()).run();
+  } catch (e) {
+    if (String(e.message).includes("UNIQUE")) return fail("این کد خبر تکراری است.", 409, "duplicate");
+    throw e;
+  }
+  await env.DB.prepare("DELETE FROM news_ecosystems WHERE news_id = ?").bind(id).run();
+  for (const s of ecos) {
+    await env.DB.prepare("INSERT OR IGNORE INTO news_ecosystems (news_id, ecosystem_slug) VALUES (?, ?)").bind(id, s).run();
+  }
+  await audit(env, session.user, b.id ? "news.update" : "news.create", id, null, { slug: b.slug, status, ecosystems: ecos });
+  return ok({ id, slug: b.slug, status, ecosystems: ecos });
+}
+
+export async function publishNews(env, request, params) {
+  const session = await guard(env, request, "news", "publish");
+  requireCsrf(session, request);
+  const before = await env.DB.prepare("SELECT id, status, published_at FROM news WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("خبر پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("UPDATE news SET status = 'published', published_at = COALESCE(published_at, ?), updated_at = ? WHERE id = ?")
+    .bind(now(), now(), params.id).run();
+  await audit(env, session.user, "news.publish", params.id, before, { status: "published" });
+  return ok({ published: true });
+}
+
+export async function archiveNews(env, request, params) {
+  const session = await guard(env, request, "news", "publish");
+  requireCsrf(session, request);
+  const before = await env.DB.prepare("SELECT id, status FROM news WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("خبر پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("UPDATE news SET status = 'archived', updated_at = ? WHERE id = ?").bind(now(), params.id).run();
+  await audit(env, session.user, "news.archive", params.id, before, { status: "archived" });
+  return ok({ archived: true });
+}
+
+/* ═══════════════════════════ فاز ۲: CRM ═══════════════════════════ */
+const contactView = (c) => ({ ...c, tags: String(c.tags || "").split(",").filter(Boolean) });
+
+export async function listContacts(env, request) {
+  await guard(env, request, "crm", "read");
+  const url = new URL(request.url);
+  const q = String(url.searchParams.get("q") || "").trim();
+  const where = ["1 = 1"];
+  const binds = [];
+  if (q) {
+    where.push("(c.name LIKE ? OR c.phone LIKE ? OR c.email LIKE ? OR c.org_name LIKE ?)");
+    const like = `%${q}%`;
+    binds.push(like, like, like, like);
+  }
+  const { results } = await env.DB.prepare(
+    `SELECT c.*, (SELECT GROUP_CONCAT(t.name, ',') FROM crm_contact_tags ct JOIN crm_tags t ON t.id = ct.tag_id WHERE ct.contact_id = c.id) AS tags
+       FROM crm_contacts c WHERE ${where.join(" AND ")} ORDER BY c.created_at DESC LIMIT 500`
+  ).bind(...binds).all();
+  return ok(results.map(contactView), { lifecycles: LIFECYCLES, stages: LEAD_STAGES });
+}
+
+export async function saveContact(env, request) {
+  const session = await guard(env, request, "crm", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = validateContact(b);
+  if (errs.length) failValidation(errs);
+  const phone = normalizePhone(b.phone);
+  const id = b.id || randomToken(12);
+  const lifecycle = oneOf(String(b.lifecycle || "lead"), LIFECYCLES, "وضعیت چرخهٔ حیات");
+  try {
+    await env.DB.prepare(
+      `INSERT INTO crm_contacts (id, name, phone, email, org_name, role_title, lifecycle, consent_marketing, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, phone = excluded.phone, email = excluded.email,
+         org_name = excluded.org_name, role_title = excluded.role_title, lifecycle = excluded.lifecycle,
+         consent_marketing = excluded.consent_marketing, notes = excluded.notes, updated_at = excluded.updated_at`
+    ).bind(id, str(b.name, { label: "نام" }), phone, String(b.email || "").trim(), String(b.org_name || ""),
+           String(b.role_title || ""), lifecycle, bool(b.consent_marketing) ? 1 : 0,
+           String(b.notes || ""), now(), now()).run();
+  } catch (e) {
+    if (String(e.message).includes("UNIQUE")) return fail("مخاطبی با این شماره از قبل وجود دارد.", 409, "duplicate");
+    throw e;
+  }
+  if (Array.isArray(b.tags)) {
+    await env.DB.prepare("DELETE FROM crm_contact_tags WHERE contact_id = ?").bind(id).run();
+    for (const name of b.tags) {
+      const tag = String(name || "").trim();
+      if (!tag) continue;
+      const tid = randomToken(10);
+      await env.DB.prepare("INSERT OR IGNORE INTO crm_tags (id, name) VALUES (?, ?)").bind(tid, tag).run();
+      const row = await env.DB.prepare("SELECT id FROM crm_tags WHERE name = ?").bind(tag).first();
+      await env.DB.prepare("INSERT OR IGNORE INTO crm_contact_tags (contact_id, tag_id) VALUES (?, ?)").bind(id, row.id).run();
+    }
+  }
+  await audit(env, session.user, b.id ? "crm.contact.update" : "crm.contact.create", id, null, { phone, lifecycle });
+  return ok({ id });
+}
+
+export async function deleteContact(env, request, params) {
+  const session = await guard(env, request, "crm", "delete");
+  requireCsrf(session, request);
+  const before = await env.DB.prepare("SELECT id, name, phone FROM crm_contacts WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("مخاطب پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("DELETE FROM crm_contacts WHERE id = ?").bind(params.id).run();
+  await audit(env, session.user, "crm.contact.delete", params.id, before, null);
+  return ok({ deleted: true });
+}
+
+export async function listLeads(env, request) {
+  await guard(env, request, "crm", "read");
+  const { results } = await env.DB.prepare(
+    `SELECT l.*, c.name AS contact_name, c.phone FROM crm_leads l JOIN crm_contacts c ON c.id = l.contact_id
+      ORDER BY l.updated_at DESC, l.created_at DESC LIMIT 300`
+  ).all();
+  return ok(results, { stages: LEAD_STAGES });
+}
+
+export async function saveLead(env, request) {
+  const session = await guard(env, request, "crm", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = [];
+  if (!b.contact_id) errs.push(["contact_id", "انتخاب مخاطب الزامی است."]);
+  if (!String(b.title || "").trim()) errs.push(["title", "عنوان فرصت الزامی است."]);
+  const stage = oneOf(String(b.stage || "new"), LEAD_STAGES, "مرحله");
+  if (errs.length) failValidation(errs);
+  const contact = await env.DB.prepare("SELECT id FROM crm_contacts WHERE id = ?").bind(b.contact_id).first();
+  if (!contact) return fail("مخاطب پیدا نشد.", 404, "not_found");
+  const id = b.id || randomToken(12);
+  await env.DB.prepare(
+    `INSERT INTO crm_leads (id, contact_id, title, org_name, source, stage, value, owner, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET title = excluded.title, org_name = excluded.org_name, source = excluded.source,
+       stage = excluded.stage, value = excluded.value, owner = excluded.owner, updated_at = excluded.updated_at`
+  ).bind(id, b.contact_id, str(b.title, { label: "عنوان" }), String(b.org_name || ""), String(b.source || ""),
+         stage, Math.max(0, Number(b.value) || 0), String(b.owner || ""), now(), now()).run();
+  await audit(env, session.user, b.id ? "crm.lead.update" : "crm.lead.create", id, null, { stage });
+  return ok({ id, stage });
+}
+
+export async function updateLead(env, request, params) {
+  const session = await guard(env, request, "crm", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const before = await env.DB.prepare("SELECT * FROM crm_leads WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("فرصت پیدا نشد.", 404, "not_found");
+  const stage = b.stage !== undefined ? oneOf(String(b.stage), LEAD_STAGES, "مرحله") : before.stage;
+  const value = b.value !== undefined ? Math.max(0, Number(b.value) || 0) : before.value;
+  await env.DB.prepare("UPDATE crm_leads SET stage = ?, value = ?, updated_at = ? WHERE id = ?").bind(stage, value, now(), params.id).run();
+  await audit(env, session.user, "crm.lead.update", params.id, before, { stage, value });
+  return ok({ stage, value });
+}
+
+export async function listActivities(env, request) {
+  await guard(env, request, "crm", "read");
+  const url = new URL(request.url);
+  const contact = url.searchParams.get("contact_id");
+  const where = contact ? "WHERE a.contact_id = ?" : "";
+  const binds = contact ? [contact] : [];
+  const { results } = await env.DB.prepare(
+    `SELECT a.*, u.name AS actor_name FROM crm_activities a LEFT JOIN users u ON u.id = a.actor_id
+      ${where} ORDER BY a.at DESC LIMIT 300`
+  ).bind(...binds).all();
+  return ok(results);
+}
+
+export async function addActivity(env, request) {
+  const session = await guard(env, request, "crm", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = [];
+  if (!b.contact_id) errs.push(["contact_id", "انتخاب مخاطب الزامی است."]);
+  if (!String(b.body || "").trim()) errs.push(["body", "متن یادداشت الزامی است."]);
+  const kind = oneOf(String(b.kind || "note"), ["note", "call", "email", "meeting", "ticket"], "نوع فعالیت");
+  if (errs.length) failValidation(errs);
+  const id = randomToken(12);
+  await env.DB.prepare(
+    "INSERT INTO crm_activities (id, contact_id, lead_id, kind, body, at, actor_id) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).bind(id, b.contact_id, b.lead_id || null, kind, String(b.body), now(), session.user.id).run();
+  await audit(env, session.user, "crm.activity.create", id, null, { contact_id: b.contact_id, kind });
+  return ok({ id });
+}
+
+/* ═══════════════════════════ فاز ۲: کمپین ═══════════════════════════ */
+export async function listCampaigns(env, request) {
+  await guard(env, request, "campaign", "read");
+  const { results } = await env.DB.prepare(
+    `SELECT c.*,
+      (SELECT COUNT(*) FROM campaign_recipients r WHERE r.campaign_id = c.id) AS total,
+      (SELECT COUNT(*) FROM campaign_recipients r WHERE r.campaign_id = c.id AND r.status IN ('sent','opened','clicked')) AS delivered,
+      (SELECT COUNT(*) FROM campaign_recipients r WHERE r.campaign_id = c.id AND r.status = 'opened') AS opened,
+      (SELECT COUNT(*) FROM campaign_recipients r WHERE r.campaign_id = c.id AND r.status = 'clicked') AS clicked
+     FROM campaigns c ORDER BY c.created_at DESC LIMIT 200`
+  ).all();
+  return ok(results, { channels: CAMPAIGN_CHANNELS, lifecycles: LIFECYCLES });
+}
+
+export async function saveCampaign(env, request) {
+  const session = await guard(env, request, "campaign", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = validateCampaign(b);
+  if (errs.length) failValidation(errs);
+  const id = b.id || randomToken(12);
+  const channel = oneOf(String(b.channel || "email"), CAMPAIGN_CHANNELS, "کانال");
+  const status = oneOf(String(b.status || "draft"), ["draft", "scheduled", "cancelled"], "وضعیت");
+  await env.DB.prepare(
+    `INSERT INTO campaigns (id, name, channel, subject, body, segment_tag, segment_lifecycle, status, scheduled_at, created_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET name = excluded.name, channel = excluded.channel, subject = excluded.subject,
+       body = excluded.body, segment_tag = excluded.segment_tag, segment_lifecycle = excluded.segment_lifecycle,
+       status = excluded.status, scheduled_at = excluded.scheduled_at`
+  ).bind(id, str(b.name, { label: "نام" }), channel, String(b.subject || ""), String(b.body || ""),
+         String(b.segment_tag || ""), String(b.segment_lifecycle || ""), status, String(b.scheduled_at || ""),
+         session.user.id, now()).run();
+  await audit(env, session.user, b.id ? "campaign.update" : "campaign.create", id, null, { channel, status });
+  return ok({ id, status });
+}
+
+export async function sendCampaign(env, request, params) {
+  const session = await guard(env, request, "campaign", "send");
+  requireCsrf(session, request);
+  const c = await env.DB.prepare("SELECT * FROM campaigns WHERE id = ?").bind(params.id).first();
+  if (!c) return fail("کمپین پیدا نشد.", 404, "not_found");
+  if (c.status === "sent" || c.status === "sending") return fail("این کمپین قبلاً ارسال شده است.", 409, "already_sent");
+
+  const where = ["c.consent_marketing = 1"];
+  const binds = [];
+  let join = "";
+  if (c.segment_tag) {
+    join = "JOIN crm_contact_tags ct ON ct.contact_id = c.id JOIN crm_tags t ON t.id = ct.tag_id";
+    where.push("t.name = ?");
+    binds.push(c.segment_tag);
+  }
+  if (c.segment_lifecycle) { where.push("c.lifecycle = ?"); binds.push(c.segment_lifecycle); }
+  const { results: audience } = await env.DB.prepare(
+    `SELECT DISTINCT c.* FROM crm_contacts c ${join} WHERE ${where.join(" AND ")} LIMIT 200`
+  ).bind(...binds).all();
+
+  await env.DB.prepare("UPDATE campaigns SET status = 'sending' WHERE id = ?").bind(c.id).run();
+  let sent = 0, failed = 0;
+  for (const person of audience) {
+    const rid = randomToken(10);
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO campaign_recipients (id, campaign_id, contact_id, status) VALUES (?, ?, ?, 'queued')"
+    ).bind(rid, c.id, person.id).run();
+    try {
+      if (c.channel === "email" || c.channel === "newsletter") {
+        if (!person.email) throw new Error("no_email");
+        await sendEmail(env, person.email, c.subject || c.name, c.body);
+      } else if (c.channel === "sms") {
+        await sendSms(env, person.phone, c.body);
+      }
+      await env.DB.prepare("UPDATE campaign_recipients SET status = 'sent', at = ? WHERE campaign_id = ? AND contact_id = ?")
+        .bind(now(), c.id, person.id).run();
+      sent++;
+    } catch (e) {
+      await env.DB.prepare("UPDATE campaign_recipients SET status = 'failed', at = ? WHERE campaign_id = ? AND contact_id = ?")
+        .bind(now(), c.id, person.id).run();
+      failed++;
+    }
+  }
+  await env.DB.prepare("UPDATE campaigns SET status = 'sent', sent_at = ? WHERE id = ?").bind(now(), c.id).run();
+  await audit(env, session.user, "campaign.send", c.id, null, { sent, failed });
+  return ok({ sent, failed, audience: audience.length });
+}
+
+/* ═══════════════════════════ فاز ۲: تیکت ═══════════════════════════ */
+export async function createTicketPublic(env, request) {
+  const rl = await rateLimit(env, `ticket:${clientIp(request)}`, 5, 600);
+  if (!rl.allowed) return fail("درخواست بیش از حد. کمی بعد دوباره امتحان کنید.", 429, "rate_limited");
+  const b = await readJson(request, 32 * 1024);
+  const errs = validateTicket(b, { requireContact: true });
+  if (errs.length) failValidation(errs);
+  const phone = normalizePhone(b.phone);
+  let contact = await env.DB.prepare("SELECT id FROM crm_contacts WHERE phone = ?").bind(phone).first();
+  if (!contact) {
+    const cid = randomToken(12);
+    await env.DB.prepare(
+      "INSERT INTO crm_contacts (id, name, phone, email, lifecycle, consent_marketing, created_at) VALUES (?, ?, ?, ?, 'lead', 0, ?)"
+    ).bind(cid, str(b.name, { label: "نام" }), phone, String(b.email || "").trim(), now()).run();
+    contact = { id: cid };
+  }
+  const category = oneOf(String(b.category || "عمومی"), TICKET_CATEGORIES, "دسته");
+  const priority = oneOf(String(b.priority || "normal"), TICKET_PRIORITIES, "اولویت");
+  const id = randomToken(12);
+  const code = `TKT-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${randomToken(3).replace(/[-_]/g, "").slice(0, 4).toUpperCase()}`;
+  await env.DB.prepare(
+    `INSERT INTO tickets (id, code, subject, category, priority, status, requester_name, requester_phone, contact_id, created_at)
+     VALUES (?, ?, ?, ?, ?, 'open', ?, ?, ?, ?)`
+  ).bind(id, code, str(b.subject, { label: "موضوع" }), category, priority, str(b.name, { label: "نام" }), phone, contact.id, now()).run();
+  await env.DB.prepare("INSERT INTO ticket_messages (id, ticket_id, from_role, body, at) VALUES (?, ?, 'user', ?, ?)")
+    .bind(randomToken(12), id, String(b.body), now()).run();
+  await audit(env, null, "ticket.create", id, null, { code, category });
+  return ok({ ticket_code: code, status: "open" });
+}
+
+export async function listTickets(env, request) {
+  await guard(env, request, "ticket", "read");
+  const { results } = await env.DB.prepare(
+    `SELECT t.*, (SELECT COUNT(*) FROM ticket_messages m WHERE m.ticket_id = t.id) AS messages
+       FROM tickets t ORDER BY t.created_at DESC LIMIT 300`
+  ).all();
+  return ok(results, { categories: TICKET_CATEGORIES, priorities: TICKET_PRIORITIES, statuses: TICKET_STATUSES });
+}
+
+export async function getTicket(env, request, params) {
+  await guard(env, request, "ticket", "read");
+  const t = await env.DB.prepare("SELECT * FROM tickets WHERE id = ?").bind(params.id).first();
+  if (!t) return fail("تیکت پیدا نشد.", 404, "not_found");
+  const { results } = await env.DB.prepare("SELECT * FROM ticket_messages WHERE ticket_id = ? ORDER BY at ASC").bind(params.id).all();
+  return ok({ ticket: t, messages: results });
+}
+
+export async function updateTicket(env, request, params) {
+  const session = await guard(env, request, "ticket", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const before = await env.DB.prepare("SELECT * FROM tickets WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("تیکت پیدا نشد.", 404, "not_found");
+  const status = b.status !== undefined ? oneOf(String(b.status), TICKET_STATUSES, "وضعیت") : before.status;
+  const priority = b.priority !== undefined ? oneOf(String(b.priority), TICKET_PRIORITIES, "اولویت") : before.priority;
+  const assignee = b.assignee !== undefined ? String(b.assignee) : before.assignee;
+  const firstResponse = before.first_response_at || (status !== "open" ? now() : null);
+  const resolved = before.resolved_at || (status === "resolved" || status === "closed" ? now() : null);
+  await env.DB.prepare(
+    "UPDATE tickets SET status = ?, priority = ?, assignee = ?, first_response_at = ?, resolved_at = ?, updated_at = ? WHERE id = ?"
+  ).bind(status, priority, assignee, firstResponse, resolved, now(), params.id).run();
+  await audit(env, session.user, "ticket.update", params.id, before, { status, priority });
+  return ok({ status, priority, assignee });
+}
+
+export async function replyTicket(env, request, params) {
+  const session = await guard(env, request, "ticket", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  if (!String(b.body || "").trim()) failValidation([["body", "متن پاسخ الزامی است."]]);
+  const t = await env.DB.prepare("SELECT * FROM tickets WHERE id = ?").bind(params.id).first();
+  if (!t) return fail("تیکت پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("INSERT INTO ticket_messages (id, ticket_id, from_role, body, at, actor_id) VALUES (?, ?, 'agent', ?, ?, ?)")
+    .bind(randomToken(12), params.id, String(b.body), now(), session.user.id).run();
+  const firstResponse = t.first_response_at || now();
+  await env.DB.prepare("UPDATE tickets SET status = 'answered', first_response_at = ?, updated_at = ? WHERE id = ?")
+    .bind(firstResponse, now(), params.id).run();
+  await audit(env, session.user, "ticket.reply", params.id, null, { at: now() });
+  return ok({ replied: true });
+}
+
+/* ═══════════════════════════ فاز ۲: گواهی ═══════════════════════════ */
+export async function listCertificates(env, request) {
+  await guard(env, request, "certificate", "read");
+  const { results } = await env.DB.prepare(
+    `SELECT c.*, r.code AS registration_code, e.title AS event, u.name
+       FROM certificates c JOIN registrations r ON r.id = c.registration_id
+       JOIN events e ON e.id = r.event_id JOIN users u ON u.id = r.user_id
+      ORDER BY c.issued_at DESC LIMIT 300`
+  ).all();
+  return ok(results, { events: [] });
+}
+
+export async function issueCertificate(env, request) {
+  const session = await guard(env, request, "certificate", "issue");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  if (!b.registration_id) failValidation([["registration_id", "انتخاب ثبت‌نام الزامی است."]]);
+  const reg = await env.DB.prepare(
+    `SELECT r.*, e.title AS event FROM registrations r JOIN events e ON e.id = r.event_id WHERE r.id = ?`
+  ).bind(b.registration_id).first();
+  if (!reg) return fail("ثبت‌نام پیدا نشد.", 404, "not_found");
+  if (reg.status !== "confirmed") return fail("گواهی فقط برای ثبت‌نام تأییدشده صادر می‌شود.", 409, "not_confirmed");
+  const existing = await env.DB.prepare("SELECT * FROM certificates WHERE registration_id = ?").bind(reg.id).first();
+  if (existing) return fail("برای این ثبت‌نام قبلاً گواهی صادر شده است.", 409, "duplicate");
+
+  const y2 = String(new Date().getFullYear()).slice(2);
+  const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM certificates").first();
+  const serial = certificateSerial(y2, Number(n) + 1);
+  const verify = randomToken(10);
+  const id = randomToken(12);
+  await env.DB.prepare(
+    "INSERT INTO certificates (id, registration_id, serial, verify_code, title, issued_at, issued_by) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).bind(id, reg.id, serial, verify, String(b.title || `گواهی حضور در ${reg.event}`), now(), session.user.id).run();
+  await audit(env, session.user, "certificate.issue", id, null, { serial, registration_id: reg.id });
+  return ok({ id, serial, verify_code: verify });
+}
+
+export async function revokeCertificate(env, request, params) {
+  const session = await guard(env, request, "certificate", "revoke");
+  requireCsrf(session, request);
+  const before = await env.DB.prepare("SELECT * FROM certificates WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("گواهی پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("UPDATE certificates SET revoked_at = ?, revoke_reason = ? WHERE id = ?")
+    .bind(now(), String((await readJson(request)).reason || ""), params.id).run();
+  await audit(env, session.user, "certificate.revoke", params.id, before, { revoked_at: now() });
+  return ok({ revoked: true });
+}
+
+export async function verifyCertificate(env, request, params) {
+  const row = await env.DB.prepare(
+    `SELECT c.*, e.title AS event, u.name FROM certificates c
+       JOIN registrations r ON r.id = c.registration_id JOIN events e ON e.id = r.event_id
+       JOIN users u ON u.id = r.user_id WHERE c.verify_code = ?`
+  ).bind(params.code).first();
+  if (!row) return ok({ valid: false });
+  return ok({
+    valid: !row.revoked_at, serial: row.serial, title: row.title, event: row.event,
+    name: row.name, issued_at: row.issued_at, revoked_at: row.revoked_at,
+  });
+}

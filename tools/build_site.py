@@ -280,8 +280,10 @@ def nav_items(prefix, active=""):
     about = " active" if active == "about" else ""
     contact = " active" if active == "contact" else ""
     eco = " active" if active == "ecosystems" else ""
+    news = " active" if active == "news" else ""
     return f'''<a class="{home.strip()}" href="{prefix}index.html">خانه</a>
 <a class="{about.strip()}" href="{prefix}about.html">دربارهٔ داما</a>
+<a class="{news.strip()}" href="{prefix}news/index.html">اخبار</a>
 <div class="nav__item{eco}">
   <button type="button" data-menu-trigger aria-expanded="false" aria-haspopup="true" aria-controls="eco-menu">زیست‌بوم‌ها <span aria-hidden="true">▾</span></button>
   <div class="nav__menu" id="eco-menu" data-menu data-open="false">{eco_links}</div>
@@ -310,6 +312,7 @@ def header(prefix, active=""):
   <nav class="mobile-nav container" id="mobile-nav" data-mobile-nav data-open="false" aria-label="منوی موبایل">
     <a href="{prefix}index.html">خانه</a>
     <a href="{prefix}about.html">دربارهٔ داما</a>
+    <a href="{prefix}news/index.html">اخبار</a>
     <a href="{prefix}ecosystems/index.html">زیست‌بوم‌ها</a>
     <div class="mobile-sub">{mobile_eco}</div>
     <a href="{prefix}contact.html">تماس با ما</a>
@@ -355,7 +358,10 @@ def footer(prefix, up_site=False):
       <ul class="footer-list">
         <li><a href="{prefix}index.html">خانه</a></li>
         <li><a href="{prefix}about.html">دربارهٔ داما</a></li>
+        <li><a href="{prefix}news/index.html">اخبار</a></li>
         <li><a href="{prefix}ecosystems/index.html">نقشهٔ زیست‌بوم‌ها</a></li>
+        <li><a href="{prefix}support/index.html">پشتیبانی و تیکت</a></li>
+        <li><a href="{prefix}verify/index.html">استعلام گواهی</a></li>
         <li><a href="{prefix}contact.html">تماس و همکاری</a></li>
         <li><a href="{prefix}up/index.html">وب‌سایت داماپ</a></li>
         <li><a href="{prefix}presentation.html">صفحهٔ معرفی (QR)</a></li>
@@ -405,6 +411,7 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots="", 
 {footer(prefix)}
 <script src="{prefix}assets/js/settings.js" defer></script>
 <script src="{prefix}assets/js/app.js" defer></script>
+<script src="{prefix}assets/js/news.js" defer></script>
 {scripts}
 </body>
 </html>
@@ -508,7 +515,7 @@ def build_home():
   <div class="news-card__body">
     <div class="card__meta"><span class="tag tag--{n["tone"]}">{esc(n["tag"])}</span><span class="tag">{esc(n["date"])}</span></div>
     <h3>{esc(n["title"])}</h3><p>{esc(n["summary"])}</p>
-    <span class="link-arrow">ادامهٔ مطلب</span>
+    <a class="link-arrow" href="news/index.html">ادامهٔ مطلب</a>
   </div>
 </article>''' for i, n in enumerate(NEWS))
 
@@ -587,7 +594,7 @@ def build_home():
   <div class="container">
     <div class="sec-head">
       <div><span class="eyebrow">اخبار و رویدادها</span><h2>تازه‌های داما</h2></div>
-      <a class="link-arrow" href="contact.html">همهٔ اخبار و فراخوان‌ها</a>
+      <a class="link-arrow" href="news/index.html">همهٔ اخبار و فراخوان‌ها</a>
     </div>
     <div class="news-grid">{news}</div>
   </div>
@@ -869,6 +876,16 @@ def build_ecosystems():
       <h3>وضعیت فعلی</h3>
       <p>{esc(e["status"])}. این صفحه مرجع معرفی است؛ برای بررسی امکان همکاری، از مسیر ارتباطی همین صفحه استفاده کنید.</p>
       <div class="card__meta" style="margin-top:12px"><span class="tag tag--{e["status_tone"]}">{esc(e["status"])}</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="news">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">اخبار</span><h2>اخبار {esc(e["fa"])}</h2></div>
+      <a class="link-arrow" href="../news/index.html?ecosystem={e["slug"]}">همهٔ اخبار این زیست‌بوم</a></div>
+    <div class="news-grid" data-ecosystem-news="{e["slug"]}">
+      <p class="muted small">در حال بارگذاری اخبار…</p>
     </div>
   </div>
 </section>
@@ -1668,6 +1685,105 @@ def build_legal():
 
 
 
+
+# ---------------------------------------------------------------- اخبار
+def build_news():
+    chips = "".join(f'<a class="chip" href="index.html?ecosystem={e["slug"]}">{esc(e["fa"])}</a>' for e in ECOSYSTEMS)
+    body = f'''<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span aria-current="page">اخبار</span></nav>
+    <span class="eyebrow">NEWS · DAMA GROUP</span>
+    <h1>اخبار و رویدادهای داما</h1>
+    <p class="lead">تازه‌ترین خبرها، فراخوان‌ها و گزارش‌های گروه داما؛ هر زیست‌بوم، اخبار مرتبط خودش را در صفحهٔ اختصاصی دارد.</p>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container">
+    <div class="filters" data-news-filters aria-label="فیلتر زیست‌بوم">
+      <a class="chip" href="index.html" data-news-all>همه</a>{chips}
+    </div>
+    <div class="news-grid" data-news-list><p class="muted small">در حال بارگذاری اخبار…</p></div>
+    <p class="empty-state" data-news-empty hidden>هنوز خبر منتشرشده‌ای در این بخش وجود ندارد.</p>
+    <p class="form-note">اخبار از بانک مرکزی محتوا خوانده می‌شوند؛ این صفحه نسخهٔ پیش‌نمایش است و پس از اتصال سامانه، محتوای واقعی نمایش داده می‌شود.</p>
+  </div>
+</section>'''
+    page("news/index.html", "اخبار داما | DAMA GROUP",
+         "تازه‌ترین اخبار، فراخوان‌ها و گزارش‌های گروه داما و زیست‌بوم‌های آن.",
+         body, "../", "news")
+
+    article = '''<section class="section" style="padding-top:40px">
+  <div class="container" style="max-width:900px">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="index.html">اخبار</a> ← <span data-news-crumb>خبر</span></nav>
+    <article data-news-article><p class="muted">در حال بارگذاری خبر…</p></article>
+    <p class="form-note"><a class="link-arrow" href="index.html">بازگشت به اخبار</a></p>
+  </div>
+</section>'''
+    page("news/article.html", "خبر | DAMA GROUP",
+         "متن خبر منتشرشدهٔ گروه داما.", article, "../", "news", robots="noindex, nofollow")
+
+
+
+# ---------------------------------------------------------------- پشتیبانی و استعلام گواهی
+def build_support():
+    support = '''<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span aria-current="page">پشتیبانی</span></nav>
+    <span class="eyebrow">SUPPORT</span>
+    <h1>پشتیبانی و ثبت تیکت</h1>
+    <p class="lead">پرسش، مشکل یا پیشنهاد خود را ثبت کنید؛ تیم پشتیبانی داما در اولین فرصت پاسخ می‌دهد. برای پیگیری، کد تیکت را نگه دارید.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <form class="form-shell" id="ticket-form" style="max-width:820px">
+    <div class="form-grid">
+      <div class="field"><label for="t-name">نام و نام خانوادگی *</label><input id="t-name" name="name" required autocomplete="name"></div>
+      <div class="field"><label for="t-phone">شمارهٔ موبایل *</label><input id="t-phone" name="phone" type="tel" required dir="ltr" inputmode="numeric" placeholder="09xxxxxxxxx" autocomplete="tel"></div>
+      <div class="field"><label for="t-email">ایمیل (اختیاری)</label><input id="t-email" name="email" type="email" dir="ltr"></div>
+      <div class="field"><label for="t-cat">دسته *</label><select id="t-cat" name="category" required><option value="عمومی">عمومی</option><option value="فنی">فنی</option><option value="رویداد">رویداد</option><option value="پرداخت">پرداخت</option><option value="همکاری">همکاری</option></select></div>
+      <div class="field"><label for="t-pri">اولویت *</label><select id="t-pri" name="priority" required><option value="normal">عادی</option><option value="low">کم</option><option value="high">زیاد</option><option value="urgent">فوری</option></select></div>
+      <div class="field field--full"><label for="t-sub">موضوع *</label><input id="t-sub" name="subject" required></div>
+      <div class="field field--full"><label for="t-body">متن پیام *</label><textarea id="t-body" name="body" rows="5" required></textarea></div>
+    </div>
+    <div class="checks" style="margin-top:16px"><label class="check"><input type="checkbox" name="consent" required><span>رضایت می‌دهم اطلاعات من مطابق <a href="../legal/privacy.html">سیاست حریم خصوصی</a> برای پاسخ به این تیکت پردازش شود. *</span></label></div>
+    <div style="margin-top:18px"><button class="btn btn--primary btn--block" type="submit">ثبت تیکت</button></div>
+    <p class="error" data-ticket-error role="alert"></p>
+    <p class="form-note">اطلاعات حساس، رمز و اطلاعات کارت بانکی را ارسال نکنید.</p>
+  </form>
+  <div class="form-shell success-panel" data-ticket-success role="status" aria-live="polite">
+    <strong>تیکت ثبت شد</strong>
+    <p>کد پیگیری تیکت شما: <span class="tracking" data-ticket-code>—</span></p>
+    <p class="small muted">این کد را برای پیگیری نزد خود نگه دارید.</p>
+  </div>
+  <p class="form-note center" style="max-width:640px;margin:18px auto 0">نسخهٔ پیش‌نمایش استاتیک: ثبت تیکت فقط پس از اتصال سامانه فعال می‌شود.</p>
+</div></section>
+<script src="../assets/js/support.js" defer></script>'''
+    page("support/index.html", "پشتیبانی و ثبت تیکت | DAMA GROUP",
+         "ثبت تیکت پشتیبانی گروه داما برای پرسش‌های فنی، رویداد، پرداخت و همکاری.",
+         support, "../", "")
+
+    verify = '''<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span aria-current="page">استعلام گواهی</span></nav>
+    <span class="eyebrow">CERTIFICATE VERIFY</span>
+    <h1>استعلام اصالت گواهی</h1>
+    <p class="lead">کد استعلام روی گواهی را وارد کنید تا وضعیت اعتبار آن مشخص شود.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <form class="form-shell" id="verify-form" style="max-width:640px">
+    <div class="field"><label for="v-code">کد استعلام گواهی *</label><input id="v-code" name="code" required dir="ltr" placeholder="XXXXXXXXXXXX"></div>
+    <div style="margin-top:16px"><button class="btn btn--primary btn--block" type="submit">استعلام</button></div>
+    <p class="error" data-verify-error role="alert"></p>
+  </form>
+  <div class="form-shell" data-verify-result role="status" aria-live="polite" hidden style="max-width:640px"></div>
+  <p class="form-note">گواهی‌های داماپ صرفاً دارای اعتبار اعلام‌شده در مشخصات دوره هستند و معادل مدارک رسمی دانشگاهی یا حرفه‌ای نیستند.</p>
+</div></section>
+<script src="../assets/js/verify.js" defer></script>'''
+    page("verify/index.html", "استعلام گواهی | DAMA GROUP",
+         "استعلام اصالت گواهی‌های صادرشده توسط داماپ با کد استعلام.",
+         verify, "../", "")
+
+
 def main():
     build_home()
     build_about()
@@ -1676,6 +1792,8 @@ def main():
     for key in FORM_TYPES:
         build_form(key)
     build_presentation()
+    build_news()
+    build_support()
     build_legal()
     build_up()
     build_assessment(page, up_page, esc, media_panel, ECOSYSTEMS)
