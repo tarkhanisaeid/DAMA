@@ -7,6 +7,7 @@
 import os, html, json, pathlib, re
 from legal_content import LEGAL, SOCIAL, UPDATED
 from assessment_pages import build_assessment
+from admin_pages import build_admin
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "site"
 SITE_NAME = "DAMA"
@@ -326,12 +327,13 @@ def social_links(prefix=""):
 def footer(prefix, up_site=False):
     eco_links = "".join(f'<li><a href="{eco_href(e, prefix)}">{esc(e["fa"])}</a></li>' for e in ECOSYSTEMS)
     if up_site:
-        legal_links = (f'<li><a href="{prefix}up/legal/privacy.html">حریم خصوصی</a></li>'
-                       f'<li><a href="{prefix}up/legal/terms.html">قوانین و شرایط استفاده</a></li>'
-                       f'<li><a href="{prefix}up/legal/refund.html">لغو ثبت‌نام و بازگشت وجه</a></li>')
+        legal_links = (f'<li><a href="{prefix}up/legal/privacy.html" data-legal-link="up_privacy">حریم خصوصی</a></li>'
+                       f'<li><a href="{prefix}up/legal/terms.html" data-legal-link="up_terms">قوانین و شرایط استفاده</a></li>'
+                       f'<li><a href="{prefix}up/legal/refund.html" data-legal-link="up_refund">لغو ثبت‌نام و بازگشت وجه</a></li>'
+                       f'<li><a href="#" data-legal-link="up_faq" data-legal-optional hidden>پرسش‌های متداول</a></li>')
     else:
-        legal_links = (f'<li><a href="{prefix}legal/privacy.html">حریم خصوصی</a></li>'
-                       f'<li><a href="{prefix}legal/terms.html">قوانین و شرایط استفاده</a></li>')
+        legal_links = (f'<li><a href="{prefix}legal/privacy.html" data-legal-link="dama_privacy">حریم خصوصی</a></li>'
+                       f'<li><a href="{prefix}legal/terms.html" data-legal-link="dama_terms">قوانین و شرایط استفاده</a></li>')
     return f'''<footer class="site-footer">
   <div class="container footer-grid">
     <div>
@@ -372,11 +374,13 @@ def footer(prefix, up_site=False):
   <div class="container footer-bottom">
     <span>© ۱۴۰۴ DAMA GROUP — تمام حقوق محفوظ است.</span>
     <span>نسخهٔ پیش‌نمایش طراحی — محتوا و داده‌های نمونه در حال تکمیل است.</span>
+    <a href="{prefix}admin/index.html">کنسول مدیر کل</a>
   </div>
 </footer>'''
 
 
-def page(path, title, desc, body, prefix, active="", extra_class="", robots="", jsonld=None):
+def page(path, title, desc, body, prefix, active="", extra_class="", robots="", jsonld=None, scripts=""):
+    up_prefix = "../" * path.count("/")
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
@@ -395,11 +399,13 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots="", 
 <link rel="stylesheet" href="{prefix}assets/css/main.css">
 {f'<script type="application/ld+json">{jsonld}</script>' if jsonld else ""}
 </head>
-<body class="{extra_class}">
+<body class="{extra_class}" data-prefix="{up_prefix}">
 {header(prefix, active)}
 <main id="main">{body}</main>
 {footer(prefix)}
+<script src="{prefix}assets/js/settings.js" defer></script>
 <script src="{prefix}assets/js/app.js" defer></script>
+{scripts}
 </body>
 </html>
 '''
@@ -1170,6 +1176,7 @@ def up_header(prefix, active=""):
 
 
 def up_page(path, title, desc, body, prefix="", active="", extra_class="", scripts=""):
+    up_prefix = "../" * path.count("/")
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
@@ -1179,10 +1186,11 @@ def up_page(path, title, desc, body, prefix="", active="", extra_class="", scrip
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <link rel="stylesheet" href="{prefix}../assets/css/main.css">
 </head>
-<body class="{extra_class}"{f' data-assess-page="{scripts}"' if scripts else ""}>
+<body class="{extra_class}" data-prefix="{up_prefix}"{f' data-assess-page="{scripts}"' if scripts else ""}>
 {up_header(prefix, active)}
 <main id="main">{body}</main>
 {footer(prefix + "../", up_site=True)}
+<script src="{prefix}../assets/js/settings.js" defer></script>
 <script src="{prefix}../assets/js/app.js" defer></script>
 {f'<script src="{prefix}../assets/js/assessment.js" defer></script><script src="{prefix}../assets/js/assessment-ui.js" defer></script>' if scripts else ""}
 </body></html>
@@ -1579,18 +1587,40 @@ def ph(t):
     return re.sub(r"\[([^\]]+)\]", r'<span class="ph" title="نیازمند تکمیل پیش از انتشار">\1</span>', esc(t))
 
 
+SETTING_TOKENS = {
+    "نام کامل و ثبت‌شده شرکت": "entity.legal_name",
+    "ایمیل رسمی": "entity.email",
+    "شماره تماس رسمی": "entity.phone",
+    "شماره رسمی": "entity.phone",
+    "نشانی قانونی شرکت": "entity.address",
+    "نشانی قانونی": "entity.address",
+}
+
+
+def ph_set(t):
+    """مثل ph، ولی جای‌نگهدارهای هویتی به تنظیمات مدیر کل وصل می‌شوند."""
+    def rep(m):
+        token = m.group(1)
+        key = SETTING_TOKENS.get(token)
+        if key:
+            return (f'<span class="ph" data-setting-text="{key}" '
+                    f'title="از کنسول مدیر کل تنظیم می‌شود">{esc(token)}</span>')
+        return f'<span class="ph" title="نیازمند تکمیل پیش از انتشار">{esc(token)}</span>'
+    return re.sub(r"\[([^\]]+)\]", rep, esc(t))
+
+
 def legal_body(doc, prefix, siblings, contact_href="../contact.html"):
     secs = []
     for sec in doc["sections"]:
-        inner = "".join(f"<p>{ph(x)}</p>" for x in sec["p"])
+        inner = "".join(f"<p>{ph_set(x)}</p>" for x in sec["p"])
         if sec["ul"]:
-            inner += "<ul>" + "".join(f"<li>{ph(x)}</li>" for x in sec["ul"]) + "</ul>"
+            inner += "<ul>" + "".join(f"<li>{ph_set(x)}</li>" for x in sec["ul"]) + "</ul>"
         secs.append(f'<section class="legal-sec" id="s{sec["n"]}"><h2><span class="legal-sec__n">{sec["n"]}</span>{esc(sec["h"])}</h2>{inner}</section>')
     c = doc["contact"]
     rows = "".join(
-        f'<li><span>{ph(k)}</span><strong>{ph(v) if v else ""}</strong></li>' if v else f'<li><strong>{ph(k)}</strong></li>'
+        f'<li><span>{ph_set(k)}</span><strong>{ph_set(v) if v else ""}</strong></li>' if v else f'<li><strong>{ph_set(k)}</strong></li>'
         for k, v in c["rows"])
-    notice = f'<p class="legal-notice">{ph(doc["notice"])}</p>' if doc.get("notice") else ""
+    notice = f'<p class="legal-notice">{ph_set(doc["notice"])}</p>' if doc.get("notice") else ""
     others = "".join(f'<li><a href="{o["href"]}">{esc(o["title"])}</a></li>' for o in siblings)
     return f'''
 <section class="page-hero page-hero--compact">
@@ -1598,7 +1628,7 @@ def legal_body(doc, prefix, siblings, contact_href="../contact.html"):
     <nav class="crumbs"><a href="{prefix}index.html">خانه</a> ← <span>{esc(doc["title"])}</span></nav>
     <span class="eyebrow">{esc(doc["en"])}</span>
     <h1>{esc(doc["title"])}</h1>
-    <p class="lead">{ph(doc["intro"])}</p>
+    <p class="lead">{ph_set(doc["intro"])}</p>
     <p class="legal-meta">{esc(doc["org"])} · آخرین به‌روزرسانی: {esc(UPDATED)}</p>
   </div>
 </section>
@@ -1649,6 +1679,7 @@ def main():
     build_legal()
     build_up()
     build_assessment(page, up_page, esc, media_panel, ECOSYSTEMS)
+    build_admin(page, esc)
     print("ساخته شد:", len(list(ROOT.rglob('*.html'))), "صفحه")
 
 
