@@ -56,26 +56,52 @@ npm run check:deploy
 
 ---
 
-## مسیر ب — انتشار خودکار با GitHub Actions
+## مسیر ب — انتشار خودکار با GitHub Actions (بدون ویندوز)
 
-فایل `.github/workflows/cloudflare.yml` آماده است. با هر push روی `main` (یا اجرای دستی از تب Actions) تست‌ها را اجرا می‌کند، مهاجرت‌ها را اعمال می‌کند و Worker را منتشر می‌کند.
+فایل `.github/workflows/cloudflare.yml` آماده است. با هر push روی `main` یا با یک کلیک از تب Actions، این کارها را انجام می‌دهد:
 
-در GitHub → **Settings → Secrets and variables → Actions** این‌ها را بسازید:
+1. تست‌ها را اجرا می‌کند.
+2. پایگاه دادهٔ `dama` را در D1 پیدا می‌کند و اگر نبود می‌سازد.
+3. شناسهٔ D1 را خودش در `wrangler.toml` می‌گذارد.
+4. هر چهار مهاجرت را اعمال می‌کند.
+5. Worker را منتشر می‌کند.
+6. آدرس زنده را در خلاصهٔ اجرا نشان می‌دهد و `/api/v1/health` را چک می‌کند.
+
+### فقط دو راز لازم است
+
+در GitHub → **Settings → Secrets and variables → Actions** → **New repository secret**:
 
 | نام | مقدار |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | توکن API با دسترسی Workers Scripts: Edit و D1: Edit |
-| `CLOUDFLARE_ACCOUNT_ID` | شناسهٔ حساب Cloudflare (در داشبورد، بخش Workers) |
-| `CLOUDFLARE_D1_DATABASE_ID` | شناسهٔ پایگاه داده از خروجی `npx wrangler d1 create dama` |
-| `SETUP_TOKEN` | یک رشتهٔ تصادفی طولانی برای ساخت اولین مدیر (اختیاری ولی توصیه‌شده) |
+| `CLOUDFLARE_API_TOKEN` | توکن API با دسترسی **Workers Scripts: Edit** و **D1: Edit** |
+| `CLOUDFLARE_ACCOUNT_ID` | شناسهٔ حساب؛ در داشبورد Cloudflare سمت راست صفحهٔ Workers دیده می‌شود |
 
-نکته‌ها:
+اختیاری:
 
-- اگر دو راز اول تنظیم نشده باشند، workflow با پیام راهنما رد می‌شود و خطا نمی‌دهد.
-- ساخت پایگاه داده یک‌بار و دستی انجام می‌شود؛ شناسه‌اش در راز `CLOUDFLARE_D1_DATABASE_ID` می‌نشیند.
-- توکن API را در چت یا فایل نگذارید؛ فقط در Secrets گیت‌هاب.
+| نام | مقدار |
+|---|---|
+| `SETUP_TOKEN` | اگر بگذارید، workflow آن را روی Worker ثبت می‌کند. اگر نگذارید، همان توکنی که قبلاً با `wrangler secret put` ثبت کرده‌اید سر جایش می‌ماند. |
 
----
+### ساخت توکن API
+
+۱. در داشبورد Cloudflare → **My Profile → API Tokens → Create Token**
+۲. قالب **Edit Cloudflare Workers** را انتخاب کنید (دسترسی Workers Scripts: Edit می‌دهد).
+۳. در بخش مجوزها، **Account → D1 → Edit** را هم اضافه کنید.
+۴. Account Resources را روی حساب خودتان محدود کنید.
+۵. توکن را کپی کنید و فقط در Secrets گیت‌هاب بگذارید؛ در چت یا فایل نگذارید.
+
+### اجرا
+
+۱. رازها را ذخیره کنید.
+۲. تب **Actions** → **Deploy to Cloudflare Workers** → **Run workflow**.
+۳. بعد از پایان، آدرس Worker و شناسهٔ D1 در خلاصهٔ همان اجرا نوشته می‌شود.
+۴. آدرس را باز کنید و یک بار `/setup` را برای ساخت مدیر کل بروید.
+
+اگر دو راز تنظیم نشده باشند، workflow با یک پیام راهنما رد می‌شود و خطای قرمز نمی‌سازد.
+
+### چرا این مسیر ساده‌تر است
+
+نه به ویندوز، نه به PowerShell، نه به `wrangler login` روی کامپیوتر شما نیاز ندارد. ساخت پایگاه داده و گذاشتن شناسه‌اش هم خودکار است.
 
 ## متغیرها
 
