@@ -1209,6 +1209,7 @@ def up_page(path, title, desc, body, prefix="", active="", extra_class="", scrip
 {footer(prefix + "../", up_site=True)}
 <script src="{prefix}../assets/js/settings.js" defer></script>
 <script src="{prefix}../assets/js/app.js" defer></script>
+<script src="{prefix}../assets/js/news.js" defer></script>
 {f'<script src="{prefix}../assets/js/assessment.js" defer></script><script src="{prefix}../assets/js/assessment-ui.js" defer></script>' if scripts else ""}
 </body></html>
 '''
@@ -1335,6 +1336,16 @@ def build_up():
       <div class="card"><h3>اجرای رویداد مشترک</h3><p>طراحی و اجرای ورکشاپ، بوت‌کمپ یا مسابقهٔ مشترک.</p></div>
       <div class="card"><h3>ارتباط با صنعت</h3><p>اتصال استعدادها به شرکت‌ها، برندها و فرصت‌های واقعی.</p></div>
       <div class="card"><h3>حمایت از استعدادها</h3><p>بورسیه، منتورینگ و پشتیبانی از مسیر حرفه‌ای افراد.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="news">
+  <div class="container">
+    <div class="sec-head"><div><span class="eyebrow">اخبار</span><h2>اخبار داماپ</h2></div>
+      <a class="link-arrow" href="../news/index.html?ecosystem=up">همهٔ اخبار داماپ</a></div>
+    <div class="news-grid" data-ecosystem-news="up">
+      <p class="muted small">در حال بارگذاری اخبار…</p>
     </div>
   </div>
 </section>
