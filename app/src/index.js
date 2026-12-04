@@ -24,6 +24,18 @@ r.get("/api/v1/news/:slug", (env, req, p) => api.getNewsPublic(env, req, p));
 r.post("/api/v1/tickets", (env, req) => api.createTicketPublic(env, req));
 r.get("/api/v1/certificates/verify/:code", (env, req, p) => api.verifyCertificate(env, req, p));
 
+/* ---------- عمومی فاز ۳ و ۴ ---------- */
+r.post("/api/v1/chat", (env, req) => api.chatAsk(env, req));
+r.post("/api/v1/chat/:id/escalate", (env, req, p) => api.chatEscalate(env, req, p));
+r.get("/api/v1/locales", (env) => api.publicLocales(env));
+r.get("/api/v1/i18n/:locale", (env, req, p) => api.publicStrings(env, req, p));
+r.get("/api/v1/shop/products", (env, req) => api.listProductsPublic(env, req));
+r.get("/api/v1/shop/products/:slug", (env, req, p) => api.getProductPublic(env, req, p));
+r.post("/api/v1/shop/orders", (env, req) => api.createOrderPublic(env, req));
+r.get("/api/v1/calls", (env, req) => api.listCallsPublic(env, req));
+r.get("/api/v1/calls/:slug", (env, req, p) => api.getCallPublic(env, req, p));
+r.post("/api/v1/calls/:slug/submissions", (env, req, p) => api.submitToCall(env, req, p));
+
 /* ---------- مدیریتی ---------- */
 r.get("/api/v1/users", (env, req) => api.listUsers(env, req));
 r.post("/api/v1/users", (env, req) => api.createUser(env, req));
@@ -64,6 +76,43 @@ r.post("/api/v1/tickets/:id/messages", (env, req, p) => api.replyTicket(env, req
 r.get("/api/v1/certificates", (env, req) => api.listCertificates(env, req));
 r.post("/api/v1/certificates", (env, req) => api.issueCertificate(env, req));
 r.post("/api/v1/certificates/:id/revoke", (env, req, p) => api.revokeCertificate(env, req, p));
+/* ---------- مدیریتی فاز ۳ و ۴ ---------- */
+r.get("/api/v1/admin/sequences", (env, req) => api.listSequences(env, req));
+r.post("/api/v1/admin/sequences", (env, req) => api.saveSequence(env, req));
+r.del("/api/v1/admin/sequences/:id", (env, req, p) => api.deleteSequence(env, req, p));
+r.post("/api/v1/admin/sequences/:id/enroll", (env, req, p) => api.enrollInSequence(env, req, p));
+r.post("/api/v1/admin/automation/run", (env, req) => api.runAutomation(env, req));
+r.get("/api/v1/admin/automation/messages", (env, req) => api.listAutomationMessages(env, req));
+r.get("/api/v1/loyalty", (env, req) => api.listLoyalty(env, req));
+r.post("/api/v1/loyalty/award", (env, req) => api.awardLoyaltyPoints(env, req));
+r.get("/api/v1/loyalty/:id", (env, req, p) => api.loyaltyContact(env, req, p));
+r.get("/api/v1/admin/chat", (env, req) => api.listChatSessions(env, req));
+r.get("/api/v1/admin/drafts", (env, req) => api.listDrafts(env, req));
+r.post("/api/v1/admin/drafts", (env, req) => api.assistantDraft(env, req));
+r.patch("/api/v1/admin/drafts/:id", (env, req, p) => api.reviewDraft(env, req, p));
+r.get("/api/v1/admin/analysis", (env, req) => api.listAnalysis(env, req));
+r.post("/api/v1/admin/analysis/run", (env, req) => api.runAnalysis(env, req));
+r.get("/api/v1/admin/reports", (env, req) => api.listReports(env, req));
+r.post("/api/v1/admin/reports", (env, req) => api.saveReport(env, req));
+r.post("/api/v1/admin/reports/:id/run", (env, req, p) => api.runReport(env, req, p));
+r.get("/api/v1/admin/forecast", (env, req) => api.forecastEvents(env, req));
+r.get("/api/v1/admin/brands", (env, req) => api.listBrands(env, req));
+r.post("/api/v1/admin/brands", (env, req) => api.saveBrand(env, req));
+r.get("/api/v1/admin/translations", (env, req) => api.listTranslations(env, req));
+r.post("/api/v1/admin/translations", (env, req) => api.saveTranslation(env, req));
+r.get("/api/v1/admin/products", (env, req) => api.listProducts(env, req));
+r.post("/api/v1/admin/products", (env, req) => api.saveProduct(env, req));
+r.get("/api/v1/admin/orders", (env, req) => api.listOrders(env, req));
+r.patch("/api/v1/admin/orders/:id", (env, req, p) => api.updateOrder(env, req, p));
+r.get("/api/v1/admin/calls", (env, req) => api.listCalls(env, req));
+r.post("/api/v1/admin/calls", (env, req) => api.saveCall(env, req));
+r.get("/api/v1/admin/submissions", (env, req) => api.listSubmissions(env, req));
+r.post("/api/v1/admin/submissions/:id/score", (env, req, p) => api.scoreSubmission(env, req, p));
+r.patch("/api/v1/admin/submissions/:id", (env, req, p) => api.setSubmissionStatus(env, req, p));
+r.get("/api/v1/admin/orgs", (env, req) => api.listOrgs(env, req));
+r.post("/api/v1/admin/orgs", (env, req) => api.saveOrg(env, req));
+r.get("/api/v1/admin/orgs/dashboard", (env, req) => api.orgDashboard(env, req));
+
 r.get("/api/v1/stats", (env, req) => api.stats(env, req));
 r.get("/api/v1/audit", (env, req) => api.listAudit(env, req));
 
@@ -123,6 +172,13 @@ const SEC = {
 };
 
 export default {
+  /** Cron Trigger: توالی پیام‌های سررسیده و گزارش‌های دوره‌ای. */
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      api.scheduledTick(env).catch((e) => console.error("scheduled_error", e.stack || e.message))
+    );
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const method = request.method === "HEAD" ? "GET" : request.method;

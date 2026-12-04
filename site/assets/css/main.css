@@ -725,3 +725,37 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
   .panel { padding: 18px; }
   .panel__head { display: block; }
 }
+
+/* ── فاز ۳ و ۴: پاسخ‌گو، فروشگاه، فراخوان، زبان ── */
+.lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 100px; overflow: hidden; }
+.lang-switch button { font: inherit; font-size: .72rem; padding: 6px 10px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+.chat-fab { position: fixed; inset-inline-end: 22px; bottom: 22px; z-index: 80; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--brand-gold); color: var(--navy); font-size: 1.5rem; font-weight: 700; cursor: pointer; box-shadow: 0 12px 30px rgba(17, 24, 32, .28); }
+.chat-fab:hover { background: var(--brand-gold-deep); }
+.chat-panel { position: fixed; inset-inline-end: 22px; bottom: 88px; z-index: 81; width: min(380px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 130px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(17, 24, 32, .28); overflow: hidden; }
+.chat-panel__head { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; background: var(--navy); color: var(--on-dark); }
+.chat-close { background: transparent; border: 0; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.chat-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-alt); }
+.chat-msg { max-width: 86%; padding: 9px 12px; border-radius: 12px; font-size: .86rem; line-height: 1.8; }
+.chat-msg--bot { background: var(--surface); border: 1px solid var(--line); align-self: flex-start; }
+.chat-msg--user { background: var(--navy); color: var(--on-dark); align-self: flex-end; }
+.chat-suggest { font-size: .74rem; color: var(--muted); padding: 0 6px; }
+.chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--surface); flex-wrap: wrap; }
+.chat-form input { flex: 1; min-width: 120px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--bg); color: var(--ink); }
+.chat-escalate { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.chat-note { padding: 0 12px 10px; color: var(--muted); }
+
+.product-card { display: flex; flex-direction: column; overflow: hidden; }
+.product-card__media { aspect-ratio: 4 / 3; background: var(--bg-alt); }
+.product-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.product-card__body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.product-card__body h3 { margin: 0; font-size: 1.02rem; }
+.product-card__body p { margin: 0; font-size: .84rem; color: var(--muted); flex: 1; }
+.product-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.shop-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; align-items: start; }
+@media (max-width: 900px) { .shop-layout { grid-template-columns: 1fr; } }
+.cart-box { position: sticky; top: 96px; }
+.cart-box h3 { margin-top: 0; }
+.call-card { display: flex; flex-direction: column; gap: 8px; }
+.call-card p { color: var(--muted); font-size: .86rem; flex: 1; }

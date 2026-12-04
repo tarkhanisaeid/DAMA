@@ -281,9 +281,13 @@ def nav_items(prefix, active=""):
     contact = " active" if active == "contact" else ""
     eco = " active" if active == "ecosystems" else ""
     news = " active" if active == "news" else ""
+    shop = " active" if active == "shop" else ""
+    calls = " active" if active == "calls" else ""
     return f'''<a class="{home.strip()}" href="{prefix}index.html">خانه</a>
 <a class="{about.strip()}" href="{prefix}about.html">دربارهٔ داما</a>
 <a class="{news.strip()}" href="{prefix}news/index.html">اخبار</a>
+<a class="{shop.strip()}" href="{prefix}shop/index.html">فروشگاه</a>
+<a class="{calls.strip()}" href="{prefix}calls/index.html">فراخوان‌ها</a>
 <div class="nav__item{eco}">
   <button type="button" data-menu-trigger aria-expanded="false" aria-haspopup="true" aria-controls="eco-menu">زیست‌بوم‌ها <span aria-hidden="true">▾</span></button>
   <div class="nav__menu" id="eco-menu" data-menu data-open="false">{eco_links}</div>
@@ -313,6 +317,8 @@ def header(prefix, active=""):
     <a href="{prefix}index.html">خانه</a>
     <a href="{prefix}about.html">دربارهٔ داما</a>
     <a href="{prefix}news/index.html">اخبار</a>
+    <a href="{prefix}shop/index.html">فروشگاه</a>
+    <a href="{prefix}calls/index.html">فراخوان‌ها</a>
     <a href="{prefix}ecosystems/index.html">زیست‌بوم‌ها</a>
     <div class="mobile-sub">{mobile_eco}</div>
     <a href="{prefix}contact.html">تماس با ما</a>
@@ -359,6 +365,8 @@ def footer(prefix, up_site=False):
         <li><a href="{prefix}index.html">خانه</a></li>
         <li><a href="{prefix}about.html">دربارهٔ داما</a></li>
         <li><a href="{prefix}news/index.html">اخبار</a></li>
+        <li><a href="{prefix}shop/index.html">فروشگاه داما</a></li>
+        <li><a href="{prefix}calls/index.html">فراخوان‌ها</a></li>
         <li><a href="{prefix}ecosystems/index.html">نقشهٔ زیست‌بوم‌ها</a></li>
         <li><a href="{prefix}support/index.html">پشتیبانی و تیکت</a></li>
         <li><a href="{prefix}verify/index.html">استعلام گواهی</a></li>
@@ -412,6 +420,8 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots="", 
 <script src="{prefix}assets/js/settings.js" defer></script>
 <script src="{prefix}assets/js/app.js" defer></script>
 <script src="{prefix}assets/js/news.js" defer></script>
+<script src="{prefix}assets/js/i18n.js" defer></script>
+<script src="{prefix}assets/js/chat.js" defer></script>
 {scripts}
 </body>
 </html>
@@ -1210,6 +1220,8 @@ def up_page(path, title, desc, body, prefix="", active="", extra_class="", scrip
 <script src="{prefix}../assets/js/settings.js" defer></script>
 <script src="{prefix}../assets/js/app.js" defer></script>
 <script src="{prefix}../assets/js/news.js" defer></script>
+<script src="{prefix}../assets/js/i18n.js" defer></script>
+<script src="{prefix}../assets/js/chat.js" defer></script>
 {f'<script src="{prefix}../assets/js/assessment.js" defer></script><script src="{prefix}../assets/js/assessment-ui.js" defer></script>' if scripts else ""}
 </body></html>
 '''
@@ -1795,6 +1807,69 @@ def build_support():
          verify, "../", "")
 
 
+
+def build_shop():
+    body = f'''<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span aria-current="page">فروشگاه</span></nav>
+    <span class="eyebrow">DAMA SHOP</span>
+    <h1>فروشگاه داما</h1>
+    <p class="lead">محصولات و بسته‌های مرتبط با جهان داستانی و کارگاه‌های داما. سبد خرید در مرورگر شما نگه داشته می‌شود و سفارش در سامانه ثبت می‌شود.</p>
+  </div>
+</section>
+<section class="section"><div class="container shop-layout">
+  <div class="grid grid-3" data-products><p class="muted small">در حال بارگذاری محصولات…</p></div>
+  <aside class="card cart-box">
+    <h3>سبد خرید <span class="tag" data-cart-count>۰</span></h3>
+    <div data-cart-body><p class="muted">سبد خرید خالی است.</p></div>
+    <p style="display:flex;justify-content:space-between;margin-top:14px"><span>جمع</span><strong data-cart-total>۰ ریال</strong></p>
+    <form class="panel-form" data-order-form style="margin-top:12px">
+      <label>نام و نام خانوادگی<input name="name" required autocomplete="name"></label>
+      <label>موبایل<input name="phone" required dir="ltr" inputmode="numeric" placeholder="09xxxxxxxxx"></label>
+      <label>ایمیل (اختیاری)<input name="email" type="email" dir="ltr"></label>
+      <label>یادداشت<input name="note"></label>
+      <button class="btn btn--primary btn--block" type="submit">ثبت سفارش</button>
+      <p class="error" data-order-error role="alert"></p>
+    </form>
+    <div class="form-shell" data-order-ok hidden role="status" aria-live="polite"></div>
+    <p class="small muted">پرداخت آنلاین فروشگاه پس از اتصال درگاه فعال می‌شود؛ سفارش فعلاً در وضعیت «در انتظار پرداخت» ثبت می‌شود.</p>
+  </aside>
+</div></section>
+<script src="../assets/js/shop.js" defer></script>'''
+    page("shop/index.html", "فروشگاه داما | DAMA GROUP",
+         "محصولات و بسته‌های داما شاپ؛ سبد خرید و ثبت سفارش.", body, "../", "shop")
+
+
+def build_calls():
+    body = f'''<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span aria-current="page">فراخوان‌ها</span></nav>
+    <span class="eyebrow">OPEN CALLS</span>
+    <h1>فراخوان‌های داما</h1>
+    <p class="lead">فراخوان‌های تولید، ایده و استعداد. اثر خود را ثبت کنید و کد پیگیری بگیرید؛ داوری در پنل مدیریت انجام می‌شود.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="grid grid-3" data-calls><p class="muted small">در حال بارگذاری فراخوان‌ها…</p></div>
+  <h2 style="margin-top:34px" data-submission-title>ارسال اثر</h2>
+  <form class="form-shell" data-submission-form hidden style="max-width:680px">
+    <input type="hidden" name="call">
+    <div class="field"><label>نام و نام خانوادگی *</label><input name="name" required></div>
+    <div class="field"><label>موبایل *</label><input name="phone" required dir="ltr" inputmode="numeric" placeholder="09xxxxxxxxx"></div>
+    <div class="field"><label>ایمیل</label><input name="email" type="email" dir="ltr"></div>
+    <div class="field"><label>عنوان اثر *</label><input name="art_title" required></div>
+    <div class="field"><label>توضیح اثر *</label><textarea name="description" rows="4" required></textarea></div>
+    <div class="field"><label>نشانی فایل یا نمونهٔ اثر</label><input name="file_url" dir="ltr" placeholder="https://…"></div>
+    <button class="btn btn--primary" type="submit">ارسال اثر</button>
+    <p class="error" data-sub-error role="alert"></p>
+  </form>
+  <div class="form-shell" data-sub-ok hidden role="status" aria-live="polite" style="max-width:680px"></div>
+</div></section>
+<script src="../assets/js/calls.js" defer></script>'''
+    page("calls/index.html", "فراخوان‌های داما | DAMA GROUP",
+         "فراخوان‌های باز داما و ارسال اثر با کد پیگیری.", body, "../", "calls")
+
+
 def main():
     build_home()
     build_about()
@@ -1804,6 +1879,8 @@ def main():
         build_form(key)
     build_presentation()
     build_news()
+    build_shop()
+    build_calls()
     build_support()
     build_legal()
     build_up()

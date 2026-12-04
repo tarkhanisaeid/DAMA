@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var base = (document.body && document.body.getAttribute("data-prefix")) || "";
+  var lang = new URLSearchParams(location.search).get("lang") || "";
   var ECO_FA = { lab: "داما لب", studio: "داما استودیو", see: "داما سی", fund: "داما فاند", shop: "داما شاپ", zi: "داما زی", global: "داما گلوبال", up: "داماپ", land: "داما لند" };
   var TONE = { "فراخوان": "gold", "رویداد": "info", "بین‌المللی": "ok", "محصول": "mint", "مسابقه": "mauve", "تجربه": "sage" };
 
@@ -47,6 +48,7 @@
     var q = [];
     if (ecosystem) q.push("ecosystem=" + encodeURIComponent(ecosystem));
     if (limit) q.push("limit=" + limit);
+    if (lang) q.push("lang=" + encodeURIComponent(lang));
     try {
       var data = await getJson(base + "api/v1/news" + (q.length ? "?" + q.join("&") : ""));
       if (!data.length) {
@@ -63,7 +65,7 @@
     var slug = new URLSearchParams(location.search).get("slug") || "";
     if (!slug) { box.innerHTML = '<div class="empty-state">کد خبر در آدرس وجود ندارد.</div>'; return; }
     try {
-      var n = await getJson(base + "api/v1/news/" + encodeURIComponent(slug));
+      var n = await getJson(base + "api/v1/news/" + encodeURIComponent(slug) + (lang ? "?lang=" + encodeURIComponent(lang) : ""));
       var crumb = document.querySelector("[data-news-crumb]");
       if (crumb) crumb.textContent = n.title;
       var ecos = (n.ecosystems || []).map(function (k) { return ECO_FA[k] || k; }).join("، ");

@@ -18,6 +18,10 @@ database_name = "dama"
 database_id = "REPLACE_WITH_D1_ID"
 migrations_dir = "app/migrations"
 
+# اجرای ساعتی توالی پیام و گزارش‌های دوره‌ای
+[triggers]
+crons = ["0 * * * *"]
+
 [vars]
 ENV = "production"
 SMS_DRIVER = "console"

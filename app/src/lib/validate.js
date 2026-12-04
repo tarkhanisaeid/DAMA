@@ -172,3 +172,109 @@ export const RX_SERIAL = /^DAMA-CERT-\d{2}-\d{4}$/;
 export function certificateSerial(year2, n) {
   return `DAMA-CERT-${String(year2).padStart(2, "0")}-${String(n % 10000).padStart(4, "0")}`;
 }
+
+/* ═══════════════════════ فاز ۳ و ۴ ═══════════════════════ */
+
+export const SEQUENCE_TRIGGERS = ["lead_created", "registration_confirmed", "ticket_created", "manual"];
+export const MESSAGE_CHANNELS = ["email", "sms", "onsite"];
+export const SEQUENCE_AUDIENCES = ["all", "consented"];
+export const ORDER_STATUSES = ["pending", "paid", "fulfilled", "cancelled"];
+export const CALL_STATUSES = ["open", "closed", "judging", "results"];
+export const SUBMISSION_STATUSES = ["submitted", "shortlisted", "rejected", "winner"];
+export const PRODUCT_STATUSES = ["draft", "active", "archived"];
+export const REPORT_KINDS = ["daily", "weekly", "monthly"];
+export const TRANSLATION_LOCALES = ["en", "ar"];
+
+export function validateSequence(b) {
+  const errs = [];
+  if (!String(b.name || "").trim()) errs.push(["name", "نام توالی الزامی است."]);
+  if (b.trigger && !SEQUENCE_TRIGGERS.includes(String(b.trigger))) errs.push(["trigger", "رویداد شروع معتبر نیست."]);
+  if (b.channel && !MESSAGE_CHANNELS.includes(String(b.channel))) errs.push(["channel", "کانال پیام معتبر نیست."]);
+  if (b.audience && !SEQUENCE_AUDIENCES.includes(String(b.audience))) errs.push(["audience", "مخاطب معتبر نیست."]);
+  const steps = Array.isArray(b.steps) ? b.steps : [];
+  if (!steps.length) errs.push(["steps", "حداقل یک مرحله لازم است."]);
+  if (steps.length > 10) errs.push(["steps", "حداکثر ۱۰ مرحله مجاز است."]);
+  steps.forEach((s, i) => {
+    if (!String(s.body || "").trim()) errs.push([`steps.${i}.body`, "متن پیام مرحله الزامی است."]);
+    const d = Number(s.delay_hours);
+    if (!Number.isInteger(d) || d < 0 || d > 24 * 365) errs.push([`steps.${i}.delay_hours`, "تأخیر مرحله باید عددی بین ۰ تا ۸۷۶۰ ساعت باشد."]);
+    if (b.channel === "email" && !String(s.subject || "").trim()) errs.push([`steps.${i}.subject`, "موضوع ایمیل الزامی است."]);
+  });
+  return errs;
+}
+
+export function validateProduct(b) {
+  const errs = [];
+  if (!isSlug(b.slug)) errs.push(["slug", "کد محصول باید لاتین و با خط تیره باشد."]);
+  if (!String(b.title || "").trim()) errs.push(["title", "عنوان محصول الزامی است."]);
+  if (b.price !== undefined && (!Number.isInteger(Number(b.price)) || Number(b.price) < 0)) errs.push(["price", "قیمت باید عدد صحیح نامنفی باشد."]);
+  if (b.stock !== undefined && (!Number.isInteger(Number(b.stock)) || Number(b.stock) < 0)) errs.push(["stock", "موجودی باید عدد صحیح نامنفی باشد."]);
+  if (b.status && !PRODUCT_STATUSES.includes(String(b.status))) errs.push(["status", "وضعیت محصول معتبر نیست."]);
+  return errs;
+}
+
+export function validateOrder(b) {
+  const errs = [];
+  if (!String(b.name || "").trim()) errs.push(["name", "نام الزامی است."]);
+  if (!isPhone(b.phone)) errs.push(["phone", "شمارهٔ موبایل معتبر نیست."]);
+  if (b.email && !isEmail(b.email)) errs.push(["email", "ایمیل معتبر نیست."]);
+  const items = Array.isArray(b.items) ? b.items : [];
+  if (!items.length) errs.push(["items", "سبد خرید خالی است."]);
+  if (items.length > 30) errs.push(["items", "تعداد اقلام سبد بیش از حد مجاز است."]);
+  items.forEach((it, i) => {
+    if (!String(it.product_id || "").trim()) errs.push([`items.${i}.product_id`, "شناسهٔ محصول الزامی است."]);
+    const q = Number(it.qty);
+    if (!Number.isInteger(q) || q < 1 || q > 20) errs.push([`items.${i}.qty`, "تعداد باید بین ۱ تا ۲۰ باشد."]);
+  });
+  return errs;
+}
+
+export function validateCall(b) {
+  const errs = [];
+  if (!isSlug(b.slug)) errs.push(["slug", "کد فراخوان باید لاتین و با خط تیره باشد."]);
+  if (!String(b.title || "").trim()) errs.push(["title", "عنوان فراخوان الزامی است."]);
+  if (b.status && !CALL_STATUSES.includes(String(b.status))) errs.push(["status", "وضعیت فراخوان معتبر نیست."]);
+  if (b.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.deadline))) errs.push(["deadline", "مهلت باید به شکل YYYY-MM-DD باشد."]);
+  return errs;
+}
+
+export function validateSubmission(b) {
+  const errs = [];
+  if (!String(b.name || "").trim()) errs.push(["name", "نام الزامی است."]);
+  if (!isPhone(b.phone)) errs.push(["phone", "شمارهٔ موبایل معتبر نیست."]);
+  if (b.email && !isEmail(b.email)) errs.push(["email", "ایمیل معتبر نیست."]);
+  if (!String(b.title || "").trim()) errs.push(["title", "عنوان اثر الزامی است."]);
+  if (!String(b.description || "").trim()) errs.push(["description", "توضیح اثر الزامی است."]);
+  if (String(b.description || "").length > 5000) errs.push(["description", "توضیح اثر بیش از حد طولانی است."]);
+  return errs;
+}
+
+export function validateBrand(b) {
+  const errs = [];
+  if (!isSlug(b.slug)) errs.push(["slug", "کد برند باید لاتین و با خط تیره باشد."]);
+  if (!String(b.fa || "").trim()) errs.push(["fa", "نام فارسی برند الزامی است."]);
+  if (b.domain && !isDomain(b.domain)) errs.push(["domain", "دامنه معتبر نیست."]);
+  return errs;
+}
+
+export function validateTranslation(b) {
+  const errs = [];
+  if (!["news", "product", "call"].includes(String(b.entity))) errs.push(["entity", "نوع محتوا معتبر نیست."]);
+  if (!String(b.entity_id || "").trim()) errs.push(["entity_id", "شناسهٔ محتوا الزامی است."]);
+  if (!TRANSLATION_LOCALES.includes(String(b.locale))) errs.push(["locale", "زبان مقصد باید en یا ar باشد."]);
+  if (!String(b.field || "").trim()) errs.push(["field", "فیلد ترجمه الزامی است."]);
+  if (!String(b.value || "").trim()) errs.push(["value", "متن ترجمه الزامی است."]);
+  return errs;
+}
+
+export function validateReport(b) {
+  const errs = [];
+  if (!String(b.name || "").trim()) errs.push(["name", "نام گزارش الزامی است."]);
+  if (b.kind && !REPORT_KINDS.includes(String(b.kind))) errs.push(["kind", "دورهٔ گزارش معتبر نیست."]);
+  if (b.recipients) {
+    for (const e of String(b.recipients).split(/[,;\s]+/).filter(Boolean)) {
+      if (!isEmail(e)) errs.push(["recipients", `ایمیل «${e}» معتبر نیست.`]);
+    }
+  }
+  return errs;
+}

@@ -61,3 +61,11 @@ body.panel-admin, body.panel-login { background: var(--bg-alt); }
 .panel-form select, .panel-form textarea { padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; width: 100%; }
 .check-login { display: flex !important; align-items: flex-start; gap: 9px; font-size: .82rem; font-weight: 500; color: var(--ink-soft); }
 .check-login input { width: 17px; height: 17px; margin-top: 3px; accent-color: var(--brand-gold); }
+
+/* فاز ۳ و ۴ */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+.kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.kpi__k { font-size: .78rem; color: var(--muted); }
+.kpi__v { font-size: 1.45rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.draft-preview { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: .82rem; line-height: 1.9; max-height: 320px; overflow: auto; direction: rtl; }
+.score-input { width: 78px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; text-align: center; }

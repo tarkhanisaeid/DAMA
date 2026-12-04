@@ -10,7 +10,14 @@ import {
   validateLegalSettings, SITE_LEGAL_KEYS, validateNews, validateContact, validateCampaign,
   validateTicket, ECOSYSTEM_SLUGS, LEAD_STAGES, LIFECYCLES, CAMPAIGN_CHANNELS, ecosystemsOf,
   TICKET_CATEGORIES, TICKET_PRIORITIES, TICKET_STATUSES, certificateSerial,
+  SEQUENCE_TRIGGERS, MESSAGE_CHANNELS, SEQUENCE_AUDIENCES, ORDER_STATUSES, CALL_STATUSES,
+  SUBMISSION_STATUSES, PRODUCT_STATUSES, REPORT_KINDS, TRANSLATION_LOCALES,
+  validateSequence, validateProduct, validateOrder, validateCall, validateSubmission,
+  validateBrand, validateTranslation, validateReport,
 } from "../lib/validate.js";
+import { answerFaq, analyzeFeedback, draftNews, forecastCapacity, renderTemplate, sequenceDueAt } from "../lib/text.js";
+import { tierFor, purchasePoints, summarizePoints, POINT_RULES, TIERS } from "../lib/loyalty.js";
+import { LOCALES, LOCALE_KEYS, normalizeLocale, stringsOf, withTranslation, TRANSLATABLE, dirOf } from "../lib/i18n.js";
 import { hashPassword, safeEqual, hmacHex, randomToken } from "../lib/crypto.js";
 
 const now = () => new Date().toISOString();
@@ -279,10 +286,11 @@ export async function registerPublic(env, request) {
   let result;
   try {
     result = await env.DB.prepare(
-      `INSERT INTO registrations (id, event_id, user_id, code, status, amount, created_at)
-       SELECT ?, ?, ?, ?, 'pending', ?, ?
+      `INSERT INTO registrations (id, event_id, user_id, code, status, amount, created_at, org_code)
+       SELECT ?, ?, ?, ?, 'pending', ?, ?, ?
         WHERE (SELECT COUNT(*) FROM registrations WHERE event_id = ? AND status IN ('pending','confirmed')) < ?`
-    ).bind(id, event.id, user.id, code, event.price, now(), event.id, Number(event.capacity) || 0).run();
+    ).bind(id, event.id, user.id, code, event.price, now(), String(b.org_code || "").trim().slice(0, 40),
+           event.id, Number(event.capacity) || 0).run();
   } catch (e) {
     if (String(e.message).includes("UNIQUE")) return fail("شما قبلاً در این رویداد ثبت‌نام کرده‌اید.", 409, "duplicate");
     throw e;
@@ -296,7 +304,17 @@ export async function registerPublic(env, request) {
 }
 
 export async function listRegistrations(env, request) {
-  await guard(env, request, "registration", "read");
+  const session = await guard(env, request, "registration", "read");
+  if (session.user.role === "org_admin") {
+    const prof = await env.DB.prepare("SELECT * FROM org_profiles WHERE user_id = ? AND active = 1").bind(session.user.id).first();
+    if (!prof) return ok([], { org: null });
+    const { results } = await env.DB.prepare(
+      `SELECT r.*, e.title AS event, u.name, u.phone FROM registrations r
+         JOIN events e ON e.id = r.event_id JOIN users u ON u.id = r.user_id
+        WHERE r.org_code = ? ORDER BY r.created_at DESC LIMIT 500`
+    ).bind(prof.code).all();
+    return ok(results, { org: prof });
+  }
   const { results } = await env.DB.prepare(
     `SELECT r.id, r.code, r.status, r.amount, r.created_at, e.title AS event, u.name, u.phone
        FROM registrations r JOIN events e ON e.id = r.event_id JOIN users u ON u.id = r.user_id
@@ -313,6 +331,7 @@ export async function updateRegistration(env, request, params) {
   const before = await env.DB.prepare("SELECT * FROM registrations WHERE id = ?").bind(params.id).first();
   if (!before) return fail("ثبت‌نام پیدا نشد.", 404, "not_found");
   await env.DB.prepare("UPDATE registrations SET status = ? WHERE id = ?").bind(status, params.id).run();
+  if (status === "confirmed" && before.status !== "confirmed") await onRegistrationConfirmed(env, params.id);
   await audit(env, session.user, "registration.update", params.id, before, { status });
   return ok({ status });
 }
@@ -351,6 +370,7 @@ export async function paymentCallback(env, request) {
   await env.DB.prepare("UPDATE payments SET status = ? WHERE id = ?").bind(status, p.id).run();
   if (status === "paid") {
     await env.DB.prepare("UPDATE registrations SET status = 'confirmed' WHERE id = ?").bind(p.registration_id).run();
+    await onRegistrationConfirmed(env, p.registration_id);
   } else {
     await env.DB.prepare("UPDATE events SET registered = MAX(registered - 1, 0) WHERE id = (SELECT event_id FROM registrations WHERE id = ?)")
       .bind(p.registration_id).run();
@@ -496,7 +516,7 @@ export async function recordConsent(env, request) {
 /* ─────────────────────────────── آمار و لاگ ─────────────────────────────── */
 export async function stats(env, request) {
   await guard(env, request, "report", "read");
-  const [users, events, regs, paid, faq, news, contacts, leads, openTickets, certs] = await env.DB.batch([
+  const [users, events, regs, paid, faq, news, contacts, leads, openTickets, certs, seqs, chats, orders, subs] = await env.DB.batch([
     env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE status='active'"),
     env.DB.prepare("SELECT COUNT(*) AS n FROM events"),
     env.DB.prepare("SELECT COUNT(*) AS n FROM registrations"),
@@ -507,12 +527,18 @@ export async function stats(env, request) {
     env.DB.prepare("SELECT COUNT(*) AS n FROM crm_leads WHERE stage NOT IN ('won','lost')"),
     env.DB.prepare("SELECT COUNT(*) AS n FROM tickets WHERE status IN ('open','answered')"),
     env.DB.prepare("SELECT COUNT(*) AS n FROM certificates WHERE revoked_at IS NULL"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM sequence_enrollments WHERE status = 'active'"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM chat_sessions WHERE status = 'open'"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE status = 'pending'"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE status = 'submitted'"),
   ]);
   return ok({
     users: users.results[0].n, events: events.results[0].n, registrations: regs.results[0].n,
     revenue: paid.results[0].sum, faq: faq.results[0].n, news: news.results[0].n,
     contacts: contacts.results[0].n, leads: leads.results[0].n,
     tickets: openTickets.results[0].n, certificates: certs.results[0].n,
+    automation: seqs.results[0].n, chats: chats.results[0].n,
+    orders: orders.results[0].n, submissions: subs.results[0].n,
   });
 }
 
@@ -554,13 +580,25 @@ export async function listNewsPublic(env, request) {
   const { results } = await env.DB.prepare(
     `${NEWS_SELECT} WHERE ${where.join(" AND ")} ORDER BY n.published_at DESC, n.created_at DESC LIMIT ?`
   ).bind(...binds, limit).all();
-  return ok(results.map(newsView));
+  const rows = results.map(newsView);
+  const lang = normalizeLocale(url.searchParams.get("lang"));
+  if (lang === "fa" || !rows.length) return ok(rows);
+  const { results: trs } = await env.DB.prepare(
+    `SELECT * FROM content_translations WHERE entity = 'news' AND locale = ? AND entity_id IN (${rows.map(() => "?").join(",")})`
+  ).bind(lang, ...rows.map((r) => r.id)).all();
+  return ok(rows.map((r) => withTranslation(r, trs.filter((t) => t.entity_id === r.id), lang, TRANSLATABLE.news)));
 }
 
 export async function getNewsPublic(env, request, params) {
   const row = await env.DB.prepare(`${NEWS_SELECT} WHERE n.slug = ? AND n.status = 'published'`).bind(params.slug).first();
   if (!row) return fail("خبر پیدا نشد.", 404, "not_found");
-  return ok(newsView(row));
+  const view = newsView(row);
+  const lang = normalizeLocale(new URL(request.url).searchParams.get("lang"));
+  if (lang === "fa") return ok(view);
+  const { results: trs } = await env.DB.prepare(
+    "SELECT * FROM content_translations WHERE entity = 'news' AND entity_id = ? AND locale = ?"
+  ).bind(view.id, lang).all();
+  return ok(withTranslation(view, trs, lang, TRANSLATABLE.news));
 }
 
 export async function listNews(env, request) {
@@ -732,6 +770,7 @@ export async function saveLead(env, request) {
        stage = excluded.stage, value = excluded.value, owner = excluded.owner, updated_at = excluded.updated_at`
   ).bind(id, b.contact_id, str(b.title, { label: "عنوان" }), String(b.org_name || ""), String(b.source || ""),
          stage, Math.max(0, Number(b.value) || 0), String(b.owner || ""), now(), now()).run();
+  if (!b.id) await enrollForTrigger(env, "lead_created", b.contact_id);
   await audit(env, session.user, b.id ? "crm.lead.update" : "crm.lead.create", id, null, { stage });
   return ok({ id, stage });
 }
@@ -889,6 +928,7 @@ export async function createTicketPublic(env, request) {
   ).bind(id, code, str(b.subject, { label: "موضوع" }), category, priority, str(b.name, { label: "نام" }), phone, contact.id, now()).run();
   await env.DB.prepare("INSERT INTO ticket_messages (id, ticket_id, from_role, body, at) VALUES (?, ?, 'user', ?, ?)")
     .bind(randomToken(12), id, String(b.body), now()).run();
+  await enrollForTrigger(env, "ticket_created", contact.id);
   await audit(env, null, "ticket.create", id, null, { code, category });
   return ok({ ticket_code: code, status: "open" });
 }
@@ -1002,5 +1042,916 @@ export async function verifyCertificate(env, request, params) {
   return ok({
     valid: !row.revoked_at, serial: row.serial, title: row.title, event: row.event,
     name: row.name, issued_at: row.issued_at, revoked_at: row.revoked_at,
+  });
+}
+
+/* ═══════════════════════════ فاز ۳: اتوماسیون پیام ═══════════════════════════ */
+
+/** ثبت مخاطب در توالی‌های فعال یک رویداد؛ تکراری ثبت نمی‌شود. */
+async function enrollForTrigger(env, trigger, contactId, vars = {}) {
+  if (!contactId) return [];
+  const { results: seqs } = await env.DB.prepare(
+    "SELECT * FROM message_sequences WHERE trigger = ? AND active = 1"
+  ).bind(trigger).all();
+  const enrolled = [];
+  for (const seq of seqs) {
+    const contact = await env.DB.prepare("SELECT * FROM crm_contacts WHERE id = ?").bind(contactId).first();
+    if (!contact) continue;
+    if (seq.audience === "consented" && !contact.consent_marketing) continue;
+    const first = await env.DB.prepare(
+      "SELECT delay_hours FROM sequence_steps WHERE sequence_id = ? ORDER BY step_no ASC LIMIT 1"
+    ).bind(seq.id).first();
+    if (!first) continue;
+    const at = now();
+    const nextAt = sequenceDueAt(at, first.delay_hours);
+    const res = await env.DB.prepare(
+      `INSERT OR IGNORE INTO sequence_enrollments (id, sequence_id, contact_id, status, current_step, next_at, enrolled_at)
+       VALUES (?, ?, ?, 'active', 0, ?, ?)`
+    ).bind(randomToken(12), seq.id, contactId, nextAt, at).run();
+    if (res.meta && res.meta.changes > 0) enrolled.push({ sequence_id: seq.id, next_at: nextAt, vars });
+  }
+  return enrolled;
+}
+
+async function deliverMessage(env, channel, contact, subject, body) {
+  if (channel === "email") {
+    if (!contact.email) return { ok: false, error: "no_email" };
+    await sendEmail(env, contact.email, subject || "داما", body);
+    return { ok: true };
+  }
+  if (channel === "sms") {
+    await sendSms(env, contact.phone, body);
+    return { ok: true };
+  }
+  return { ok: true }; // onsite: فقط در صندوق داخلی ثبت می‌شود
+}
+
+/** امتیاز باشگاه مشتریان با کلید یکتا برای جلوگیری از تکرار. */
+async function awardPoints(env, contactId, points, reason, ref = "", note = "") {
+  const p = Math.max(0, Math.floor(Number(points) || 0));
+  if (!contactId || !p) return false;
+  const res = await env.DB.prepare(
+    "INSERT OR IGNORE INTO loyalty_points (id, contact_id, points, reason, ref, note, at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).bind(randomToken(12), contactId, p, reason, ref, note, now()).run();
+  return Boolean(res.meta && res.meta.changes > 0);
+}
+
+async function contactIdForUser(env, userId) {
+  const u = await env.DB.prepare("SELECT phone FROM users WHERE id = ?").bind(userId).first();
+  if (!u || !u.phone) return null;
+  const c = await env.DB.prepare("SELECT id FROM crm_contacts WHERE phone = ?").bind(u.phone).first();
+  return c ? c.id : null;
+}
+
+/** پس از تأیید ثبت‌نام: امتیاز باشگاه و شروع توالی پیام. */
+async function onRegistrationConfirmed(env, registrationId) {
+  const reg = await env.DB.prepare("SELECT * FROM registrations WHERE id = ?").bind(registrationId).first();
+  if (!reg) return;
+  const cid = await contactIdForUser(env, reg.user_id);
+  if (!cid) return;
+  await awardPoints(env, cid, POINT_RULES.registration_confirmed, "registration_confirmed", reg.id, "ثبت‌نام تأییدشده");
+  await enrollForTrigger(env, "registration_confirmed", cid, { event: reg.event_id });
+}
+
+export async function listSequences(env, request) {
+  await guard(env, request, "automation", "read");
+  const { results: seqs } = await env.DB.prepare("SELECT * FROM message_sequences ORDER BY created_at DESC LIMIT 100").all();
+  const { results: steps } = await env.DB.prepare("SELECT * FROM sequence_steps ORDER BY sequence_id, step_no").all();
+  const { results: counts } = await env.DB.prepare(
+    `SELECT sequence_id, status, COUNT(*) AS n FROM sequence_enrollments GROUP BY sequence_id, status`
+  ).all();
+  const out = seqs.map((s) => {
+    const c = counts.filter((x) => x.sequence_id === s.id);
+    const count = (st) => c.filter((x) => x.status === st).reduce((a, b) => a + b.n, 0);
+    return {
+      ...s,
+      active: Boolean(s.active),
+      steps: steps.filter((x) => x.sequence_id === s.id),
+      enrolled: count("active") + count("done") + count("stopped"),
+      active_enrollments: count("active"),
+      done: count("done"),
+    };
+  });
+  return ok(out, { triggers: SEQUENCE_TRIGGERS, channels: MESSAGE_CHANNELS, audiences: SEQUENCE_AUDIENCES });
+}
+
+export async function saveSequence(env, request) {
+  const session = await guard(env, request, "automation", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 64 * 1024);
+  const errs = validateSequence(b);
+  if (errs.length) failValidation(errs);
+  const id = b.id || randomToken(12);
+  const trigger = oneOf(String(b.trigger || "manual"), SEQUENCE_TRIGGERS, "رویداد شروع");
+  const channel = oneOf(String(b.channel || "email"), MESSAGE_CHANNELS, "کانال");
+  const audience = oneOf(String(b.audience || "consented"), SEQUENCE_AUDIENCES, "مخاطب");
+  const exists = b.id ? await env.DB.prepare("SELECT id FROM message_sequences WHERE id = ?").bind(id).first() : null;
+  await env.DB.prepare(
+    `INSERT INTO message_sequences (id, name, trigger, channel, audience, active, description, created_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET name = excluded.name, trigger = excluded.trigger, channel = excluded.channel,
+       audience = excluded.audience, active = excluded.active, description = excluded.description, updated_at = excluded.updated_at`
+  ).bind(id, str(b.name, { label: "نام" }), trigger, channel, audience, bool(b.active) ? 1 : 0,
+         String(b.description || ""), session.user.id, now(), now()).run();
+  if (exists) await env.DB.prepare("DELETE FROM sequence_steps WHERE sequence_id = ?").bind(id).run();
+  const steps = (b.steps || []).slice(0, 10);
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    await env.DB.prepare(
+      "INSERT INTO sequence_steps (id, sequence_id, step_no, delay_hours, subject, body) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(randomToken(10), id, i + 1, Math.max(0, Math.floor(Number(st.delay_hours) || 0)),
+           String(st.subject || ""), String(st.body || "")).run();
+  }
+  await audit(env, session.user, exists ? "automation.update" : "automation.create", id, null, { trigger, channel, steps: steps.length });
+  return ok({ id, steps: steps.length });
+}
+
+export async function deleteSequence(env, request, params) {
+  const session = await guard(env, request, "automation", "write");
+  requireCsrf(session, request);
+  const before = await env.DB.prepare("SELECT * FROM message_sequences WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("توالی پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("DELETE FROM message_sequences WHERE id = ?").bind(params.id).run();
+  await audit(env, session.user, "automation.delete", params.id, before, null);
+  return ok({ deleted: true });
+}
+
+export async function enrollInSequence(env, request, params) {
+  const session = await guard(env, request, "automation", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const contactId = String(b.contact_id || "").trim();
+  if (!contactId) failValidation([["contact_id", "انتخاب مخاطب الزامی است."]]);
+  const seq = await env.DB.prepare("SELECT * FROM message_sequences WHERE id = ?").bind(params.id).first();
+  if (!seq) return fail("توالی پیدا نشد.", 404, "not_found");
+  const contact = await env.DB.prepare("SELECT * FROM crm_contacts WHERE id = ?").bind(contactId).first();
+  if (!contact) return fail("مخاطب پیدا نشد.", 404, "not_found");
+  if (seq.audience === "consented" && !contact.consent_marketing) {
+    return fail("این مخاطب رضایت دریافت پیام بازاریابی ندارد.", 409, "no_consent");
+  }
+  const first = await env.DB.prepare(
+    "SELECT delay_hours FROM sequence_steps WHERE sequence_id = ? ORDER BY step_no ASC LIMIT 1"
+  ).bind(seq.id).first();
+  const at = now();
+  const nextAt = sequenceDueAt(at, first?.delay_hours || 0);
+  await env.DB.prepare(
+    `INSERT INTO sequence_enrollments (id, sequence_id, contact_id, status, current_step, next_at, enrolled_at)
+     VALUES (?, ?, ?, 'active', 0, ?, ?)
+     ON CONFLICT(sequence_id, contact_id) DO UPDATE SET status = 'active', current_step = 0, next_at = excluded.next_at,
+       enrolled_at = excluded.enrolled_at, completed_at = NULL`
+  ).bind(randomToken(12), seq.id, contactId, nextAt, at).run();
+  await audit(env, session.user, "automation.enroll", seq.id, null, { contact_id: contactId });
+  return ok({ enrolled: true, next_at: nextAt });
+}
+
+/** اجرای مراحل سررسیده — مشترک بین دکمهٔ پنل و Cron Trigger. */
+async function processDueAutomation(env, dryRun = false) {
+  const at = now();
+  const { results: due } = await env.DB.prepare(
+    `SELECT e.*, s.channel, s.trigger, c.name AS contact_name, c.phone, c.email, c.consent_marketing
+       FROM sequence_enrollments e
+       JOIN message_sequences s ON s.id = e.sequence_id
+       JOIN crm_contacts c ON c.id = e.contact_id
+      WHERE e.status = 'active' AND e.next_at IS NOT NULL AND e.next_at <= ? AND s.active = 1
+      ORDER BY e.next_at ASC LIMIT 50`
+  ).bind(at).all();
+
+  let sent = 0, failed = 0, advanced = 0;
+  for (const row of due) {
+    if (row.audience === "consented" && !row.consent_marketing) {
+      await env.DB.prepare("UPDATE sequence_enrollments SET status = 'stopped' WHERE id = ?").bind(row.id).run();
+      continue;
+    }
+    const { results: steps } = await env.DB.prepare(
+      "SELECT * FROM sequence_steps WHERE sequence_id = ? ORDER BY step_no ASC"
+    ).bind(row.sequence_id).all();
+    const step = steps[row.current_step];
+    if (!step) {
+      await env.DB.prepare("UPDATE sequence_enrollments SET status = 'done', completed_at = ? WHERE id = ?").bind(at, row.id).run();
+      continue;
+    }
+    const vars = { name: row.contact_name, phone: row.phone, email: row.email };
+    const body = renderTemplate(step.body, vars);
+    const subject = renderTemplate(step.subject, vars);
+    if (dryRun) { advanced++; continue; }
+    const out = await deliverMessage(env, row.channel, row, subject, body);
+    await env.DB.prepare(
+      "INSERT INTO sequence_messages (id, enrollment_id, step_no, channel, subject, body, status, at, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(randomToken(12), row.id, step.step_no, row.channel, subject, body, out.ok ? "sent" : "failed", at, out.error || "").run();
+    out.ok ? sent++ : failed++;
+    const nextStep = steps[row.current_step + 1];
+    if (nextStep) {
+      const nextAt = sequenceDueAt(row.enrolled_at, nextStep.delay_hours);
+      await env.DB.prepare("UPDATE sequence_enrollments SET current_step = current_step + 1, next_at = ? WHERE id = ?")
+        .bind(nextAt, row.id).run();
+    } else {
+      await env.DB.prepare("UPDATE sequence_enrollments SET current_step = current_step + 1, status = 'done', completed_at = ? WHERE id = ?")
+        .bind(at, row.id).run();
+    }
+    advanced++;
+  }
+  return { due: due.length, sent, failed, advanced, dry_run: dryRun };
+}
+
+export async function runAutomation(env, request) {
+  const session = await guard(env, request, "automation", "run");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const out = await processDueAutomation(env, bool(b.dry_run));
+  await audit(env, session.user, "automation.run", "sequence", null, { due: out.due, sent: out.sent, failed: out.failed, dry_run: out.dry_run });
+  return ok(out);
+}
+
+/** گزارش‌های دوره‌ای سررسیده را می‌سازد و برای گیرندگان ایمیل می‌کند. */
+async function processDueReports(env) {
+  const { results: schedules } = await env.DB.prepare("SELECT * FROM report_schedules WHERE active = 1").all();
+  const at = Date.now();
+  const windowMs = { daily: 864e5, weekly: 7 * 864e5, monthly: 30 * 864e5 };
+  const ran = [];
+  for (const sch of schedules) {
+    const last = sch.last_run_at ? new Date(sch.last_run_at).getTime() : 0;
+    if (last && at - last < (windowMs[sch.kind] || windowMs.weekly)) continue;
+    const payload = await buildDigest(env);
+    await env.DB.prepare("INSERT INTO report_runs (id, schedule_id, kind, payload_json, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(randomToken(12), sch.id, sch.kind, JSON.stringify(payload), now()).run();
+    await env.DB.prepare("UPDATE report_schedules SET last_run_at = ? WHERE id = ?").bind(now(), sch.id).run();
+    for (const to of String(sch.recipients || "").split(/[,;\s]+/).filter(Boolean)) {
+      try {
+        await sendEmail(env, to, `گزارش ${sch.name}`, JSON.stringify(payload, null, 2));
+      } catch { /* ارسال ایمیل نباید اجرای گزارش را متوقف کند */ }
+    }
+    ran.push(sch.id);
+  }
+  return ran;
+}
+
+/** نقطهٔ ورود Cron: توالی پیام و گزارش‌های سررسیده. */
+export async function scheduledTick(env) {
+  const automation = await processDueAutomation(env, false);
+  const reports = await processDueReports(env);
+  return { automation, reports };
+}
+
+export async function listAutomationMessages(env, request) {
+  await guard(env, request, "automation", "read");
+  const { results } = await env.DB.prepare(
+    `SELECT m.*, c.name AS contact_name, s.name AS sequence_name
+       FROM sequence_messages m
+       JOIN sequence_enrollments e ON e.id = m.enrollment_id
+       JOIN crm_contacts c ON c.id = e.contact_id
+       JOIN message_sequences s ON s.id = e.sequence_id
+      ORDER BY m.at DESC LIMIT 100`
+  ).all();
+  return ok(results);
+}
+
+/* ═══════════════════════════ فاز ۳: باشگاه مشتریان ═══════════════════════════ */
+export async function listLoyalty(env, request) {
+  await guard(env, request, "loyalty", "read");
+  const { results: contacts } = await env.DB.prepare(
+    "SELECT id, name, phone, email, lifecycle, consent_marketing FROM crm_contacts ORDER BY created_at DESC LIMIT 500"
+  ).all();
+  const { results: rows } = await env.DB.prepare("SELECT contact_id, points, reason FROM loyalty_points").all();
+  const list = contacts.map((c) => {
+    const mine = rows.filter((r) => r.contact_id === c.id);
+    const sum = summarizePoints(mine);
+    return { ...c, points: sum.total, tier: sum.tier, by_reason: sum.byReason };
+  }).sort((a, b) => b.points - a.points);
+  return ok(list, { tiers: TIERS, rules: POINT_RULES });
+}
+
+export async function awardLoyaltyPoints(env, request) {
+  const session = await guard(env, request, "loyalty", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = [];
+  if (!String(b.contact_id || "").trim()) errs.push(["contact_id", "انتخاب مخاطب الزامی است."]);
+  const points = Number(b.points);
+  if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 100000) errs.push(["points", "امتیاز باید عدد صحیح غیرصفر و حداکثر ۱۰۰٬۰۰۰ باشد."]);
+  if (errs.length) failValidation(errs);
+  const contact = await env.DB.prepare("SELECT id, name FROM crm_contacts WHERE id = ?").bind(b.contact_id).first();
+  if (!contact) return fail("مخاطب پیدا نشد.", 404, "not_found");
+  await env.DB.prepare(
+    "INSERT INTO loyalty_points (id, contact_id, points, reason, ref, note, at) VALUES (?, ?, ?, 'manual', '', ?, ?)"
+  ).bind(randomToken(12), b.contact_id, points, String(b.note || ""), now()).run();
+  await audit(env, session.user, "loyalty.award", b.contact_id, null, { points });
+  return ok({ awarded: points });
+}
+
+export async function loyaltyContact(env, request, params) {
+  await guard(env, request, "loyalty", "read");
+  const contact = await env.DB.prepare("SELECT id, name, phone, email FROM crm_contacts WHERE id = ?").bind(params.id).first();
+  if (!contact) return fail("مخاطب پیدا نشد.", 404, "not_found");
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM loyalty_points WHERE contact_id = ? ORDER BY at DESC LIMIT 200"
+  ).bind(params.id).all();
+  return ok({ contact, ...summarizePoints(results), history: results });
+}
+
+/* ═══════════════════════════ فاز ۳: پاسخ‌گوی FAQ ═══════════════════════════ */
+export async function chatAsk(env, request) {
+  const rl = await rateLimit(env, `chat:${clientIp(request)}`, 30, 600);
+  if (!rl.allowed) return fail("درخواست بیش از حد. کمی بعد دوباره امتحان کنید.", 429, "rate_limited");
+  const b = await readJson(request, 8 * 1024);
+  const message = String(b.message || "").trim();
+  if (!message) failValidation([["message", "متن پرسش الزامی است."]]);
+  if (message.length > 1000) failValidation([["message", "پرسش بیش از حد طولانی است."]]);
+
+  const { results: faqs } = await env.DB.prepare(
+    "SELECT id, category, question, answer, keywords FROM faq WHERE published = 1 ORDER BY popular DESC, sort_order ASC LIMIT 200"
+  ).all();
+  const result = answerFaq(message, faqs);
+
+  let sessionId = String(b.session_id || "").trim();
+  if (sessionId) {
+    const exists = await env.DB.prepare("SELECT id FROM chat_sessions WHERE id = ?").bind(sessionId).first();
+    if (!exists) sessionId = "";
+  }
+  if (!sessionId) {
+    sessionId = randomToken(12);
+    await env.DB.prepare("INSERT INTO chat_sessions (id, locale, status, created_at) VALUES (?, ?, 'open', ?)")
+      .bind(sessionId, normalizeLocale(b.locale), now()).run();
+  }
+  await env.DB.prepare("INSERT INTO chat_messages (id, session_id, role, body, at) VALUES (?, ?, 'user', ?, ?)")
+    .bind(randomToken(12), sessionId, message, now()).run();
+  const botBody = result.matched
+    ? result.answer.answer
+    : "پاسخ مطمئنی برای این پرسش در بانک پاسخ‌های تأییدشده پیدا نشد. می‌توانید تیکت ثبت کنید تا کارشناس پاسخ دهد.";
+  await env.DB.prepare(
+    "INSERT INTO chat_messages (id, session_id, role, body, faq_id, score, matched, at) VALUES (?, ?, 'bot', ?, ?, ?, ?, ?)"
+  ).bind(randomToken(12), sessionId, botBody, result.matched ? result.answer.id : null, result.score, result.matched ? 1 : 0, now()).run();
+  await env.DB.prepare("UPDATE chat_sessions SET updated_at = ? WHERE id = ?").bind(now(), sessionId).run();
+
+  return ok({
+    session_id: sessionId,
+    matched: result.matched,
+    answer: result.matched ? { question: result.answer.question, answer: result.answer.answer, category: result.answer.category } : null,
+    suggestions: result.suggestions.map((x) => ({ id: x.id, question: x.question })),
+    escalate: !result.matched,
+  });
+}
+
+export async function chatEscalate(env, request, params) {
+  const rl = await rateLimit(env, `chat-esc:${clientIp(request)}`, 5, 600);
+  if (!rl.allowed) return fail("درخواست بیش از حد. کمی بعد دوباره امتحان کنید.", 429, "rate_limited");
+  const b = await readJson(request);
+  const phone = normalizePhone(b.phone);
+  if (!String(b.name || "").trim()) failValidation([["name", "نام الزامی است."]]);
+  if (!isPhone(phone)) failValidation([["phone", "شمارهٔ موبایل معتبر نیست."]]);
+  const session = await env.DB.prepare("SELECT * FROM chat_sessions WHERE id = ?").bind(params.id).first();
+  if (!session) return fail("گفتگو پیدا نشد.", 404, "not_found");
+  if (session.ticket_id) return ok({ ticket_code: null, already: true });
+
+  const { results: msgs } = await env.DB.prepare("SELECT body FROM chat_messages WHERE session_id = ? ORDER BY at ASC LIMIT 20").bind(session.id).all();
+  let contact = await env.DB.prepare("SELECT id FROM crm_contacts WHERE phone = ?").bind(phone).first();
+  if (!contact) {
+    const cid = randomToken(12);
+    await env.DB.prepare(
+      "INSERT INTO crm_contacts (id, name, phone, email, lifecycle, consent_marketing, created_at) VALUES (?, ?, ?, '', 'lead', 0, ?)"
+    ).bind(cid, str(b.name, { label: "نام" }), phone, now()).run();
+    contact = { id: cid };
+  }
+  const code = `TKT-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${randomToken(3).replace(/[-_]/g, "").slice(0, 4).toUpperCase()}`;
+  const id = randomToken(12);
+  await env.DB.prepare(
+    `INSERT INTO tickets (id, code, subject, category, priority, status, requester_name, requester_phone, contact_id, created_at)
+     VALUES (?, ?, ?, 'عمومی', 'normal', 'open', ?, ?, ?, ?)`
+  ).bind(id, code, "پرسش از پاسخ‌گوی سایت", str(b.name, { label: "نام" }), phone, contact.id, now()).run();
+  const transcript = msgs.map((m) => m.body).join("\n");
+  await env.DB.prepare("INSERT INTO ticket_messages (id, ticket_id, from_role, body, at) VALUES (?, ?, 'user', ?, ?)")
+    .bind(randomToken(12), id, transcript.slice(0, 8000), now()).run();
+  await env.DB.prepare("UPDATE chat_sessions SET status = 'escalated', ticket_id = ?, updated_at = ? WHERE id = ?").bind(id, now(), session.id).run();
+  await enrollForTrigger(env, "ticket_created", contact.id);
+  await audit(env, null, "chat.escalate", id, null, { session_id: session.id });
+  return ok({ ticket_code: code, status: "open" });
+}
+
+export async function listChatSessions(env, request) {
+  await guard(env, request, "chat", "read");
+  const { results: sessions } = await env.DB.prepare(
+    "SELECT * FROM chat_sessions ORDER BY created_at DESC LIMIT 100"
+  ).all();
+  const { results: messages } = await env.DB.prepare(
+    "SELECT * FROM chat_messages ORDER BY at ASC LIMIT 2000"
+  ).all();
+  return ok(sessions.map((s) => ({ ...s, messages: messages.filter((m) => m.session_id === s.id) })));
+}
+
+/* ═══════════════════════════ فاز ۳: دستیار محتوا ═══════════════════════════ */
+export async function assistantDraft(env, request) {
+  const session = await guard(env, request, "assistant", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 32 * 1024);
+  const kind = oneOf(String(b.kind || "news"), ["news", "campaign", "call", "product"], "نوع محتوا");
+  if (!String(b.title || "").trim()) failValidation([["title", "عنوان یا موضوع الزامی است."]]);
+  if (!String(b.points || "").trim()) failValidation([["points", "حداقل یک نکته برای پیش‌نویس لازم است."]]);
+  const draft = draftNews({
+    title: b.title, points: b.points, ecosystem: b.ecosystem, tone: b.tone, audience: b.audience,
+  });
+  const id = randomToken(12);
+  await env.DB.prepare(
+    `INSERT INTO content_drafts (id, kind, title, summary, body, seo_title, seo_desc, source_notes, status, created_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?)`
+  ).bind(id, kind, draft.title, draft.summary, draft.body, draft.seo_title, draft.seo_desc,
+         String(b.points || "").slice(0, 4000), session.user.id, now()).run();
+  await audit(env, session.user, "assistant.draft", id, null, { kind });
+  return ok({ id, ...draft });
+}
+
+export async function listDrafts(env, request) {
+  await guard(env, request, "assistant", "read");
+  const { results } = await env.DB.prepare(
+    `SELECT d.*, u.name AS author FROM content_drafts d LEFT JOIN users u ON u.id = d.created_by
+      ORDER BY d.created_at DESC LIMIT 100`
+  ).all();
+  return ok(results);
+}
+
+export async function reviewDraft(env, request, params) {
+  const session = await guard(env, request, "assistant", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const status = oneOf(String(b.status || ""), ["approved", "discarded", "draft"], "وضعیت");
+  const before = await env.DB.prepare("SELECT * FROM content_drafts WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("پیش‌نویس پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("UPDATE content_drafts SET status = ?, reviewed_at = ? WHERE id = ?").bind(status, now(), params.id).run();
+  await audit(env, session.user, "assistant.review", params.id, { status: before.status }, { status });
+  return ok({ status });
+}
+
+/* ═══════════════════════════ فاز ۳: تحلیل بازخورد ═══════════════════════════ */
+export async function runAnalysis(env, request) {
+  const session = await guard(env, request, "analysis", "read");
+  const b = await readJson(request);
+  const source = oneOf(String(b.source || "tickets"), ["tickets", "notes", "all"], "منبع");
+  const rows = [];
+  if (source === "tickets" || source === "all") {
+    const { results } = await env.DB.prepare(
+      `SELECT m.id, m.body, m.at, 'تیکت' AS source FROM ticket_messages m WHERE m.from_role = 'user' ORDER BY m.at DESC LIMIT 500`
+    ).all();
+    rows.push(...results);
+  }
+  if (source === "notes" || source === "all") {
+    const { results } = await env.DB.prepare(
+      `SELECT id, body, at, 'یادداشت CRM' AS source FROM crm_activities WHERE kind IN ('note','call','meeting') ORDER BY at DESC LIMIT 300`
+    ).all();
+    rows.push(...results);
+  }
+  const summary = analyzeFeedback(rows);
+  const id = randomToken(12);
+  await env.DB.prepare(
+    "INSERT INTO analysis_runs (id, source, total, summary_json, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind(id, source, summary.total, JSON.stringify({ sentiment: summary.sentiment, themes: summary.themes, priorities: summary.priorities }), session.user.id, now()).run();
+  await audit(env, session.user, "analysis.run", id, null, { source, total: summary.total });
+  return ok({ id, ...summary });
+}
+
+export async function listAnalysis(env, request) {
+  await guard(env, request, "analysis", "read");
+  const { results } = await env.DB.prepare("SELECT * FROM analysis_runs ORDER BY created_at DESC LIMIT 30").all();
+  return ok(results.map((r) => ({ ...r, summary: safeJson(r.summary_json) })));
+}
+
+function safeJson(text) {
+  try { return JSON.parse(text); } catch { return {}; }
+}
+
+/* ═══════════════════════════ فاز ۳: گزارش زمان‌بندی‌شده ═══════════════════════════ */
+export async function listReports(env, request) {
+  await guard(env, request, "report", "read");
+  const { results: schedules } = await env.DB.prepare("SELECT * FROM report_schedules ORDER BY created_at DESC").all();
+  const { results: runs } = await env.DB.prepare("SELECT * FROM report_runs ORDER BY created_at DESC LIMIT 30").all();
+  return ok({ schedules, runs: runs.map((r) => ({ ...r, payload: safeJson(r.payload_json) })) }, { kinds: REPORT_KINDS });
+}
+
+export async function saveReport(env, request) {
+  const session = await guard(env, request, "report", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = validateReport(b);
+  if (errs.length) failValidation(errs);
+  const id = b.id || randomToken(12);
+  const kind = oneOf(String(b.kind || "weekly"), REPORT_KINDS, "دوره");
+  await env.DB.prepare(
+    `INSERT INTO report_schedules (id, name, kind, recipients, active, created_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET name = excluded.name, kind = excluded.kind, recipients = excluded.recipients, active = excluded.active`
+  ).bind(id, str(b.name, { label: "نام" }), kind, String(b.recipients || ""), bool(b.active) ? 1 : 0, now()).run();
+  await audit(env, session.user, b.id ? "report.update" : "report.create", id, null, { kind });
+  return ok({ id, kind });
+}
+
+export async function runReport(env, request, params) {
+  const session = await guard(env, request, "report", "run");
+  requireCsrf(session, request);
+  const schedule = await env.DB.prepare("SELECT * FROM report_schedules WHERE id = ?").bind(params.id).first();
+  if (!schedule) return fail("گزارش پیدا نشد.", 404, "not_found");
+  const payload = await buildDigest(env);
+  await env.DB.prepare("INSERT INTO report_runs (id, schedule_id, kind, payload_json, created_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(randomToken(12), schedule.id, schedule.kind, JSON.stringify(payload), now()).run();
+  await env.DB.prepare("UPDATE report_schedules SET last_run_at = ? WHERE id = ?").bind(now(), schedule.id).run();
+  await audit(env, session.user, "report.run", schedule.id, null, { kind: schedule.kind });
+  return ok(payload);
+}
+
+/** خلاصهٔ مدیریتی مشترک بین گزارش دوره‌ای و پیش‌بینی. */
+async function buildDigest(env) {
+  const [users, regs, paid, contacts, leads, tickets, news, certs, orders] = await env.DB.batch([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE status = 'active'"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM registrations WHERE status = 'confirmed'"),
+    env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS s FROM payments WHERE status = 'paid'"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM crm_contacts"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM crm_leads WHERE stage NOT IN ('won','lost')"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM tickets WHERE status IN ('open','answered')"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM news WHERE status = 'published'"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM certificates WHERE revoked_at IS NULL"),
+    env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS s FROM orders WHERE status <> 'cancelled'"),
+  ]);
+  return {
+    generated_at: now(),
+    users: users.results[0].n, confirmed_registrations: regs.results[0].n, revenue: paid.results[0].s,
+    contacts: contacts.results[0].n, open_leads: leads.results[0].n, open_tickets: tickets.results[0].n,
+    published_news: news.results[0].n, valid_certificates: certs.results[0].n,
+    orders: orders.results[0].n, order_value: orders.results[0].s,
+  };
+}
+
+export async function forecastEvents(env, request) {
+  await guard(env, request, "report", "read");
+  const { results: events } = await env.DB.prepare("SELECT * FROM events ORDER BY starts_at ASC LIMIT 50").all();
+  const { results: regs } = await env.DB.prepare(
+    "SELECT event_id, created_at FROM registrations WHERE status IN ('pending','confirmed')"
+  ).all();
+  const out = events.map((e) => {
+    const mine = regs.filter((r) => r.event_id === e.id).map((r) => new Date(r.created_at).getTime()).filter(Number.isFinite).sort((a, b) => a - b);
+    const buckets = [0, 0, 0];
+    if (mine.length) {
+      const last = mine[mine.length - 1];
+      const week = 7 * 864e5;
+      for (const t of mine) {
+        const diff = last - t;
+        if (diff < week) buckets[2]++;
+        else if (diff < 2 * week) buckets[1]++;
+        else buckets[0]++;
+      }
+    }
+    return { id: e.id, slug: e.slug, title: e.title, capacity: e.capacity, registered: e.registered, ...forecastCapacity(buckets, e.capacity) };
+  });
+  return ok(out, { method: "سه بازهٔ هفت‌روزه، میانگین متحرک" });
+}
+
+/* ═══════════════════════════ فاز ۴: برندها و چندزبانه ═══════════════════════════ */
+export async function listBrands(env, request) {
+  await guard(env, request, "brand", "read");
+  const { results } = await env.DB.prepare("SELECT * FROM brands ORDER BY sort_order ASC, fa ASC").all();
+  return ok(results.map((b) => ({ ...b, active: Boolean(b.active) })), { locales: LOCALE_KEYS, locale_names: LOCALES });
+}
+
+export async function saveBrand(env, request) {
+  const session = await guard(env, request, "brand", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = validateBrand(b);
+  if (errs.length) failValidation(errs);
+  await env.DB.prepare(
+    `INSERT INTO brands (slug, fa, en, domain, color, active, sort_order, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(slug) DO UPDATE SET fa = excluded.fa, en = excluded.en, domain = excluded.domain,
+       color = excluded.color, active = excluded.active, sort_order = excluded.sort_order`
+  ).bind(String(b.slug).trim(), str(b.fa, { label: "نام فارسی" }), String(b.en || ""), String(b.domain || ""),
+         String(b.color || "#FCC026"), bool(b.active) ? 1 : 0, Number(b.sort_order) || 0, now()).run();
+  await audit(env, session.user, "brand.save", b.slug, null, { active: bool(b.active) });
+  return ok({ slug: b.slug });
+}
+
+export async function listTranslations(env, request) {
+  await guard(env, request, "brand", "read");
+  const url = new URL(request.url);
+  const entity = url.searchParams.get("entity");
+  const entityId = url.searchParams.get("entity_id");
+  if (!entity || !entityId) failValidation([["entity", "نوع و شناسهٔ محتوا الزامی است."]]);
+  if (!["news", "product", "call"].includes(entity)) failValidation([["entity", "نوع محتوا معتبر نیست."]]);
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM content_translations WHERE entity = ? AND entity_id = ? ORDER BY locale, field"
+  ).bind(entity, entityId).all();
+  return ok(results, { fields: TRANSLATABLE[entity], locales: ["en", "ar"] });
+}
+
+export async function saveTranslation(env, request) {
+  const session = await guard(env, request, "brand", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 128 * 1024);
+  const errs = validateTranslation(b);
+  if (errs.length) failValidation(errs);
+  const fields = TRANSLATABLE[b.entity] || [];
+  if (!fields.includes(String(b.field))) failValidation([["field", "این فیلد برای ترجمه مجاز نیست."]]);
+  await env.DB.prepare(
+    `INSERT INTO content_translations (id, entity, entity_id, locale, field, value, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(entity, entity_id, locale, field) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+  ).bind(randomToken(12), b.entity, b.entity_id, b.locale, b.field, String(b.value), now()).run();
+  await audit(env, session.user, "translation.save", `${b.entity}:${b.entity_id}`, null, { locale: b.locale, field: b.field });
+  return ok({ saved: true });
+}
+
+export async function publicLocales(env) {
+  return ok({ locales: LOCALES, default: "fa" });
+}
+
+export async function publicStrings(env, request, params) {
+  const locale = normalizeLocale(params.locale);
+  return ok({ locale, dir: dirOf(locale), strings: stringsOf(locale) });
+}
+
+/* ═══════════════════════════ فاز ۴: فروشگاه ═══════════════════════════ */
+export async function listProductsPublic(env, request) {
+  const url = new URL(request.url);
+  const lang = normalizeLocale(url.searchParams.get("lang"));
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM products WHERE status = 'active' ORDER BY sort_order ASC, created_at DESC LIMIT 100"
+  ).all();
+  let rows = results;
+  if (lang !== "fa" && rows.length) {
+    const { results: trs } = await env.DB.prepare(
+      `SELECT * FROM content_translations WHERE entity = 'product' AND locale = ? AND entity_id IN (${rows.map(() => "?").join(",")})`
+    ).bind(lang, ...rows.map((r) => r.id)).all();
+    rows = rows.map((r) => withTranslation(r, trs.filter((t) => t.entity_id === r.id), lang, TRANSLATABLE.product));
+  }
+  return ok(rows);
+}
+
+export async function getProductPublic(env, request, params) {
+  const row = await env.DB.prepare("SELECT * FROM products WHERE slug = ? AND status = 'active'").bind(params.slug).first();
+  if (!row) return fail("محصول پیدا نشد.", 404, "not_found");
+  const lang = normalizeLocale(new URL(request.url).searchParams.get("lang"));
+  if (lang === "fa") return ok(row);
+  const { results: trs } = await env.DB.prepare(
+    "SELECT * FROM content_translations WHERE entity = 'product' AND entity_id = ? AND locale = ?"
+  ).bind(row.id, lang).all();
+  return ok(withTranslation(row, trs, lang, TRANSLATABLE.product));
+}
+
+export async function createOrderPublic(env, request) {
+  const rl = await rateLimit(env, `order:${clientIp(request)}`, 10, 600);
+  if (!rl.allowed) return fail("درخواست بیش از حد. کمی بعد دوباره امتحان کنید.", 429, "rate_limited");
+  const b = await readJson(request, 32 * 1024);
+  const errs = validateOrder(b);
+  if (errs.length) failValidation(errs);
+
+  const items = [];
+  for (const it of b.items) {
+    const p = await env.DB.prepare("SELECT * FROM products WHERE id = ? AND status = 'active'").bind(it.product_id).first();
+    if (!p) return fail("یکی از محصولات در دسترس نیست.", 409, "product_unavailable");
+    const qty = Math.max(1, Math.min(20, Number(it.qty) || 1));
+    if (p.stock < qty) return fail(`موجودی «${p.title}» کافی نیست.`, 409, "out_of_stock");
+    items.push({ product: p, qty });
+  }
+  const total = items.reduce((sum, x) => sum + x.product.price * x.qty, 0);
+  const code = `DAMA-ORD-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${randomToken(3).replace(/[-_]/g, "").slice(0, 4).toUpperCase()}`;
+  const id = randomToken(12);
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO orders (id, code, contact_name, contact_phone, contact_email, total, status, note, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)"
+    ).bind(id, code, str(b.name, { label: "نام" }), normalizePhone(b.phone), String(b.email || "").trim(), total, String(b.note || ""), now()),
+    ...items.map((x) => env.DB.prepare(
+      "INSERT INTO order_items (id, order_id, product_id, title, unit_price, qty) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(randomToken(12), id, x.product.id, x.product.title, x.product.price, x.qty)),
+    ...items.map((x) => env.DB.prepare(
+      "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?"
+    ).bind(x.qty, x.product.id, x.qty)),
+  ]);
+  await audit(env, null, "order.create", id, null, { code, total, items: items.length });
+  return ok({ order_code: code, total, status: "pending", payment_note: "پرداخت آنلاین فروشگاه پس از اتصال درگاه فعال می‌شود؛ سفارش در وضعیت در انتظار پرداخت ثبت شد." });
+}
+
+export async function listProducts(env, request) {
+  await guard(env, request, "shop", "read");
+  const { results } = await env.DB.prepare("SELECT * FROM products ORDER BY sort_order ASC, created_at DESC LIMIT 200").all();
+  return ok(results, { statuses: PRODUCT_STATUSES });
+}
+
+export async function saveProduct(env, request) {
+  const session = await guard(env, request, "shop", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = validateProduct(b);
+  if (errs.length) failValidation(errs);
+  const id = b.id || randomToken(12);
+  const status = oneOf(String(b.status || "draft"), PRODUCT_STATUSES, "وضعیت");
+  try {
+    await env.DB.prepare(
+      `INSERT INTO products (id, slug, brand_slug, title, description, price, stock, cover_url, status, sort_order, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, brand_slug = excluded.brand_slug, title = excluded.title,
+         description = excluded.description, price = excluded.price, stock = excluded.stock,
+         cover_url = excluded.cover_url, status = excluded.status, sort_order = excluded.sort_order, updated_at = excluded.updated_at`
+    ).bind(id, String(b.slug).trim(), String(b.brand_slug || "shop"), str(b.title, { label: "عنوان" }),
+           String(b.description || ""), Math.max(0, Number(b.price) || 0), Math.max(0, Number(b.stock) || 0),
+           String(b.cover_url || ""), status, Number(b.sort_order) || 0, now(), now()).run();
+  } catch (e) {
+    if (String(e.message).includes("UNIQUE")) return fail("این کد محصول تکراری است.", 409, "duplicate");
+    throw e;
+  }
+  await audit(env, session.user, b.id ? "product.update" : "product.create", id, null, { slug: b.slug, status });
+  return ok({ id, status });
+}
+
+export async function listOrders(env, request) {
+  await guard(env, request, "order", "read");
+  const { results: orders } = await env.DB.prepare("SELECT * FROM orders ORDER BY created_at DESC LIMIT 200").all();
+  const { results: items } = await env.DB.prepare("SELECT * FROM order_items LIMIT 2000").all();
+  return ok(orders.map((o) => ({ ...o, items: items.filter((i) => i.order_id === o.id) })), { statuses: ORDER_STATUSES });
+}
+
+export async function updateOrder(env, request, params) {
+  const session = await guard(env, request, "order", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const status = oneOf(String(b.status || ""), ORDER_STATUSES, "وضعیت سفارش");
+  const before = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("سفارش پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("UPDATE orders SET status = ?, updated_at = ? WHERE id = ?").bind(status, now(), params.id).run();
+  if (status === "paid" && before.status !== "paid") {
+    const contact = await env.DB.prepare("SELECT id FROM crm_contacts WHERE phone = ?").bind(before.contact_phone).first();
+    if (contact) await awardPoints(env, contact.id, purchasePoints(before.total), "purchase", before.id, "امتیاز خرید فروشگاه");
+  }
+  await audit(env, session.user, "order.update", params.id, { status: before.status }, { status });
+  return ok({ status });
+}
+
+/* ═══════════════════════════ فاز ۴: فراخوان و داوری ═══════════════════════════ */
+export async function listCallsPublic(env, request) {
+  const lang = normalizeLocale(new URL(request.url).searchParams.get("lang"));
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM calls WHERE status <> 'closed' ORDER BY deadline ASC LIMIT 50"
+  ).all();
+  let rows = results;
+  if (lang !== "fa" && rows.length) {
+    const { results: trs } = await env.DB.prepare(
+      `SELECT * FROM content_translations WHERE entity = 'call' AND locale = ? AND entity_id IN (${rows.map(() => "?").join(",")})`
+    ).bind(lang, ...rows.map((r) => r.id)).all();
+    rows = rows.map((r) => withTranslation(r, trs.filter((t) => t.entity_id === r.id), lang, TRANSLATABLE.call));
+  }
+  return ok(rows);
+}
+
+export async function getCallPublic(env, request, params) {
+  const row = await env.DB.prepare("SELECT * FROM calls WHERE slug = ?").bind(params.slug).first();
+  if (!row) return fail("فراخوان پیدا نشد.", 404, "not_found");
+  return ok(row);
+}
+
+export async function submitToCall(env, request) {
+  const rl = await rateLimit(env, `submit:${clientIp(request)}`, 5, 600);
+  if (!rl.allowed) return fail("درخواست بیش از حد. کمی بعد دوباره امتحان کنید.", 429, "rate_limited");
+  const b = await readJson(request, 64 * 1024);
+  const errs = validateSubmission(b);
+  if (errs.length) failValidation(errs);
+  const call = await env.DB.prepare("SELECT * FROM calls WHERE slug = ?").bind(String(b.call || "")).first();
+  if (!call) return fail("فراخوان پیدا نشد.", 404, "not_found");
+  if (call.status !== "open") return fail("ارسال اثر برای این فراخوان بسته است.", 409, "closed");
+  const code = `DAMA-SUB-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${randomToken(3).replace(/[-_]/g, "").slice(0, 4).toUpperCase()}`;
+  const id = randomToken(12);
+  await env.DB.prepare(
+    `INSERT INTO submissions (id, code, call_id, name, phone, email, title, description, file_url, status, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?)`
+  ).bind(id, code, call.id, str(b.name, { label: "نام" }), normalizePhone(b.phone), String(b.email || "").trim(),
+         str(b.title, { label: "عنوان اثر" }), str(b.description, { label: "توضیح اثر", max: 5000 }), String(b.file_url || ""), now()).run();
+  await audit(env, null, "call.submit", id, null, { call: call.slug, code });
+  return ok({ submission_code: code, status: "submitted" });
+}
+
+export async function listCalls(env, request) {
+  await guard(env, request, "call", "read");
+  const { results } = await env.DB.prepare("SELECT * FROM calls ORDER BY created_at DESC LIMIT 100").all();
+  return ok(results, { statuses: CALL_STATUSES });
+}
+
+export async function saveCall(env, request) {
+  const session = await guard(env, request, "call", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = validateCall(b);
+  if (errs.length) failValidation(errs);
+  const id = b.id || randomToken(12);
+  const status = oneOf(String(b.status || "open"), CALL_STATUSES, "وضعیت");
+  try {
+    await env.DB.prepare(
+      `INSERT INTO calls (id, slug, title, brief, brand_slug, deadline, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, title = excluded.title, brief = excluded.brief,
+         brand_slug = excluded.brand_slug, deadline = excluded.deadline, status = excluded.status, updated_at = excluded.updated_at`
+    ).bind(id, String(b.slug).trim(), str(b.title, { label: "عنوان" }), String(b.brief || ""),
+           String(b.brand_slug || "lab"), String(b.deadline || ""), status, now(), now()).run();
+  } catch (e) {
+    if (String(e.message).includes("UNIQUE")) return fail("این کد فراخوان تکراری است.", 409, "duplicate");
+    throw e;
+  }
+  await audit(env, session.user, b.id ? "call.update" : "call.create", id, null, { slug: b.slug, status });
+  return ok({ id, status });
+}
+
+export async function listSubmissions(env, request) {
+  const session = await guard(env, request, "call", "read");
+  const url = new URL(request.url);
+  const callId = url.searchParams.get("call_id");
+  const where = callId ? "WHERE s.call_id = ?" : "";
+  const binds = callId ? [callId] : [];
+  const { results } = await env.DB.prepare(
+    `SELECT s.*, c.title AS call_title,
+       (SELECT COUNT(*) FROM submission_scores x WHERE x.submission_id = s.id) AS score_count,
+       (SELECT ROUND(AVG(x.score), 1) FROM submission_scores x WHERE x.submission_id = s.id) AS avg_score
+       FROM submissions s JOIN calls c ON c.id = s.call_id ${where} ORDER BY s.created_at DESC LIMIT 300`
+  ).bind(...binds).all();
+  const { results: mine } = await env.DB.prepare(
+    "SELECT * FROM submission_scores WHERE judge_id = ?"
+  ).bind(session.user.id).all();
+  return ok(results.map((s) => ({ ...s, my_score: mine.find((m) => m.submission_id === s.id)?.score ?? null })), { statuses: SUBMISSION_STATUSES });
+}
+
+export async function scoreSubmission(env, request, params) {
+  const session = await guard(env, request, "call", "judge");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const score = Number(b.score);
+  if (!Number.isInteger(score) || score < 0 || score > 100) failValidation([["score", "امتیاز باید عددی بین ۰ تا ۱۰۰ باشد."]]);
+  const sub = await env.DB.prepare("SELECT id FROM submissions WHERE id = ?").bind(params.id).first();
+  if (!sub) return fail("اثر پیدا نشد.", 404, "not_found");
+  await env.DB.prepare(
+    `INSERT INTO submission_scores (id, submission_id, judge_id, score, note, at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(submission_id, judge_id) DO UPDATE SET score = excluded.score, note = excluded.note, at = excluded.at`
+  ).bind(randomToken(12), params.id, session.user.id, score, String(b.note || ""), now()).run();
+  await audit(env, session.user, "call.score", params.id, null, { score });
+  return ok({ score });
+}
+
+export async function setSubmissionStatus(env, request, params) {
+  const session = await guard(env, request, "call", "judge");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const status = oneOf(String(b.status || ""), SUBMISSION_STATUSES, "وضعیت اثر");
+  const before = await env.DB.prepare("SELECT * FROM submissions WHERE id = ?").bind(params.id).first();
+  if (!before) return fail("اثر پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("UPDATE submissions SET status = ? WHERE id = ?").bind(status, params.id).run();
+  await audit(env, session.user, "call.status", params.id, { status: before.status }, { status });
+  return ok({ status });
+}
+
+/* ═══════════════════════════ فاز ۴: نمایندگان سازمان ═══════════════════════════ */
+export async function listOrgs(env, request) {
+  const session = await guard(env, request, "org", "read");
+  if (session.user.role === "org_admin") {
+    const prof = await env.DB.prepare("SELECT * FROM org_profiles WHERE user_id = ?").bind(session.user.id).first();
+    return ok(prof ? [prof] : []);
+  }
+  const { results } = await env.DB.prepare(
+    `SELECT p.*, u.name, u.phone AS user_phone, u.status AS user_status
+       FROM org_profiles p JOIN users u ON u.id = p.user_id ORDER BY p.created_at DESC LIMIT 200`
+  ).all();
+  return ok(results);
+}
+
+export async function saveOrg(env, request) {
+  const session = await guard(env, request, "org", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const errs = [];
+  if (!String(b.user_id || "").trim()) errs.push(["user_id", "انتخاب کاربر الزامی است."]);
+  if (!String(b.org_name || "").trim()) errs.push(["org_name", "نام سازمان الزامی است."]);
+  const code = String(b.code || "").trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{2,30}$/.test(code)) errs.push(["code", "کد سازمان باید لاتین، کوچک و ۳ تا ۳۱ نویسه باشد."]);
+  if (errs.length) failValidation(errs);
+  const user = await env.DB.prepare("SELECT id, role FROM users WHERE id = ?").bind(b.user_id).first();
+  if (!user) return fail("کاربر پیدا نشد.", 404, "not_found");
+  await env.DB.prepare(
+    `INSERT INTO org_profiles (user_id, code, org_name, contact_name, phone, quota, active, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET code = excluded.code, org_name = excluded.org_name,
+       contact_name = excluded.contact_name, phone = excluded.phone, quota = excluded.quota, active = excluded.active`
+  ).bind(b.user_id, code, str(b.org_name, { label: "نام سازمان" }), String(b.contact_name || ""),
+         normalizePhone(b.phone || ""), Math.max(0, Number(b.quota) || 0),
+         b.active === undefined ? 1 : (bool(b.active) ? 1 : 0), now()).run();
+  await audit(env, session.user, "org.save", b.user_id, null, { code });
+  return ok({ user_id: b.user_id, code });
+}
+
+export async function orgDashboard(env, request) {
+  const session = await guard(env, request, "org", "read");
+  let prof;
+  if (session.user.role === "org_admin") {
+    prof = await env.DB.prepare("SELECT * FROM org_profiles WHERE user_id = ? AND active = 1").bind(session.user.id).first();
+  } else {
+    const uid = new URL(request.url).searchParams.get("user_id");
+    prof = uid ? await env.DB.prepare("SELECT * FROM org_profiles WHERE user_id = ?").bind(uid).first() : null;
+  }
+  if (!prof) return fail("پروفایل سازمان پیدا نشد.", 404, "not_found");
+  const { results: regs } = await env.DB.prepare(
+    `SELECT r.id, r.code, r.status, r.created_at, e.title AS event FROM registrations r
+       JOIN events e ON e.id = r.event_id WHERE r.org_code = ? ORDER BY r.created_at DESC LIMIT 200`
+  ).bind(prof.code).all();
+  return ok({
+    org: prof,
+    registrations: regs,
+    used: regs.filter((r) => r.status !== "cancelled").length,
+    remaining: Math.max(0, (prof.quota || 0) - regs.filter((r) => r.status !== "cancelled").length),
   });
 }

@@ -23,7 +23,7 @@ const MATRIX = {
     write: ["super_admin", "event_manager", "academy_admin"],
   },
   registration: {
-    read: ["super_admin", "event_manager", "academy_admin", "finance_manager", "support_agent"],
+    read: ["super_admin", "event_manager", "academy_admin", "finance_manager", "support_agent", "org_admin"],
     write: ["super_admin", "event_manager", "academy_admin"],
   },
   payment: { read: ["super_admin", "finance_manager"], refund: ["super_admin", "finance_manager"] },
@@ -63,7 +63,47 @@ const MATRIX = {
     issue: ["super_admin", "academy_admin"],
     revoke: ["super_admin", "academy_admin"],
   },
-  report: { read: ["super_admin", "finance_manager", "event_manager", "academy_admin", "crm_manager", "marketing_manager"] },
+  automation: {
+    read: ["super_admin", "marketing_manager", "crm_manager"],
+    write: ["super_admin", "marketing_manager"],
+    run: ["super_admin", "marketing_manager"],
+  },
+  loyalty: {
+    read: ["super_admin", "crm_manager", "marketing_manager"],
+    write: ["super_admin", "crm_manager"],
+  },
+  assistant: {
+    read: ["super_admin", "content_editor", "content_author", "marketing_manager"],
+    write: ["super_admin", "content_editor", "content_author"],
+  },
+  analysis: { read: ["super_admin", "marketing_manager", "crm_manager", "support_agent"] },
+  chat: { read: ["super_admin", "support_agent"] },
+  shop: {
+    read: ["super_admin", "finance_manager", "marketing_manager", "content_editor"],
+    write: ["super_admin", "marketing_manager", "content_editor"],
+  },
+  order: {
+    read: ["super_admin", "finance_manager", "marketing_manager"],
+    write: ["super_admin", "finance_manager"],
+  },
+  call: {
+    read: ["super_admin", "event_manager", "academy_admin", "content_editor"],
+    write: ["super_admin", "event_manager", "academy_admin"],
+    judge: ["super_admin", "event_manager", "academy_admin"],
+  },
+  org: {
+    read: ["super_admin", "b2b_manager", "org_admin"],
+    write: ["super_admin", "b2b_manager"],
+  },
+  brand: {
+    read: ["super_admin", "content_editor", "marketing_manager"],
+    write: ["super_admin", "content_editor"],
+  },
+  report: {
+    read: ["super_admin", "finance_manager", "event_manager", "academy_admin", "crm_manager", "marketing_manager"],
+    write: ["super_admin", "marketing_manager"],
+    run: ["super_admin", "marketing_manager"],
+  },
   settings: { read: ["super_admin"], write: ["super_admin"] },
   audit: { read: ["super_admin"] },
 };

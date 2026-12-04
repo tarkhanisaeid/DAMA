@@ -44,3 +44,34 @@ test("تیکت عمومی بدون شماره معتبر رد می‌شود", as
   });
   assert.equal(res.status, 400);
 });
+
+test("مسیرهای عمومی فاز ۳ و ۴ پاسخ می‌دهند", async () => {
+  const locales = await call("/api/v1/locales");
+  assert.equal(locales.status, 200);
+  assert.equal((await locales.json()).data.default, "fa");
+
+  const i18n = await call("/api/v1/i18n/en");
+  assert.equal((await i18n.json()).data.strings.nav_shop, "Shop");
+
+  const products = await call("/api/v1/shop/products");
+  assert.equal(products.status, 200);
+  assert.ok(Array.isArray((await products.json()).data));
+
+  const calls = await call("/api/v1/calls");
+  assert.equal(calls.status, 200);
+
+  const chat = await call("/api/v1/chat", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "https://damagroup.ir" },
+    body: JSON.stringify({ message: "سلام" }),
+  });
+  assert.equal(chat.status, 200);
+  assert.equal((await chat.json()).data.matched, false);
+});
+
+test("مسیرهای مدیریتی فاز ۳ بدون ورود بسته‌اند", async () => {
+  for (const path of ["/api/v1/admin/sequences", "/api/v1/loyalty", "/api/v1/admin/products", "/api/v1/admin/calls", "/api/v1/admin/brands"]) {
+    const res = await call(path);
+    assert.equal(res.status, 401, path);
+  }
+});
