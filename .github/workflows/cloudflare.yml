@@ -2,7 +2,8 @@ name: Deploy to Cloudflare Workers
 
 # انتشار کامل روی Cloudflare از داخل GitHub.
 # فقط یک راز لازم است: CLOUDFLARE_API_TOKEN
-# شناسهٔ حساب (اگر داده نشود) و پایگاه دادهٔ D1 (اگر نباشد) خودکار پیدا یا ساخته می‌شوند.
+# اگر راز تنظیم نشده یا توکن نامعتبر باشد، اجرا با خطای روشن متوقف می‌شود
+# تا با تیک سبزِ بی‌خطر اشتباه گرفته نشود.
 
 on:
   push:
@@ -20,23 +21,36 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-
 jobs:
-  deploy:
+  preflight:
+    name: Check Cloudflare token
     runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACCOUNT_SECRET: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    outputs:
+      account: ${{ steps.check.outputs.account }}
     steps:
-      - name: Resolve account id
-        id: account
-        env:
-          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT_SECRET: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/deploy
+          sparse-checkout-cone-mode: false
+
+      - id: check
+        name: Verify token and resolve account
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Cloudflare token missing::Add CLOUDFLARE_API_TOKEN in Settings -> Secrets and variables -> Actions and run again."
-            exit 0
+            echo "::error title=CLOUDFLARE_API_TOKEN is missing::Settings -> Secrets and variables -> Actions -> New repository secret. Name it exactly CLOUDFLARE_API_TOKEN. Then run this workflow again."
+            {
+              echo "## Deploy blocked"
+              echo ""
+              echo "The secret **CLOUDFLARE_API_TOKEN** is not set, so nothing was deployed."
+              echo ""
+              echo "1. Settings -> Secrets and variables -> Actions"
+              echo "2. New repository secret: name \`CLOUDFLARE_API_TOKEN\`, value: your API token"
+              echo "3. Actions -> Deploy to Cloudflare Workers -> Run workflow"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
 
           ACCOUNT="$ACCOUNT_SECRET"
@@ -44,39 +58,50 @@ jobs:
             curl -sS -H "Authorization: Bearer $TOKEN" \
               "https://api.cloudflare.com/client/v4/accounts" -o accounts.json || true
             ACCOUNT=$(python3 tools/deploy/cf_helper.py account accounts.json)
+            if [ -z "$ACCOUNT" ] && grep -q '"success":false' accounts.json 2>/dev/null; then
+              echo "::error title=Cloudflare rejected the token::The API token is invalid, expired, or lacks permission. Create a new token with Workers Scripts: Edit and D1: Edit."
+              head -c 800 accounts.json || true
+              echo "## Deploy blocked" >> "$GITHUB_STEP_SUMMARY"
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              echo "Cloudflare rejected the API token. Create a new token with **Workers Scripts: Edit** and **D1: Edit**." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
           fi
 
           if [ -z "$ACCOUNT" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::error title=Account id unknown::Token works but the account id could not be resolved. Add CLOUDFLARE_ACCOUNT_ID (Workers and Pages page, right column) as a second secret."
-            exit 0
+            echo "::error title=Account id could not be resolved::Add CLOUDFLARE_ACCOUNT_ID as a second secret (Workers and Pages page, right column, Account ID)."
+            echo "## Deploy blocked" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Token works but the account id could not be resolved. Add **CLOUDFLARE_ACCOUNT_ID** as a second secret." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
 
-          echo "CLOUDFLARE_ACCOUNT_ID=$ACCOUNT" >> "$GITHUB_ENV"
-          echo "id=$ACCOUNT" >> "$GITHUB_OUTPUT"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "account id: $ACCOUNT"
+          echo "account=$ACCOUNT" >> "$GITHUB_OUTPUT"
 
+  deploy:
+    name: Deploy
+    needs: preflight
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ needs.preflight.outputs.account }}
+    steps:
       - uses: actions/checkout@v4
-        if: steps.account.outputs.ready == 'true'
 
       - uses: actions/setup-node@v4
-        if: steps.account.outputs.ready == 'true'
         with:
           node-version: "22"
           cache: "npm"
 
       - name: Install dependencies
-        if: steps.account.outputs.ready == 'true'
         run: npm ci
 
       - name: Run tests
-        if: steps.account.outputs.ready == 'true'
         run: npm test
 
       - name: Resolve D1 database id
         id: d1
-        if: steps.account.outputs.ready == 'true'
         run: |
           npx wrangler d1 list --json > dbs.txt 2>/dev/null || true
           DB_ID=$(python3 tools/deploy/cf_helper.py d1-id dbs.txt dama)
@@ -98,11 +123,9 @@ jobs:
           echo "id=$DB_ID" >> "$GITHUB_OUTPUT"
 
       - name: Apply D1 migrations
-        if: steps.account.outputs.ready == 'true'
         run: npx wrangler d1 migrations apply dama --remote
 
       - name: Set SETUP_TOKEN if provided
-        if: steps.account.outputs.ready == 'true'
         env:
           SETUP_TOKEN: ${{ secrets.SETUP_TOKEN }}
         run: |
@@ -114,14 +137,13 @@ jobs:
 
       - name: Deploy Worker
         id: deploy
-        if: steps.account.outputs.ready == 'true'
         run: |
           npx wrangler deploy 2>&1 | tee deploy.log
           URL=$(python3 tools/deploy/cf_helper.py worker-url deploy.log)
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test
-        if: steps.account.outputs.ready == 'true' && steps.deploy.outputs.url != ''
+        if: steps.deploy.outputs.url != ''
         run: |
           URL="${{ steps.deploy.outputs.url }}"
           echo "Checking $URL/api/v1/health"
@@ -139,12 +161,11 @@ jobs:
           fi
 
       - name: Summary
-        if: steps.account.outputs.ready == 'true'
         run: |
           echo "### DAMA deployed" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "- Worker URL: ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Account id: ${{ steps.account.outputs.id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Account id: ${{ needs.preflight.outputs.account }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- D1 database id: ${{ steps.d1.outputs.id }}" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "Open the site URL, then visit /setup once to create the first admin." >> "$GITHUB_STEP_SUMMARY"
