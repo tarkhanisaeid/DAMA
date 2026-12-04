@@ -27,12 +27,13 @@
 <header class="site-header">
   <div class="container site-header__bar">
     <a class="brand" href="index.html" aria-label="DAMA — صفحهٔ اصلی">
-      <img class="brand__logo logo-on-light" src="assets/brand/dama-logo-horizontal-black.png" alt="DAMA GROUP" width="180" height="42">
-      <img class="brand__logo logo-on-dark" src="assets/brand/dama-logo-horizontal-white.png" alt="" width="180" height="42" aria-hidden="true">
+      <img class="brand__logo logo-on-light" data-media="logo_header" src="assets/brand/dama-logo-horizontal-black.png" alt="DAMA GROUP" width="180" height="42">
+      <img class="brand__logo logo-on-dark" data-media="logo_header_dark" src="assets/brand/dama-logo-horizontal-white.png" alt="" width="180" height="42" aria-hidden="true">
     </a>
     <nav class="nav" aria-label="منوی اصلی"><a class="active" href="index.html">خانه</a>
 <a class="" href="about.html">دربارهٔ داما</a>
 <a class="" href="news/index.html">اخبار</a>
+<a class="" href="faq/index.html">پرسش‌های متداول</a>
 <a class="" href="shop/index.html">فروشگاه</a>
 <a class="" href="calls/index.html">فراخوان‌ها</a>
 <div class="nav__item">
@@ -42,6 +43,7 @@
 <a class="" href="contact.html">تماس با ما</a></nav>
     <div class="header-actions">
       <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر حالت روشن و تیره" title="حالت روشن / تیره"><span class="theme-icon-sun" aria-hidden="true">☀</span><span class="theme-icon-moon" aria-hidden="true">☾</span></button>
+      <a class="btn btn--ghost btn--sm header-account" href="/account/">حساب کاربری</a>
       <a class="btn btn--primary btn--up" href="up/index.html">داماپ <span aria-hidden="true">↗</span></a>
       <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="باز کردن منو">☰</button>
     </div>
@@ -52,6 +54,8 @@
     <a href="news/index.html">اخبار</a>
     <a href="shop/index.html">فروشگاه</a>
     <a href="calls/index.html">فراخوان‌ها</a>
+    <a href="faq/index.html">پرسش‌های متداول</a>
+    <a href="/account/">حساب کاربری</a>
     <a href="ecosystems/index.html">زیست‌بوم‌ها</a>
     <div class="mobile-sub"><a href="up/index.html">داماپ — <span class="en">DAMA UP</span></a><a href="ecosystems/studio.html">داما استودیو — <span class="en">DAMA STUDIO</span></a><a href="ecosystems/fund.html">داما فاند — <span class="en">DAMA FUND</span></a><a href="ecosystems/global.html">داما گلوبال — <span class="en">DAMA GLOBAL</span></a><a href="ecosystems/see.html">داما سی — <span class="en">DAMA SEE</span></a><a href="ecosystems/shop.html">داما شاپ — <span class="en">DAMA SHOP</span></a><a href="ecosystems/land.html">داما لند — <span class="en">DAMA LAND</span></a><a href="ecosystems/lab.html">داما لب — <span class="en">DAMA LAB</span></a><a href="ecosystems/zi.html">داما زی — <span class="en">DAMA ZI</span></a></div>
     <a href="contact.html">تماس با ما</a>
@@ -60,7 +64,7 @@
 </header>
 <main id="main">
 <section class="hero">
-  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="hero__media" data-media="home_hero"><div class="hero__pattern"></div></div>
   <div class="container hero__inner">
     <div class="hero__content">
       <span class="eyebrow">DAMA GROUP · زیست‌بوم صنایع خلاق</span>
@@ -89,7 +93,7 @@
       <a class="link-arrow" href="about.html">بیشتر دربارهٔ داما</a>
     </div>
     <div class="reveal" style="border-radius:var(--radius-lg);overflow:hidden">
-      <div class="media-panel mp--orange " style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA STUDIO</span><span class="media-panel__tag">DAMA GROUP</span></div>
+      <div class="media-panel mp--orange " data-media="eco_studio" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA STUDIO</span><span class="media-panel__tag">DAMA GROUP</span></div>
     </div>
   </div>
 </section>
@@ -102,63 +106,63 @@
       <p>هر زیست‌بوم یک تخصص مستقل دارد و در کنار بقیه، مسیر کامل ایده تا بازار را می‌سازد.</p>
     </div>
     <div class="eco-grid"><a class="eco-card reveal" href="up/index.html">
-  <div class="media-panel mp--orange eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
+  <div class="media-panel mp--orange eco-card__media" data-media="eco_up" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داماپ</strong><span class="en">DAMA UP</span></span>
   </div>
   <p class="eco-card__desc">رویدادها، مسابقات، بوت‌کمپ‌ها، آموزش و توسعهٔ جامعه</p>
 </a><a class="eco-card reveal" href="ecosystems/studio.html">
-  <div class="media-panel mp--orange eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA STUDIO</span><span class="media-panel__tag">داما استودیو</span></div>
+  <div class="media-panel mp--orange eco-card__media" data-media="eco_studio" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA STUDIO</span><span class="media-panel__tag">داما استودیو</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داما استودیو</strong><span class="en">DAMA STUDIO</span></span>
   </div>
   <p class="eco-card__desc">شبکه‌سازی، تیم‌سازی و تولید محصولات خلاق؛ همراه با AI Studio</p>
 </a><a class="eco-card reveal" href="ecosystems/fund.html">
-  <div class="media-panel mp--mint eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA FUND</span><span class="media-panel__tag">داما فاند</span></div>
+  <div class="media-panel mp--mint eco-card__media" data-media="eco_fund" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA FUND</span><span class="media-panel__tag">داما فاند</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داما فاند</strong><span class="en">DAMA FUND</span></span>
   </div>
   <p class="eco-card__desc">شتاب‌دهی مالی، سرمایه‌گذاری و تأمین مالی</p>
 </a><a class="eco-card reveal" href="ecosystems/global.html">
-  <div class="media-panel mp--gold eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA GLOBAL</span><span class="media-panel__tag">داما گلوبال</span></div>
+  <div class="media-panel mp--gold eco-card__media" data-media="eco_global" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA GLOBAL</span><span class="media-panel__tag">داما گلوبال</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داما گلوبال</strong><span class="en">DAMA GLOBAL</span></span>
   </div>
   <p class="eco-card__desc">همکاری‌های بین‌المللی، بازاریابی، پاویون‌ها و تولید مشترک</p>
 </a><a class="eco-card reveal" href="ecosystems/see.html">
-  <div class="media-panel mp--ink eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA SEE</span><span class="media-panel__tag">داما سی</span></div>
+  <div class="media-panel mp--ink eco-card__media" data-media="eco_see" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA SEE</span><span class="media-panel__tag">داما سی</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داما سی</strong><span class="en">DAMA SEE</span></span>
   </div>
   <p class="eco-card__desc">انتشار و توزیع محتوای ویدیویی؛ VOD و ویدیو</p>
 </a><a class="eco-card reveal" href="ecosystems/shop.html">
-  <div class="media-panel mp--mauve eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA SHOP</span><span class="media-panel__tag">داما شاپ</span></div>
+  <div class="media-panel mp--mauve eco-card__media" data-media="eco_shop" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA SHOP</span><span class="media-panel__tag">داما شاپ</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داما شاپ</strong><span class="en">DAMA SHOP</span></span>
   </div>
   <p class="eco-card__desc">فروش محصولات جانبی و تجاری‌سازی دارایی‌های فکری</p>
 </a><a class="eco-card reveal" href="ecosystems/land.html">
-  <div class="media-panel mp--mint eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA LAND</span><span class="media-panel__tag">داما لند</span></div>
+  <div class="media-panel mp--mint eco-card__media" data-media="eco_land" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA LAND</span><span class="media-panel__tag">داما لند</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داما لند</strong><span class="en">DAMA LAND</span></span>
   </div>
   <p class="eco-card__desc">سرگرمی و تجربه‌های حضوری مبتنی بر شخصیت‌ها و جهان‌های داستانی</p>
 </a><a class="eco-card reveal" href="ecosystems/lab.html">
-  <div class="media-panel mp--gold eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA LAB</span><span class="media-panel__tag">داما لب</span></div>
+  <div class="media-panel mp--gold eco-card__media" data-media="eco_lab" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA LAB</span><span class="media-panel__tag">داما لب</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داما لب</strong><span class="en">DAMA LAB</span></span>
   </div>
   <p class="eco-card__desc">ایده‌پردازی، توسعه محتوا و شتاب‌دهی دارایی‌های فکری</p>
 </a><a class="eco-card reveal" href="ecosystems/zi.html">
-  <div class="media-panel mp--sage eco-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA ZI</span><span class="media-panel__tag">داما زی</span></div>
+  <div class="media-panel mp--sage eco-card__media" data-media="eco_zi" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA ZI</span><span class="media-panel__tag">داما زی</span></div>
   <div class="eco-card__body">
     <span class="eco-card__arrow" aria-hidden="true">←</span>
     <span class="eco-card__title"><strong>داما زی</strong><span class="en">DAMA ZI</span></span>
@@ -196,25 +200,25 @@
       <p>فرصت‌های همکاری متناسب با نقش شما؛ هر مسیر به یک اقدام مشخص ختم می‌شود.</p>
     </div>
     <div class="aud-grid"><a class="aud-card reveal" href="forms/production.html">
-  <div class="media-panel mp--orange aud-card__media" style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
+  <div class="media-panel mp--orange aud-card__media" data-media="eco_up" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
   <div class="aud-card__body"><strong>هنرمندان و متخصصان</strong><p>پروفایل حرفه‌ای بساز و به تیم‌های پروژه‌محور بپیوند.</p><span class="link-arrow">ثبت پروفایل</span></div>
 </a><a class="aud-card reveal" href="forms/organization.html">
-  <div class="media-panel mp--orange aud-card__media" style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA STUDIO</span><span class="media-panel__tag">داما استودیو</span></div>
+  <div class="media-panel mp--orange aud-card__media" data-media="eco_studio" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA STUDIO</span><span class="media-panel__tag">داما استودیو</span></div>
   <div class="aud-card__body"><strong>استودیوها و شرکت‌ها</strong><p>ظرفیت تولید، توزیع و توسعهٔ محصول را با داما شریک شو.</p><span class="link-arrow">درخواست همکاری</span></div>
 </a><a class="aud-card reveal" href="forms/idea.html">
-  <div class="media-panel mp--mint aud-card__media" style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA FUND</span><span class="media-panel__tag">داما فاند</span></div>
+  <div class="media-panel mp--mint aud-card__media" data-media="eco_fund" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA FUND</span><span class="media-panel__tag">داما فاند</span></div>
   <div class="aud-card__body"><strong>صاحبان ایده و پروژه</strong><p>ایده، داستان یا جهان داستانی را برای ارزیابی و توسعه ثبت کن.</p><span class="link-arrow">ثبت ایده</span></div>
 </a><a class="aud-card reveal" href="forms/investor.html">
-  <div class="media-panel mp--gold aud-card__media" style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA GLOBAL</span><span class="media-panel__tag">داما گلوبال</span></div>
+  <div class="media-panel mp--gold aud-card__media" data-media="eco_global" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA GLOBAL</span><span class="media-panel__tag">داما گلوبال</span></div>
   <div class="aud-card__body"><strong>سرمایه‌گذاران</strong><p>فرصت‌های ارزیابی‌شدهٔ صنایع خلاق را بررسی کن.</p><span class="link-arrow">معرفی ظرفیت</span></div>
 </a><a class="aud-card reveal" href="up/index.html">
-  <div class="media-panel mp--ink aud-card__media" style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA SEE</span><span class="media-panel__tag">داما سی</span></div>
+  <div class="media-panel mp--ink aud-card__media" data-media="eco_see" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA SEE</span><span class="media-panel__tag">داما سی</span></div>
   <div class="aud-card__body"><strong>مدارس و دانشگاه‌ها</strong><p>مسیرهای آموزشی، استعدادیابی و رویدادهای داماپ.</p><span class="link-arrow">مشاهدهٔ داماپ</span></div>
 </a><a class="aud-card reveal" href="forms/organization.html">
-  <div class="media-panel mp--mauve aud-card__media" style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA SHOP</span><span class="media-panel__tag">داما شاپ</span></div>
+  <div class="media-panel mp--mauve aud-card__media" data-media="eco_shop" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA SHOP</span><span class="media-panel__tag">داما شاپ</span></div>
   <div class="aud-card__body"><strong>سازمان‌ها و برندها</strong><p>سفارش تولید، پروژهٔ مشترک، رویداد یا حمایت سازمانی.</p><span class="link-arrow">درخواست سازمانی</span></div>
 </a><a class="aud-card reveal" href="forms/organization.html">
-  <div class="media-panel mp--mint aud-card__media" style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA LAND</span><span class="media-panel__tag">داما لند</span></div>
+  <div class="media-panel mp--mint aud-card__media" data-media="eco_land" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA LAND</span><span class="media-panel__tag">داما لند</span></div>
   <div class="aud-card__body"><strong>شرکای بین‌المللی</strong><p>تولید مشترک، توزیع، لایسنس و حضور در بازارهای منطقه.</p><span class="link-arrow">همکاری بین‌المللی</span></div>
 </a></div>
   </div>
@@ -227,21 +231,21 @@
       <a class="link-arrow" href="news/index.html">همهٔ اخبار و فراخوان‌ها</a>
     </div>
     <div class="news-grid"><article class="news-card reveal">
-  <div class="media-panel mp--orange news-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
+  <div class="media-panel mp--orange news-card__media" data-media="eco_up" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">داماپ</span></div>
   <div class="news-card__body">
     <div class="card__meta"><span class="tag tag--gold">فراخوان</span><span class="tag">آذر ۱۴۰۴</span></div>
     <h3>آغاز پذیرش ایده برای دورهٔ نخست DAMA LAB</h3><p>ایده‌های دارای پتانسیل روایی و بازار، وارد مسیر ارزیابی، توسعهٔ پرونده و آماده‌سازی برای تولید می‌شوند.</p>
     <a class="link-arrow" href="news/index.html">ادامهٔ مطلب</a>
   </div>
 </article><article class="news-card reveal">
-  <div class="media-panel mp--orange news-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA STUDIO</span><span class="media-panel__tag">داما استودیو</span></div>
+  <div class="media-panel mp--orange news-card__media" data-media="eco_studio" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA STUDIO</span><span class="media-panel__tag">داما استودیو</span></div>
   <div class="news-card__body">
     <div class="card__meta"><span class="tag tag--info">رویداد</span><span class="tag">مهر ۱۴۰۴</span></div>
     <h3>گزارش رویداد استعدادیابی داماپ</h3><p>معرفی استعدادهای مدارس و دانشگاه‌ها و اتصال آن‌ها به مسیرهای آموزشی و تیم‌های تولید.</p>
     <a class="link-arrow" href="news/index.html">ادامهٔ مطلب</a>
   </div>
 </article><article class="news-card reveal">
-  <div class="media-panel mp--mint news-card__media" style="aspect-ratio:16/10" aria-hidden="true"><span class="media-panel__latin">DAMA FUND</span><span class="media-panel__tag">داما فاند</span></div>
+  <div class="media-panel mp--mint news-card__media" data-media="eco_fund" style="aspect-ratio:16/10"><span class="media-panel__latin">DAMA FUND</span><span class="media-panel__tag">داما فاند</span></div>
   <div class="news-card__body">
     <div class="card__meta"><span class="tag tag--ok">بین‌المللی</span><span class="tag">آبان ۱۴۰۴</span></div>
     <h3>همکاری تولید مشترک با شریک منطقه‌ای</h3><p>مذاکرات DAMA GLOBAL برای تولید مشترک و توزیع منطقه‌ای یک عنوان انیمیشن در جریان است.</p>
@@ -265,7 +269,7 @@
       <div class="hero__actions"><a class="btn btn--primary" href="up/index.html">مشاهدهٔ رویدادها و دوره‌ها</a></div>
     </div>
     <div class="reveal" style="border-radius:var(--radius-lg);overflow:hidden">
-      <div class="media-panel mp--orange " style="aspect-ratio:4/3" aria-hidden="true"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">DAMA UP</span></div>
+      <div class="media-panel mp--orange " data-media="eco_up" style="aspect-ratio:4/3"><span class="media-panel__latin">DAMA UP</span><span class="media-panel__tag">DAMA UP</span></div>
     </div>
   </div>
 </section>
@@ -289,7 +293,7 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand"><img class="brand__logo" src="assets/brand/dama-logo-horizontal-white.png" alt="DAMA GROUP" width="196" height="46"></div>
+      <div class="footer-brand"><img class="brand__logo" data-media="logo_footer" src="assets/brand/dama-logo-horizontal-white.png" alt="DAMA GROUP" width="196" height="46"></div>
       <p style="font-size:.88rem;max-width:34ch;color:#aab4bf">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
       <p class="footer-social__label">شبکه‌های اجتماعی داما</p>
       <div class="footer-social"><a class="social-chip" href="https://www.instagram.com/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="اینستاگرام داما (در تب جدید)">اینستاگرام</a><a class="social-chip" href="https://t.me/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="تلگرام داما (در تب جدید)">تلگرام</a><a class="social-chip" href="https://eitaa.com/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="ایتا داما (در تب جدید)">ایتا</a><a class="social-chip" href="https://ble.ir/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="بله داما (در تب جدید)">بله</a><a class="social-chip" href="https://rubika.ir/damastudio_ir" target="_blank" rel="noopener noreferrer me" aria-label="روبیکا داما (در تب جدید)">روبیکا</a></div>
@@ -310,6 +314,8 @@
         <li><a href="news/index.html">اخبار</a></li>
         <li><a href="shop/index.html">فروشگاه داما</a></li>
         <li><a href="calls/index.html">فراخوان‌ها</a></li>
+        <li><a href="faq/index.html">پرسش‌های متداول</a></li>
+        <li><a href="/account/">حساب کاربری</a></li>
         <li><a href="ecosystems/index.html">نقشهٔ زیست‌بوم‌ها</a></li>
         <li><a href="support/index.html">پشتیبانی و تیکت</a></li>
         <li><a href="verify/index.html">استعلام گواهی</a></li>
@@ -338,6 +344,8 @@
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/news.js" defer></script>
 <script src="assets/js/i18n.js" defer></script>
+<script src="assets/js/media.js" defer></script>
+<script src="assets/js/branding.js" defer></script>
 <script src="assets/js/chat.js" defer></script>
 
 </body>

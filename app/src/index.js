@@ -16,6 +16,10 @@ r.post("/api/v1/auth/logout", (env, req) => api.logoutHandler(env, req));
 r.get("/api/v1/me", (env, req) => api.meHandler(env, req));
 r.post("/api/v1/auth/otp/request", (env, req) => api.otpRequest(env, req));
 r.post("/api/v1/auth/otp/verify", (env, req) => api.otpVerify(env, req));
+r.post("/api/v1/auth/register", (env, req) => api.registerMember(env, req));
+r.get("/api/v1/me/overview", (env, req) => api.myOverview(env, req));
+r.get("/api/v1/me/profile", (env, req) => api.myProfile(env, req));
+r.patch("/api/v1/me", (env, req) => api.updateMyProfile(env, req));
 r.post("/api/v1/registrations", (env, req) => api.registerPublic(env, req));
 r.post("/api/v1/consent", (env, req) => api.recordConsent(env, req));
 r.post("/api/v1/payments/callback", (env, req) => api.paymentCallback(env, req));
@@ -28,6 +32,9 @@ r.get("/api/v1/certificates/verify/:code", (env, req, p) => api.verifyCertificat
 r.post("/api/v1/chat", (env, req) => api.chatAsk(env, req));
 r.post("/api/v1/chat/:id/escalate", (env, req, p) => api.chatEscalate(env, req, p));
 r.get("/api/v1/locales", (env) => api.publicLocales(env));
+r.get("/api/v1/media", (env) => api.listMediaPublic(env));
+r.get("/api/v1/media/file/:key", (env, req, p) => api.getMediaFile(env, req, p));
+r.get("/api/v1/branding", (env) => api.getBrandingPublic(env));
 r.get("/api/v1/i18n/:locale", (env, req, p) => api.publicStrings(env, req, p));
 r.get("/api/v1/shop/products", (env, req) => api.listProductsPublic(env, req));
 r.get("/api/v1/shop/products/:slug", (env, req, p) => api.getProductPublic(env, req, p));
@@ -96,6 +103,11 @@ r.get("/api/v1/admin/reports", (env, req) => api.listReports(env, req));
 r.post("/api/v1/admin/reports", (env, req) => api.saveReport(env, req));
 r.post("/api/v1/admin/reports/:id/run", (env, req, p) => api.runReport(env, req, p));
 r.get("/api/v1/admin/forecast", (env, req) => api.forecastEvents(env, req));
+r.get("/api/v1/admin/media", (env, req) => api.listMediaAdmin(env, req));
+r.get("/api/v1/admin/media/slots", (env, req) => api.listMediaSlots(env, req));
+r.post("/api/v1/admin/media", (env, req) => api.saveMedia(env, req));
+r.del("/api/v1/admin/media/:key", (env, req, p) => api.deleteMedia(env, req, p));
+r.post("/api/v1/admin/branding", (env, req) => api.saveBranding(env, req));
 r.get("/api/v1/admin/brands", (env, req) => api.listBrands(env, req));
 r.post("/api/v1/admin/brands", (env, req) => api.saveBrand(env, req));
 r.get("/api/v1/admin/translations", (env, req) => api.listTranslations(env, req));
@@ -136,22 +148,27 @@ function shell(title, bodyClass, script = "/panel/app.js") {
 async function panelGate(env, request) {
   const session = await findSession(env, request);
   if (!session) return null;
+  // اعضای عادی به پنل مدیریت راه ندارند؛ فقط نقش‌های کارکنان.
+  if (session.user.role === "member") return null;
   return session;
 }
 
 r.get("/login", async (env, request) => {
   const s = await findSession(env, request);
-  if (s) return redirect("/admin/");
+  if (s) return redirect(s.user.role === "member" ? "/account/" : "/panel/");
   return html(shell("ورود به پنل مدیریت | DAMA", "panel-login"));
 });
 
 r.get("/setup", async (env) => {
-  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'super_admin'").first();
   if ((row?.n || 0) > 0) return redirect("/login");
   return html(shell("راه‌اندازی اولیه | DAMA", "panel-login"));
 });
 
 r.get("/join", async () => html(shell("ثبت‌نام رویداد | داماپ", "panel-login", "/panel/join.js")));
+
+r.get("/account/", async () => html(shell("حساب کاربری | داما", "panel-login", "/panel/account.js")));
+r.get("/account", async () => redirect("/account/"));
 
 r.get("/panel", async (env, request) => {
   if (!(await panelGate(env, request))) return redirect("/login");

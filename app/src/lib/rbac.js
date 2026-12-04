@@ -99,6 +99,10 @@ const MATRIX = {
     read: ["super_admin", "content_editor", "marketing_manager"],
     write: ["super_admin", "content_editor"],
   },
+  media: {
+    read: ["super_admin", "content_editor", "marketing_manager", "content_author"],
+    write: ["super_admin", "content_editor", "marketing_manager"],
+  },
   report: {
     read: ["super_admin", "finance_manager", "event_manager", "academy_admin", "crm_manager", "marketing_manager"],
     write: ["super_admin", "marketing_manager"],

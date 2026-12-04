@@ -1,5 +1,5 @@
 // همهٔ مسیرهای API نسخهٔ ۱.
-import { ok, fail, readJson, clientIp } from "../lib/http.js";
+import { ok, fail, readJson, clientIp, redirect } from "../lib/http.js";
 import {
   requireAuth, requireCsrf, login, createSession, destroySession,
   issueOtp, verifyOtp, rateLimit, sendSms, sendEmail, SID,
@@ -18,7 +18,7 @@ import {
 import { answerFaq, analyzeFeedback, draftNews, forecastCapacity, renderTemplate, sequenceDueAt } from "../lib/text.js";
 import { tierFor, purchasePoints, summarizePoints, POINT_RULES, TIERS } from "../lib/loyalty.js";
 import { LOCALES, LOCALE_KEYS, normalizeLocale, stringsOf, withTranslation, TRANSLATABLE, dirOf } from "../lib/i18n.js";
-import { hashPassword, safeEqual, hmacHex, randomToken } from "../lib/crypto.js";
+import { hashPassword, verifyPassword, safeEqual, hmacHex, randomToken } from "../lib/crypto.js";
 
 const now = () => new Date().toISOString();
 
@@ -55,15 +55,23 @@ const userView = (u) => ({
 
 /* ─────────────────────────────── ورود و نشست ─────────────────────────────── */
 export async function health(env) {
-  const row = await env.DB.prepare("SELECT COUNT(*) AS users FROM users").first();
-  return ok({ status: "ok", users: row?.users ?? 0, env: env.ENV || "unknown" });
+  const [users, admins] = await env.DB.batch([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'super_admin'"),
+  ]);
+  return ok({
+    status: "ok",
+    users: users.results[0].n,
+    admins: admins.results[0].n,
+    env: env.ENV || "unknown",
+  });
 }
 
 export async function setup(env, request) {
   const body = await readJson(request);
   if (!env.SETUP_TOKEN) return fail("این سامانه هنوز برای راه‌اندازی پیکربندی نشده است.", 503, "setup_disabled");
   if (!safeEqual(body.token || "", env.SETUP_TOKEN)) return fail("توکن راه‌اندازی معتبر نیست.", 403, "setup_token");
-  const existing = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
+  const existing = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'super_admin'").first();
   if ((existing?.n || 0) > 0) return fail("مدیر سامانه از قبل ساخته شده است.", 409, "already_setup");
 
   const phone = normalizePhone(body.phone);
@@ -448,12 +456,14 @@ export async function saveFaq(env, request) {
   const b = await readJson(request);
   const id = b.id || randomToken(10);
   await env.DB.prepare(
-    `INSERT INTO faq (id, category, question, answer, sort_order, published, popular)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO faq (id, category, question, answer, sort_order, published, popular, keywords)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET category = excluded.category, question = excluded.question,
-       answer = excluded.answer, sort_order = excluded.sort_order, published = excluded.published, popular = excluded.popular`
+       answer = excluded.answer, sort_order = excluded.sort_order, published = excluded.published,
+       popular = excluded.popular, keywords = excluded.keywords`
   ).bind(id, str(b.category || "عمومی", { label: "دسته" }), str(b.question, { label: "پرسش" }),
-         str(b.answer, { label: "پاسخ" }), Number(b.sort_order) || 0, bool(b.published) ? 1 : 0, bool(b.popular) ? 1 : 0).run();
+         str(b.answer, { label: "پاسخ" }), Number(b.sort_order) || 0, bool(b.published) ? 1 : 0,
+         bool(b.popular) ? 1 : 0, String(b.keywords || "")).run();
   await audit(env, session.user, "faq.save", id, null, { question: b.question });
   return ok({ id });
 }
@@ -1954,4 +1964,277 @@ export async function orgDashboard(env, request) {
     used: regs.filter((r) => r.status !== "cancelled").length,
     remaining: Math.max(0, (prof.quota || 0) - regs.filter((r) => r.status !== "cancelled").length),
   });
+}
+
+/* ═══════════════════════════ حساب کاربران عمومی ═══════════════════════════ */
+
+export async function registerMember(env, request) {
+  const rl = await rateLimit(env, `signup:${clientIp(request)}`, 6, 900);
+  if (!rl.allowed) return fail("درخواست بیش از حد. کمی بعد دوباره امتحان کنید.", 429, "rate_limited");
+  const b = await readJson(request, 16 * 1024);
+  const phone = normalizePhone(b.phone);
+  const errs = [];
+  if (!String(b.name || "").trim()) errs.push(["name", "نام و نام خانوادگی الزامی است."]);
+  if (!isPhone(phone)) errs.push(["phone", "شمارهٔ موبایل معتبر نیست."]);
+  if (b.email && !isEmail(b.email)) errs.push(["email", "ایمیل معتبر نیست."]);
+  if (!b.password || String(b.password).length < 10) errs.push(["password", "رمز باید حداقل ۱۰ نویسه باشد."]);
+  if (b.consent !== true) errs.push(["consent", "پذیرش قوانین و حریم خصوصی الزامی است."]);
+  if (errs.length) failValidation(errs);
+
+  const dup = await env.DB.prepare("SELECT id, role FROM users WHERE phone = ?").bind(phone).first();
+  if (dup) {
+    if (dup.role !== "member") return fail("این شماره متعلق به حساب کارکنان است؛ از صفحهٔ ورود پنل استفاده کنید.", 409, "staff_account");
+    return fail("با این شماره قبلاً ثبت‌نام شده است. وارد شوید.", 409, "duplicate");
+  }
+
+  const id = randomToken(12);
+  await env.DB.prepare(
+    "INSERT INTO users (id, name, phone, email, password_hash, role, status, created_at) VALUES (?, ?, ?, ?, ?, 'member', 'active', ?)"
+  ).bind(id, str(b.name, { label: "نام" }), phone, String(b.email || "").trim(),
+         await hashPassword(String(b.password)), now()).run();
+
+  await env.DB.prepare("INSERT INTO consents (id, user_id, doc_key, version, at, ip) VALUES (?, ?, 'terms', '1.0', ?, ?)")
+    .bind(randomToken(10), id, now(), clientIp(request)).run();
+
+  let contact = await env.DB.prepare("SELECT id FROM crm_contacts WHERE phone = ?").bind(phone).first();
+  if (!contact) {
+    const cid = randomToken(12);
+    await env.DB.prepare(
+      "INSERT INTO crm_contacts (id, name, phone, email, lifecycle, consent_marketing, created_at) VALUES (?, ?, ?, ?, 'member', ?, ?)"
+    ).bind(cid, str(b.name, { label: "نام" }), phone, String(b.email || "").trim(), bool(b.marketing) ? 1 : 0, now()).run();
+    contact = { id: cid };
+    await awardPoints(env, cid, 50, "profile_complete", `signup:${id}`, "تکمیل ثبت‌نام");
+    await enrollForTrigger(env, "lead_created", cid);
+  }
+
+  const session = await createSession(env, id, request, Number(env.SESSION_DAYS || 7));
+  await audit(env, { id }, "member.register", id, null, { phone });
+  return jsonWithCookie(ok({ user: { id, name: str(b.name, { label: "نام" }), phone, email: String(b.email || "").trim(), role: "member" }, csrf: session.csrf }), session.setCookie);
+}
+
+/** نمایی از حساب کاربر: ثبت‌نام‌ها، گواهی‌ها، امتیاز و تیکت‌ها. */
+export async function myOverview(env, request) {
+  const session = await requireAuth(env, request);
+  const uid = session.user.id;
+  const { results: regs } = await env.DB.prepare(
+    `SELECT r.id, r.code, r.status, r.amount, r.created_at, e.title AS event, e.slug AS event_slug, e.starts_at
+       FROM registrations r JOIN events e ON e.id = r.event_id
+      WHERE r.user_id = ? ORDER BY r.created_at DESC LIMIT 100`
+  ).bind(uid).all();
+  const { results: certs } = await env.DB.prepare(
+    `SELECT c.serial, c.verify_code, c.title, c.issued_at, c.revoked_at, e.title AS event
+       FROM certificates c JOIN registrations r ON r.id = c.registration_id
+       JOIN events e ON e.id = r.event_id WHERE r.user_id = ? ORDER BY c.issued_at DESC LIMIT 50`
+  ).bind(uid).all();
+  const { results: tickets } = await env.DB.prepare(
+    `SELECT id, code, subject, status, created_at FROM tickets WHERE requester_phone = ? ORDER BY created_at DESC LIMIT 20`
+  ).bind(session.user.phone).all();
+  const contact = await env.DB.prepare("SELECT id FROM crm_contacts WHERE phone = ?").bind(session.user.phone).first();
+  let points = { total: 0, tier: tierFor(0), byReason: {} };
+  if (contact) {
+    const { results: rows } = await env.DB.prepare("SELECT points, reason FROM loyalty_points WHERE contact_id = ?").bind(contact.id).all();
+    points = summarizePoints(rows);
+  }
+  return ok({ user: userView(session.user), registrations: regs, certificates: certs, tickets, points });
+}
+
+export async function updateMyProfile(env, request) {
+  const session = await requireAuth(env, request);
+  requireCsrf(session, request);
+  const b = await readJson(request, 16 * 1024);
+  const errs = [];
+  if (b.name !== undefined && !String(b.name).trim()) errs.push(["name", "نام الزامی است."]);
+  if (b.email && !isEmail(b.email)) errs.push(["email", "ایمیل معتبر نیست."]);
+  if (errs.length) failValidation(errs);
+
+  if (b.new_password) {
+    if (String(b.new_password).length < 10) failValidation([["new_password", "رمز جدید باید حداقل ۱۰ نویسه باشد."]]);
+    const row = await env.DB.prepare("SELECT password_hash FROM users WHERE id = ?").bind(session.user.id).first();
+    if (!row || !(await verifyPassword(String(b.current_password || ""), row.password_hash || ""))) {
+      return fail("رمز فعلی درست نیست.", 403, "wrong_password");
+    }
+    await env.DB.prepare("UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?")
+      .bind(await hashPassword(String(b.new_password)), now(), session.user.id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(session.user.id).run();
+    const fresh = await createSession(env, session.user.id, request, Number(env.SESSION_DAYS || 7));
+    await env.DB.prepare("UPDATE users SET name = COALESCE(?, name), email = COALESCE(?, email), updated_at = ? WHERE id = ?")
+      .bind(b.name !== undefined ? String(b.name).trim() : null, b.email !== undefined ? String(b.email).trim() : null, now(), session.user.id).run();
+    await audit(env, session.user, "member.password", session.user.id, null, null);
+    return jsonWithCookie(ok({ updated: true, csrf: fresh.csrf }), fresh.setCookie);
+  }
+
+  await env.DB.prepare("UPDATE users SET name = COALESCE(?, name), email = COALESCE(?, email), updated_at = ? WHERE id = ?")
+    .bind(b.name !== undefined ? String(b.name).trim() : null, b.email !== undefined ? String(b.email).trim() : null, now(), session.user.id).run();
+  if (b.city !== undefined || b.bio !== undefined || b.birth_year !== undefined || b.interests !== undefined) {
+    await env.DB.prepare(
+      `INSERT INTO member_profiles (user_id, city, birth_year, interests, bio, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET city = excluded.city, birth_year = excluded.birth_year,
+         interests = excluded.interests, bio = excluded.bio, updated_at = excluded.updated_at`
+    ).bind(session.user.id, String(b.city || ""), b.birth_year ? Number(b.birth_year) : null,
+           String(b.interests || ""), String(b.bio || ""), now(), now()).run();
+  }
+  await audit(env, session.user, "member.update", session.user.id, null, { fields: Object.keys(b) });
+  return ok({ updated: true });
+}
+
+export async function myProfile(env, request) {
+  const session = await requireAuth(env, request);
+  const prof = await env.DB.prepare("SELECT * FROM member_profiles WHERE user_id = ?").bind(session.user.id).first();
+  return ok({ user: userView(session.user), profile: prof || null });
+}
+
+/* ═══════════════════════════ تصاویر و رسانه ═══════════════════════════ */
+
+export async function listMediaPublic(env) {
+  const { results } = await env.DB.prepare("SELECT key, url, updated_at FROM media_assets ORDER BY key").all();
+  const out = {};
+  for (const r of results) out[r.key] = r.url || `/api/v1/media/file/${encodeURIComponent(r.key)}`;
+  return ok(out);
+}
+
+export async function getMediaFile(env, request, params) {
+  const row = await env.DB.prepare("SELECT mime, data, url FROM media_assets WHERE key = ?").bind(params.key).first();
+  if (!row) return fail("تصویر پیدا نشد.", 404, "not_found");
+  if (row.url) return redirect(row.url, 302);
+  if (!row.data) return fail("فایل خالی است.", 404, "not_found");
+  const bin = Uint8Array.from(atob(row.data), (c) => c.charCodeAt(0));
+  return new Response(bin, {
+    status: 200,
+    headers: {
+      "Content-Type": row.mime || "application/octet-stream",
+      "Cache-Control": "public, max-age=300",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+export async function listMediaAdmin(env, request) {
+  await guard(env, request, "media", "read");
+  const { results } = await env.DB.prepare(
+    "SELECT key, title, url, mime, size, updated_at FROM media_assets ORDER BY key"
+  ).all();
+  return ok(results.map((r) => ({ ...r, src: r.url || `/api/v1/media/file/${encodeURIComponent(r.key)}` })));
+}
+
+const MEDIA_SLOTS = {
+  logo_header: "لوگوی سربرگ (روشن)",
+  logo_header_dark: "لوگوی سربرگ (تیره)",
+  logo_footer: "لوگوی فوتر",
+  logo_up: "لوگوی داماپ",
+  home_hero: "تصویر اصلی خانه",
+  about_hero: "تصویر صفحهٔ درباره",
+  up_hero: "تصویر اصلی داماپ",
+  eco_lab: "تصویر داما لب",
+  eco_studio: "تصویر داما استودیو",
+  eco_see: "تصویر داما سی",
+  eco_fund: "تصویر داما فاند",
+  eco_shop: "تصویر داما شاپ",
+  eco_zi: "تصویر داما زی",
+  eco_global: "تصویر داما گلوبال",
+  eco_up: "تصویر داماپ",
+  eco_land: "تصویر داما لند",
+};
+
+export async function saveMedia(env, request) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 900 * 1024);
+  const key = String(b.key || "").trim();
+  if (!Object.prototype.hasOwnProperty.call(MEDIA_SLOTS, key)) {
+    failValidation([["key", "جایگاه تصویر معتبر نیست."]]);
+  }
+  const title = String(b.title || MEDIA_SLOTS[key]);
+  if (b.url) {
+    if (!isUrl(b.url)) failValidation([["url", "نشانی تصویر باید با http یا https شروع شود."]]);
+    await env.DB.prepare(
+      `INSERT INTO media_assets (key, title, url, mime, data, size, updated_by, updated_at)
+       VALUES (?, ?, ?, '', '', 0, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET title = excluded.title, url = excluded.url, mime = '', data = '', size = 0,
+         updated_by = excluded.updated_by, updated_at = excluded.updated_at`
+    ).bind(key, title, String(b.url).trim(), session.user.id, now()).run();
+    await audit(env, session.user, "media.url", key, null, { url: String(b.url).trim() });
+    return ok({ key, url: String(b.url).trim() });
+  }
+
+  const mime = String(b.mime || "").toLowerCase();
+  if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(mime)) {
+    failValidation([["mime", "فقط تصویر PNG، JPEG، WebP، GIF یا SVG مجاز است."]]);
+  }
+  const data = String(b.data || "").replace(/^data:[^;]+;base64,/, "");
+  if (!data) failValidation([["data", "فایل تصویر خالی است."]]);
+  const bytes = Math.floor((data.length * 3) / 4);
+  if (bytes > 700 * 1024) failValidation([["data", "حجم تصویر باید کمتر از ۷۰۰ کیلوبایت باشد."]]);
+  await env.DB.prepare(
+    `INSERT INTO media_assets (key, title, url, mime, data, size, updated_by, updated_at)
+     VALUES (?, ?, '', ?, ?, ?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET title = excluded.title, url = '', mime = excluded.mime,
+       data = excluded.data, size = excluded.size, updated_by = excluded.updated_by, updated_at = excluded.updated_at`
+  ).bind(key, title, mime, data, bytes, session.user.id, now()).run();
+  await audit(env, session.user, "media.upload", key, null, { mime, size: bytes });
+  return ok({ key, url: `/api/v1/media/file/${encodeURIComponent(key)}`, size: bytes });
+}
+
+export async function deleteMedia(env, request, params) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  const before = await env.DB.prepare("SELECT key, title FROM media_assets WHERE key = ?").bind(params.key).first();
+  if (!before) return fail("تصویر پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("DELETE FROM media_assets WHERE key = ?").bind(params.key).run();
+  await audit(env, session.user, "media.reset", params.key, before, null);
+  return ok({ deleted: true });
+}
+
+/* ═══════════════════════════ رنگ برند و زیست‌بوم ═══════════════════════════ */
+
+const DEFAULT_BRANDING = {
+  ecosystems: {
+    lab: { accent: "#E07A2F", soft: "#FDE3C2" },
+    studio: { accent: "#9B7BB0", soft: "#EFE6F3" },
+    see: { accent: "#3A6B8F", soft: "#E4EEF6" },
+    fund: { accent: "#6E7A52", soft: "#EDF0E4" },
+    shop: { accent: "#B98A16", soft: "#FBF0D2" },
+    zi: { accent: "#7A5FA0", soft: "#EDE6F5" },
+    global: { accent: "#2F7D63", soft: "#E4F2EC" },
+    up: { accent: "#E39A1E", soft: "#FDF1DA" },
+    land: { accent: "#4E8F84", soft: "#E3F2EF" },
+  },
+};
+
+export async function getBrandingPublic(env) {
+  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'branding'").first();
+  let saved = {};
+  try { saved = row ? JSON.parse(row.value) : {}; } catch { saved = {}; }
+  const merged = { ...DEFAULT_BRANDING, ...saved, ecosystems: { ...DEFAULT_BRANDING.ecosystems, ...(saved.ecosystems || {}) } };
+  return ok(merged);
+}
+
+export async function saveBranding(env, request) {
+  const session = await guard(env, request, "brand", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 32 * 1024);
+  const eco = b.ecosystems || {};
+  const hex = /^#[0-9a-fA-F]{6}$/;
+  const errs = [];
+  for (const [slug, v] of Object.entries(eco)) {
+    if (!ECOSYSTEM_SLUGS.includes(slug)) { errs.push([`ecosystems.${slug}`, "زیست‌بوم معتبر نیست."]); continue; }
+    if (!hex.test(String(v.accent || ""))) errs.push([`ecosystems.${slug}.accent`, "رنگ اصلی باید به شکل #RRGGBB باشد."]);
+    if (v.soft && !hex.test(String(v.soft))) errs.push([`ecosystems.${slug}.soft`, "رنگ ملایم باید به شکل #RRGGBB باشد."]);
+  }
+  if (errs.length) failValidation(errs);
+  const value = { ecosystems: eco };
+  const before = await env.DB.prepare("SELECT value FROM settings WHERE key = 'branding'").first();
+  await env.DB.prepare(
+    `INSERT INTO settings (key, value, updated_at, updated_by) VALUES ('branding', ?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by`
+  ).bind(JSON.stringify(value), now(), session.user.id).run();
+  await env.DB.prepare("INSERT INTO settings_versions (key, value, at, by_id) VALUES ('branding', ?, ?, ?)")
+    .bind(JSON.stringify(value), now(), session.user.id).run();
+  await audit(env, session.user, "branding.update", "branding", before ? JSON.parse(before.value) : null, value);
+  return ok({ saved: true });
+}
+
+export async function listMediaSlots(env, request) {
+  await guard(env, request, "media", "read");
+  return ok(MEDIA_SLOTS);
 }

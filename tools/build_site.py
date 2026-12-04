@@ -5,6 +5,7 @@
 خروجی در پوشهٔ site/ ساخته می‌شود؛ فایل‌های دستی (css/js/fonts) دست نمی‌خورند.
 """
 import os, html, json, pathlib, re
+from faq_content import FAQ, CATEGORIES
 from legal_content import LEGAL, SOCIAL, UPDATED
 from assessment_pages import build_assessment
 from admin_pages import build_admin
@@ -283,9 +284,11 @@ def nav_items(prefix, active=""):
     news = " active" if active == "news" else ""
     shop = " active" if active == "shop" else ""
     calls = " active" if active == "calls" else ""
+    faq = " active" if active == "faq" else ""
     return f'''<a class="{home.strip()}" href="{prefix}index.html">خانه</a>
 <a class="{about.strip()}" href="{prefix}about.html">دربارهٔ داما</a>
 <a class="{news.strip()}" href="{prefix}news/index.html">اخبار</a>
+<a class="{faq.strip()}" href="{prefix}faq/index.html">پرسش‌های متداول</a>
 <a class="{shop.strip()}" href="{prefix}shop/index.html">فروشگاه</a>
 <a class="{calls.strip()}" href="{prefix}calls/index.html">فراخوان‌ها</a>
 <div class="nav__item{eco}">
@@ -303,12 +306,13 @@ def header(prefix, active=""):
 <header class="site-header">
   <div class="container site-header__bar">
     <a class="brand" href="{prefix}index.html" aria-label="DAMA — صفحهٔ اصلی">
-      <img class="brand__logo logo-on-light" src="{prefix}assets/brand/dama-logo-horizontal-black.png" alt="DAMA GROUP" width="180" height="42">
-      <img class="brand__logo logo-on-dark" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="" width="180" height="42" aria-hidden="true">
+      <img class="brand__logo logo-on-light" data-media="logo_header" src="{prefix}assets/brand/dama-logo-horizontal-black.png" alt="DAMA GROUP" width="180" height="42">
+      <img class="brand__logo logo-on-dark" data-media="logo_header_dark" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="" width="180" height="42" aria-hidden="true">
     </a>
     <nav class="nav" aria-label="منوی اصلی">{nav_items(prefix, active)}</nav>
     <div class="header-actions">
       {theme_toggle()}
+      <a class="btn btn--ghost btn--sm header-account" href="/account/">حساب کاربری</a>
       <a class="btn btn--primary btn--up" href="{prefix}up/index.html">داماپ <span aria-hidden="true">↗</span></a>
       <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="باز کردن منو">☰</button>
     </div>
@@ -319,6 +323,8 @@ def header(prefix, active=""):
     <a href="{prefix}news/index.html">اخبار</a>
     <a href="{prefix}shop/index.html">فروشگاه</a>
     <a href="{prefix}calls/index.html">فراخوان‌ها</a>
+    <a href="{prefix}faq/index.html">پرسش‌های متداول</a>
+    <a href="/account/">حساب کاربری</a>
     <a href="{prefix}ecosystems/index.html">زیست‌بوم‌ها</a>
     <div class="mobile-sub">{mobile_eco}</div>
     <a href="{prefix}contact.html">تماس با ما</a>
@@ -346,7 +352,7 @@ def footer(prefix, up_site=False):
     return f'''<footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand"><img class="brand__logo" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="DAMA GROUP" width="196" height="46"></div>
+      <div class="footer-brand"><img class="brand__logo" data-media="logo_footer" src="{prefix}assets/brand/dama-logo-horizontal-white.png" alt="DAMA GROUP" width="196" height="46"></div>
       <p style="font-size:.88rem;max-width:34ch;color:#aab4bf">گروه داما، برند مادر و مدیر زیست‌بوم یکپارچهٔ توسعهٔ ایده، تولید و تجاری‌سازی دارایی‌های فکری در صنایع خلاق است. داما؛ جایی که ایده‌ها بال می‌گیرند.</p>
       <p class="footer-social__label">شبکه‌های اجتماعی داما</p>
       <div class="footer-social">{social_links()}</div>
@@ -367,6 +373,8 @@ def footer(prefix, up_site=False):
         <li><a href="{prefix}news/index.html">اخبار</a></li>
         <li><a href="{prefix}shop/index.html">فروشگاه داما</a></li>
         <li><a href="{prefix}calls/index.html">فراخوان‌ها</a></li>
+        <li><a href="{prefix}faq/index.html">پرسش‌های متداول</a></li>
+        <li><a href="/account/">حساب کاربری</a></li>
         <li><a href="{prefix}ecosystems/index.html">نقشهٔ زیست‌بوم‌ها</a></li>
         <li><a href="{prefix}support/index.html">پشتیبانی و تیکت</a></li>
         <li><a href="{prefix}verify/index.html">استعلام گواهی</a></li>
@@ -393,7 +401,7 @@ def footer(prefix, up_site=False):
 </footer>'''
 
 
-def page(path, title, desc, body, prefix, active="", extra_class="", robots="", jsonld=None, scripts=""):
+def page(path, title, desc, body, prefix, active="", extra_class="", robots="", jsonld=None, scripts="", eco=""):
     up_prefix = "../" * path.count("/")
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
@@ -413,7 +421,7 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots="", 
 <link rel="stylesheet" href="{prefix}assets/css/main.css">
 {f'<script type="application/ld+json">{jsonld}</script>' if jsonld else ""}
 </head>
-<body class="{extra_class}" data-prefix="{up_prefix}">
+<body class="{extra_class}" data-prefix="{up_prefix}"{f' data-eco="{eco}"' if eco else ""}>
 {header(prefix, active)}
 <main id="main">{body}</main>
 {footer(prefix)}
@@ -421,6 +429,8 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots="", 
 <script src="{prefix}assets/js/app.js" defer></script>
 <script src="{prefix}assets/js/news.js" defer></script>
 <script src="{prefix}assets/js/i18n.js" defer></script>
+<script src="{prefix}assets/js/media.js" defer></script>
+<script src="{prefix}assets/js/branding.js" defer></script>
 <script src="{prefix}assets/js/chat.js" defer></script>
 {scripts}
 </body>
@@ -495,7 +505,7 @@ _MP = {"lab": "mp--gold", "studio": "mp--orange", "see": "mp--ink", "fund": "mp-
 def media_panel(e, cls="", label=None, ratio=None):
     """پنل تصویری موقت تا رسیدن عکس واقعی؛ با رنگ برند و نام لاتین."""
     style = f' style="aspect-ratio:{ratio}"' if ratio else ""
-    return (f'<div class="media-panel {_MP.get(e["slug"], "mp--gold")} {cls}"{style} aria-hidden="true">'
+    return (f'<div class="media-panel {_MP.get(e["slug"], "mp--gold")} {cls}" data-media="eco_{e["slug"]}"{style}>'
             f'<span class="media-panel__latin">{esc(e["en"])}</span>'
             f'<span class="media-panel__tag">{esc(label or e["fa"])}</span></div>')
 
@@ -532,7 +542,7 @@ def build_home():
     up = ECOSYSTEMS[0]
     body = f'''
 <section class="hero">
-  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="hero__media" data-media="home_hero"><div class="hero__pattern"></div></div>
   <div class="container hero__inner">
     <div class="hero__content">
       <span class="eyebrow">DAMA GROUP · زیست‌بوم صنایع خلاق</span>
@@ -681,7 +691,7 @@ def build_about():
 
     body = f'''
 <section class="hero hero--compact">
-  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="hero__media" data-media="about_hero"><div class="hero__pattern"></div></div>
   <div class="container hero__inner">
     <div class="hero__content">
       <span class="eyebrow">ABOUT DAMA GROUP</span>
@@ -921,7 +931,7 @@ def build_ecosystems():
 </section>'''
         page(p, f'{e["en"]} — {e["fa"]} | DAMA GROUP',
              f'{e["en"]}: {e["short"]}. {e["mission"][:150]}',
-             body, "../", "ecosystems")
+             body, "../", "ecosystems", eco=e["slug"])
 
 
 # ---------------------------------------------------------------- تماس و فرم‌ها
@@ -1183,26 +1193,28 @@ def up_header(prefix, active=""):
 <header class="site-header">
   <div class="container site-header__bar">
     <a class="brand" href="{prefix}index.html" aria-label="داماپ — صفحهٔ اصلی">
-      <img class="brand__logo brand__logo--up logo-on-light" src="{prefix}../assets/brand/damaup-logo-horizontal-color.png" alt="DAMA UP" width="190" height="40">
+      <img class="brand__logo brand__logo--up logo-on-light" data-media="logo_up" src="{prefix}../assets/brand/damaup-logo-horizontal-color.png" alt="DAMA UP" width="190" height="40">
       <img class="brand__logo brand__logo--up logo-on-dark" src="{prefix}../assets/brand/damaup-logo-horizontal-white.png" alt="" width="190" height="40" aria-hidden="true">
     </a>
     <nav class="nav" aria-label="منوی داماپ">{links}</nav>
     <div class="header-actions">
       {theme_toggle()}
       <a class="btn btn--ghost btn--sm" href="{prefix}../index.html">سایت داما</a>
-      <a class="btn btn--primary" href="{prefix}events.html">ثبت‌نام رویداد</a>
+      <a href="/account/">حساب کاربری</a>
+    <a class="btn btn--primary" href="{prefix}events.html">ثبت‌نام رویداد</a>
       <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="باز کردن منو">☰</button>
     </div>
   </div>
   <nav class="mobile-nav container" id="mobile-nav" data-mobile-nav data-open="false" aria-label="منوی موبایل">
     {links}
     <a href="{prefix}../index.html">وب‌سایت داما</a>
+    <a href="/account/">حساب کاربری</a>
     <a class="btn btn--primary" href="{prefix}events.html">ثبت‌نام رویداد</a>
   </nav>
 </header>'''
 
 
-def up_page(path, title, desc, body, prefix="", active="", extra_class="", scripts=""):
+def up_page(path, title, desc, body, prefix="", active="", extra_class="", scripts="", eco="up"):
     up_prefix = "../" * path.count("/")
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
@@ -1213,7 +1225,7 @@ def up_page(path, title, desc, body, prefix="", active="", extra_class="", scrip
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <link rel="stylesheet" href="{prefix}../assets/css/main.css">
 </head>
-<body class="{extra_class}" data-prefix="{up_prefix}"{f' data-assess-page="{scripts}"' if scripts else ""}>
+<body class="{extra_class}" data-prefix="{up_prefix}" data-eco="{eco}"{f' data-assess-page="{scripts}"' if scripts else ""}>
 {up_header(prefix, active)}
 <main id="main">{body}</main>
 {footer(prefix + "../", up_site=True)}
@@ -1221,6 +1233,8 @@ def up_page(path, title, desc, body, prefix="", active="", extra_class="", scrip
 <script src="{prefix}../assets/js/app.js" defer></script>
 <script src="{prefix}../assets/js/news.js" defer></script>
 <script src="{prefix}../assets/js/i18n.js" defer></script>
+<script src="{prefix}../assets/js/media.js" defer></script>
+<script src="{prefix}../assets/js/branding.js" defer></script>
 <script src="{prefix}../assets/js/chat.js" defer></script>
 {f'<script src="{prefix}../assets/js/assessment.js" defer></script><script src="{prefix}../assets/js/assessment-ui.js" defer></script>' if scripts else ""}
 </body></html>
@@ -1235,7 +1249,7 @@ def build_up():
     upcoming = "".join(event_card(e, "") for e in EVENTS[:2])
     body = f'''
 <section class="hero">
-  <div class="hero__media"><div class="hero__pattern"></div></div>
+  <div class="hero__media" data-media="up_hero"><div class="hero__pattern"></div></div>
   <div class="container hero__inner">
     <div class="hero__content">
       <span class="eyebrow">DAMA UP · داماپ</span>
@@ -1693,6 +1707,74 @@ def legal_body(doc, prefix, siblings, contact_href="../contact.html"):
 
 
 
+
+def build_faq():
+    """پرسش‌های متداول — محتوای کامل ۵۲ پرسش، قابل جست‌وجو، با بازگشت به بانک پرسش پویا."""
+    groups = []
+    for cat in CATEGORIES:
+        items = [x for x in FAQ if x["category"] == cat]
+        rows = "".join(
+            f'''<details class="faq-item">
+  <summary><span class="faq-item__q">{esc(it["question"])}</span></summary>
+  <div class="faq-item__a"><p>{esc(it["answer"])}</p></div>
+</details>'''
+            for it in items)
+        groups.append(f'''<section class="faq-group" data-faq-group data-category="{esc(cat)}">
+  <h2>{esc(cat)}</h2>
+  <div class="faq-list">{rows}</div>
+</section>''')
+    body = f'''<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span aria-current="page">پرسش‌های متداول</span></nav>
+    <span class="eyebrow">FAQ</span>
+    <h1>پرسش‌های متداول</h1>
+    <p class="lead">۵۲ پرسش پرتکرار دربارهٔ داماپ، ثبت‌نام، پرداخت، گواهی و همکاری. اگر پاسخ خود را پیدا نکردید، از پاسخ‌گوی سایت یا فرم تیکت استفاده کنید.</p>
+    <div class="faq-search"><input type="search" data-faq-search placeholder="جست‌وجو در پرسش‌ها…" aria-label="جست‌وجو در پرسش‌های متداول"></div>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="faq-wrap" data-faq-list>{''.join(groups)}</div>
+  <p class="empty-state" data-faq-empty hidden>پرسشی با این عبارت پیدا نشد. عبارت دیگری امتحان کنید یا تیکت ثبت کنید.</p>
+  <div class="card" style="margin-top:26px">
+    <h3>پاسخ خود را پیدا نکردید؟</h3>
+    <p>از پاسخ‌گوی سایت (آیکن گوشهٔ صفحه) بپرسید یا از صفحهٔ پشتیبانی تیکت ثبت کنید.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn btn--primary" href="../support/index.html">ثبت تیکت پشتیبانی</a>
+      <a class="btn btn--ghost" href="../contact.html">تماس با داما</a>
+    </div>
+  </div>
+</div></section>
+<script src="../assets/js/faq.js" defer></script>'''
+    page("faq/index.html", "پرسش‌های متداول | DAMA GROUP",
+         "۵۲ پرسش متداول دربارهٔ داماپ، ثبت‌نام، پرداخت، گواهی و همکاری سازمانی.",
+         body, "../", "")
+
+    up_body = body.replace('../index.html', '../index.html').replace('../support/index.html', '../support/index.html')
+    up_page("up/faq.html", "پرسش‌های متداول داماپ | DAMA UP",
+            "پاسخ ۵۲ پرسش پرتکرار دربارهٔ داماپ، ثبت‌نام، پرداخت و گواهی.",
+            up_body.replace('src="../assets/js/faq.js"', 'src="../assets/js/faq.js"'), "")
+
+
+
+def build_account():
+    body = '''<section class="section"><div class="container">
+  <div class="panel-card account-card" id="account-fallback">
+    <span class="eyebrow">حساب کاربری</span>
+    <h1>ورود و ثبت‌نام اعضا</h1>
+    <p class="lead">با ساخت حساب، ثبت‌نام‌های خود را پیگیری کنید، گواهی‌ها را ببینید و امتیاز باشگاه مشتریان بگیرید.</p>
+    <p class="small muted">این صفحه در نسخهٔ اصلی سایت فعال است. اگر فرم را نمی‌بینید، سامانه در دسترس نیست یا از نسخهٔ پیش‌نمایش استاتیک استفاده می‌کنید.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn btn--primary" href="../support/index.html">پشتیبانی و تیکت</a>
+      <a class="btn btn--ghost" href="../contact.html">تماس با داما</a>
+    </div>
+  </div>
+</div></section>
+<script src="/panel/account.js" defer></script>'''
+    page("account/index.html", "حساب کاربری | داما",
+         "ورود و ثبت‌نام اعضای داما؛ پیگیری ثبت‌نام‌ها، گواهی‌ها و امتیاز باشگاه مشتریان.",
+         body, "../", "")
+
+
 def build_404():
     body = f'''<section class="page-hero">
   <div class="container">
@@ -1927,6 +2009,8 @@ def main():
         build_form(key)
     build_presentation()
     build_404()
+    build_account()
+    build_faq()
     build_news()
     build_shop()
     build_calls()

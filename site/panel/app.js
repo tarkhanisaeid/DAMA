@@ -61,6 +61,8 @@
     { key: "shop", title: "فروشگاه و سفارش‌ها", res: "shop", act: "read" },
     { key: "calls", title: "فراخوان و داوری", res: "call", act: "read" },
     { key: "orgs", title: "نمایندگان سازمان", res: "org", act: "read" },
+    { key: "media", title: "تصاویر و رسانه", res: "media", act: "read" },
+    { key: "branding", title: "رنگ زیست‌بوم‌ها", res: "brand", act: "read" },
     { key: "brands", title: "برندها و زبان", res: "brand", act: "read" },
     { key: "settings", title: "تنظیمات مدیر کل", res: "settings", act: "read" },
     { key: "faq", title: "پرسش‌های متداول", res: "faq", act: "read" },
@@ -372,6 +374,7 @@
         '<label>ترتیب<input name="sort_order" type="number" value="0"></label>' +
         '<label class="field--full">پرسش<input name="question" required></label>' +
         '<label class="field--full">پاسخ<textarea name="answer" rows="3" required></textarea></label>' +
+        '<label class="field--full">کلیدواژه‌های پاسخ‌گو (با فاصله)<input name="keywords" placeholder="ثبت نام عضویت حساب"></label>' +
         '<label class="check"><input type="checkbox" name="published" checked> منتشر شود</label>' +
         '<div class="field" style="justify-content:end"><button class="btn btn--primary" type="submit">ذخیره</button></div></div>' +
         '<p class="error" data-err role="alert"></p></form>' : "") +
@@ -385,7 +388,7 @@
     if (f) f.addEventListener("submit", async function (e) {
       e.preventDefault();
       try {
-        await api("/api/v1/admin/faq", { method: "POST", body: { category: f.category.value, question: f.question.value, answer: f.answer.value, sort_order: Number(f.sort_order.value), published: f.published.checked } });
+        await api("/api/v1/admin/faq", { method: "POST", body: { category: f.category.value, question: f.question.value, answer: f.answer.value, keywords: f.keywords.value, sort_order: Number(f.sort_order.value), published: f.published.checked } });
         toast("ذخیره شد"); render();
       } catch (ex) { f.querySelector("[data-err]").textContent = ex.message; }
     });
@@ -1129,7 +1132,104 @@
     });
   }
 
-  var RENDER = { dashboard: dashboard, users: users, events: events, registrations: registrations, settings: settings, faq: faq, legal: legal, audit: audit, news: newsAdmin, crm: crm, campaigns: campaigns, tickets: tickets, certificates: certificates, automation: automation, loyalty: loyalty, assistant: assistant, analysis: analysis, reports: reports, shop: shop, calls: callsAdmin, orgs: orgs, brands: brands };
+
+  /* ═══════════════════════ تصاویر و رسانه ═══════════════════════ */
+  async function mediaAdmin() {
+    var list = await api("/api/v1/admin/media");
+    var slots = await api("/api/v1/admin/media/slots");
+    var byKey = {};
+    list.forEach(function (x) { byKey[x.key] = x; });
+    var box = document.getElementById("panel-body");
+    var keys = Object.keys(slots);
+    box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">رسانه</span><h2>تصاویر سایت</h2></div></div>' +
+      '<p class="small muted">هر جایگاه را می‌توانید با آپلود فایل (تا ۷۰۰ کیلوبایت) یا با نشانی تصویر تغییر دهید. تغییر بلافاصله روی سایت اعمال می‌شود و با «بازنشانی» به تصویر پیش‌فرض برمی‌گردد.</p>' +
+      '<div class="media-grid">' + keys.map(function (k) {
+        var cur = byKey[k];
+        var src = cur ? cur.src : "";
+        return '<div class="panel-card media-slot" data-slot="' + k + '">' +
+          '<div class="media-slot__preview">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(slots[k]) + '" loading="lazy">' : '<span class="small muted">تصویر پیش‌فرض</span>') + "</div>" +
+          '<h3>' + esc(slots[k]) + "</h3>" +
+          '<p class="small muted ltr">' + esc(k) + (cur ? " · " + FA(cur.size ? Math.round(cur.size / 1024) : 0) + " KB" : "") + "</p>" +
+          (can("media", "write") ?
+            '<label class="btn btn--ghost btn--sm">انتخاب فایل<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" data-media-file hidden></label> ' +
+            '<button class="btn btn--ghost btn--sm" data-media-url="' + k + '">نشانی تصویر</button> ' +
+            (cur ? '<button class="btn btn--ghost btn--sm" data-media-reset="' + k + '">بازنشانی</button>' : "") : "") +
+          "</div>";
+      }).join("") + "</div>";
+
+    box.addEventListener("change", async function (e) {
+      var input = e.target.closest("input[data-media-file]");
+      if (!input || !input.files || !input.files[0]) return;
+      var slot = input.closest("[data-slot]").getAttribute("data-slot");
+      var file = input.files[0];
+      if (file.size > 700 * 1024) { toast("حجم فایل باید کمتر از ۷۰۰ کیلوبایت باشد", false); return; }
+      var reader = new FileReader();
+      reader.onload = async function () {
+        try {
+          await api("/api/v1/admin/media", { method: "POST", body: { key: slot, mime: file.type, data: reader.result } });
+          toast("تصویر به‌روز شد"); render();
+        } catch (ex) { toast(ex.message, false); }
+      };
+      reader.readAsDataURL(file);
+    });
+    box.addEventListener("click", async function (e) {
+      var u = e.target.closest("[data-media-url]");
+      var r = e.target.closest("[data-media-reset]");
+      try {
+        if (u) {
+          var key = u.getAttribute("data-media-url");
+          var url = prompt("نشانی کامل تصویر (https://…):");
+          if (!url) return;
+          await api("/api/v1/admin/media", { method: "POST", body: { key: key, url: url } });
+          toast("نشانی ذخیره شد"); render();
+        }
+        if (r) {
+          if (!confirm("این جایگاه به تصویر پیش‌فرض برگردد؟")) return;
+          await api("/api/v1/admin/media/" + encodeURIComponent(r.getAttribute("data-media-reset")), { method: "DELETE" });
+          toast("بازنشانی شد"); render();
+        }
+      } catch (ex) { toast(ex.message, false); }
+    });
+  }
+
+  /* ═══════════════════════ رنگ زیست‌بوم‌ها ═══════════════════════ */
+  async function brandingAdmin() {
+    var map = await api("/api/v1/branding");
+    var box = document.getElementById("panel-body");
+    var eco = map.ecosystems || {};
+    box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">هویت بصری</span><h2>رنگ اختصاصی زیست‌بوم‌ها</h2></div></div>' +
+      '<p class="small muted">هر زیست‌بوم رنگ تأکید خودش را دارد. این رنگ روی عنوان، دکمه‌ها، نشانه‌ها و پس‌زمینهٔ ملایم صفحهٔ همان زیست‌بوم اعمال می‌شود.</p>' +
+      '<form class="panel-card" id="branding-form"><div class="branding-grid">' +
+      Object.keys(eco).map(function (k) {
+        var v = eco[k] || {};
+        return '<div class="branding-row"><strong>' + esc(ECO_FA[k] || k) + "</strong>" +
+          '<label>رنگ اصلی<input type="color" name="accent_' + k + '" value="' + esc(v.accent || "#FCC026") + '"></label>' +
+          '<label>رنگ ملایم<input type="color" name="soft_' + k + '" value="' + esc(v.soft || "#FDE3C2") + '"></label>' +
+          '<span class="branding-swatch" style="background:' + esc(v.accent || "#FCC026") + '"></span></div>';
+      }).join("") + "</div>" +
+      (can("brand", "write") ? '<div style="margin-top:16px"><button class="btn btn--primary" type="submit">ذخیرهٔ رنگ‌ها</button></div>' : "") +
+      '<p class="error" data-err role="alert"></p></form>';
+    var f = document.getElementById("branding-form");
+    if (f) f.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var payload = { ecosystems: {} };
+      Object.keys(eco).forEach(function (k) {
+        payload.ecosystems[k] = { accent: f["accent_" + k].value, soft: f["soft_" + k].value };
+      });
+      try {
+        await api("/api/v1/admin/branding", { method: "POST", body: payload });
+        toast("رنگ‌ها ذخیره شد"); render();
+      } catch (ex) { f.querySelector("[data-err]").textContent = ex.message; }
+    });
+    box.addEventListener("input", function (e) {
+      var c = e.target.closest("input[type=color]"); if (!c) return;
+      var sw = c.closest(".branding-row").querySelector(".branding-swatch");
+      var acc = c.closest(".branding-row").querySelector("input[name^=accent_]");
+      if (sw && acc) sw.style.background = acc.value;
+    });
+  }
+
+  var RENDER = { dashboard: dashboard, users: users, events: events, registrations: registrations, settings: settings, faq: faq, legal: legal, audit: audit, news: newsAdmin, crm: crm, campaigns: campaigns, tickets: tickets, certificates: certificates, automation: automation, loyalty: loyalty, assistant: assistant, analysis: analysis, reports: reports, shop: shop, calls: callsAdmin, orgs: orgs, brands: brands, media: mediaAdmin, branding: brandingAdmin };
 
   async function render() {
     if (!document.getElementById("panel-body")) shell();
@@ -1154,7 +1254,7 @@
       if (ex.status === 401) {
         try {
           var h = await (await fetch("/api/v1/health")).json();
-          loginView((h.data && h.data.users) === 0);
+          loginView((h.data && h.data.admins) === 0);
         } catch (e) { loginView(false); }
       } else loginView(false);
     }

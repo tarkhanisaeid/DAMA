@@ -5,7 +5,7 @@ import worker from "../src/index.js";
 function fakeEnv() {
   const stmt = { bind: () => stmt, all: async () => ({ results: [] }), first: async () => null, run: async () => ({}) };
   return {
-    DB: { prepare: () => stmt },
+    DB: { prepare: () => stmt, batch: async (list) => list.map(() => ({ results: [{ n: 0 }] })) },
     ASSETS: { fetch: async () => new Response("static", { status: 200 }) },
     ENV: "test",
   };

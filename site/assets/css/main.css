@@ -759,3 +759,53 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .cart-box h3 { margin-top: 0; }
 .call-card { display: flex; flex-direction: column; gap: 8px; }
 .call-card p { color: var(--muted); font-size: .86rem; flex: 1; }
+
+/* ── رفع باگ: صفت hidden باید بر display کلاس‌ها مقدم باشد ── */
+[hidden] { display: none !important; }
+
+/* ── پرسش‌های متداول ── */
+.faq-search { margin-top: 20px; max-width: 520px; }
+.faq-search input { width: 100%; padding: 13px 16px; border: 1px solid var(--line); border-radius: 100px; font: inherit; background: var(--surface); color: var(--ink); }
+.faq-wrap { display: flex; flex-direction: column; gap: 28px; }
+.faq-group h2 { font-size: 1.15rem; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.faq-list { display: flex; flex-direction: column; gap: 8px; }
+.faq-item { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.faq-item summary { cursor: pointer; padding: 14px 16px; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; color: var(--brand-gold-text); font-weight: 700; font-size: 1.2rem; line-height: 1; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-item__a { padding: 0 16px 16px; color: var(--ink-soft); font-size: .92rem; line-height: 1.95; }
+.faq-item__a p { margin: 0; }
+
+/* ── رنگ اختصاصی زیست‌بوم ── */
+.eco-themed .page-hero { background: linear-gradient(180deg, rgba(var(--eco-rgb), .14), transparent 78%); }
+.eco-themed .eyebrow { color: var(--eco); }
+.eco-themed .page-hero h1 { border-color: var(--eco); }
+.eco-themed .btn--primary { background: var(--eco); border-color: var(--eco); color: #fff; }
+.eco-themed .btn--primary:hover { filter: brightness(.92); }
+.eco-themed .link-arrow { color: var(--eco); }
+.eco-themed .tag--ok { background: rgba(var(--eco-rgb), .14); color: var(--eco); }
+.eco-themed .card__icon { background: rgba(var(--eco-rgb), .14); color: var(--eco); }
+.eco-themed .chain__num { background: var(--eco); color: #fff; }
+.eco-themed .site-header { border-bottom-color: rgba(var(--eco-rgb), .35); }
+.eco-themed .hero__pattern { background: radial-gradient(60% 80% at 78% 10%, rgba(var(--eco-rgb), .3), transparent 70%); }
+.eco-themed .section--alt { background: color-mix(in srgb, var(--eco-soft) 55%, var(--bg-alt)); }
+.eco-themed .media-panel.has-media { background-size: cover; background-position: center; }
+.eco-themed .footer-social__label::before { background: var(--eco); }
+
+/* کارت زیست‌بوم در صفحهٔ فهرست */
+.eco-card { border-top: 4px solid var(--eco-card, var(--brand-gold)); }
+
+/* ── حساب کاربری ── */
+.account-card { max-width: 860px; margin: 48px auto; }
+.account-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.account-head h1 { margin: 4px 0; }
+.account-card h2 { font-size: 1.1rem; }
+.account-card .table-wrap { overflow-x: auto; }
+
+/* تصاویر جایگزین‌شده از داشبورد */
+.hero__media.has-media { background-size: cover; background-position: center; }
+.hero__media.has-media .hero__pattern { opacity: .55; }
+.media-panel.has-media { background-size: cover; background-position: center; }
+.media-panel.has-media .media-panel__latin,
+.media-panel.has-media .media-panel__tag { display: none; }

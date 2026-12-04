@@ -6,6 +6,7 @@ const STOPWORDS = new Set([
   "های", "ها", "یک", "تا", "هم", "یا", "بر", "اما", "اگر", "چه", "چی", "کدام", "چگونه", "آیا", "من", "ما",
   "شما", "او", "آنها", "خود", "خیلی", "بسیار", "همه", "هر", "نه", "بله", "دیگر", "باید", "می‌شود", "کرد",
   "کنم", "کنید", "کردم", "دارد", "دارم", "داشته", "باشد", "باشم", "شدن", "کردن", "درباره", "مورد", "طور",
+  "میخوام", "میخواهم", "میخواستم", "بگیرم", "بدهم", "بدم", "ببینم", "میشه", "می‌شه", "هستش", "کجا", "چیه", "چطوره",
 ]);
 
 const RX_DIACRITICS = /[ً-ٰٟـ]/g;
@@ -47,14 +48,57 @@ export function tokenSet(value) {
 export function scoreFaq(query, item) {
   const q = tokenSet(query);
   if (!q.size) return 0;
-  const strong = tokenSet(`${item.question || ""} ${item.keywords || ""}`);
-  const weak = tokenSet(item.answer || "");
+  const question = tokenSet(item.question || "");
+  const keywords = tokenSet(item.keywords || "");
+  const answer = tokenSet(item.answer || "");
   let hit = 0;
   for (const token of q) {
-    if (strong.has(token)) hit += 2;
-    else if (weak.has(token)) hit += 1;
+    if (question.has(token)) hit += 3;
+    else if (keywords.has(token)) hit += 2;
+    else if (answer.has(token)) hit += 1;
   }
-  return hit / (q.size * 2);
+  return hit / (q.size * 3);
+}
+
+/**
+ * وزن واژه بر اساس کمیابی: واژه‌ای که در پرسش‌های زیادی تکرار شده
+ * ارزش کمتری دارد تا «داما» باعث تطابق نادرست نشود.
+ */
+function idfWeights(queryTokens, items) {
+  const n = Math.max(1, items.length);
+  const df = {};
+  for (const t of queryTokens) df[t] = 0;
+  for (const item of items) {
+    const doc = tokenSet(`${item.question || ""} ${item.keywords || ""} ${item.answer || ""}`);
+    for (const t of queryTokens) if (doc.has(t)) df[t] += 1;
+  }
+  const out = {};
+  for (const t of queryTokens) out[t] = Math.log(1 + n / Math.max(1, df[t]));
+  return out;
+}
+
+/** رتبه‌بندی پرسش‌ها با وزن کمیابی و وزن بیشتر برای تطابق پرسش. */
+export function rankFaq(query, items) {
+  const q = [...tokenSet(query)];
+  if (!q.length) return [];
+  const w = idfWeights(q, items);
+  return (items || [])
+    .map((item) => {
+      const question = tokenSet(item.question || "");
+      const keywords = tokenSet(item.keywords || "");
+      const answer = tokenSet(item.answer || "");
+      let got = 0, total = 0;
+      for (const t of q) {
+        const weight = w[t] || 0;
+        total += weight;
+        if (question.has(t) || keywords.has(t)) got += weight;
+        else if (answer.has(t)) got += weight * 0.35;
+      }
+      return { item, score: total ? got / total : 0 };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score ||
+      String(a.item.question || "").length - String(b.item.question || "").length);
 }
 
 /**
@@ -62,10 +106,7 @@ export function scoreFaq(query, item) {
  * اگر امتیاز کمتر از آستانه باشد، پاسخ ساخته نمی‌شود و مسیر ارجاع به تیکت برمی‌گردد.
  */
 export function answerFaq(query, items, { minScore = 0.34, limit = 3 } = {}) {
-  const scored = (items || [])
-    .map((item) => ({ item, score: scoreFaq(query, item) }))
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score);
+  const scored = rankFaq(query, items);
 
   if (!scored.length || scored[0].score < minScore) {
     return {
