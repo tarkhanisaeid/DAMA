@@ -8,7 +8,7 @@ import { can, permissionsOf, isKnownRole, isSuperAdmin, ROLES } from "../lib/rba
 import {
   normalizePhone, isPhone, isEmail, isPath, isDomain, isUrl, str, oneOf, bool,
   validateLegalSettings, SITE_LEGAL_KEYS, validateNews, validateContact, validateCampaign,
-  validateTicket, ECOSYSTEM_SLUGS, LEAD_STAGES, LIFECYCLES, CAMPAIGN_CHANNELS,
+  validateTicket, ECOSYSTEM_SLUGS, LEAD_STAGES, LIFECYCLES, CAMPAIGN_CHANNELS, ecosystemsOf,
   TICKET_CATEGORIES, TICKET_PRIORITIES, TICKET_STATUSES, certificateSerial,
 } from "../lib/validate.js";
 import { hashPassword, safeEqual, hmacHex, randomToken } from "../lib/crypto.js";

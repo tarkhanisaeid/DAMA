@@ -16,6 +16,7 @@ run_worker_first = ["/api/*", "/panel", "/panel/", "/login", "/logout", "/setup"
 binding = "DB"
 database_name = "dama"
 database_id = "REPLACE_WITH_D1_ID"
+migrations_dir = "app/migrations"
 
 [vars]
 ENV = "production"

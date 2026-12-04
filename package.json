@@ -9,5 +9,8 @@
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 migrations apply dama --local",
     "db:remote": "wrangler d1 migrations apply dama --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
   }
 }
