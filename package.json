@@ -10,7 +10,9 @@
     "db:local": "wrangler d1 migrations apply dama --local",
     "db:remote": "wrangler d1 migrations apply dama --remote",
     "start:local": "node tools/local/start.mjs",
-    "preview:local": "node tools/local/start.mjs --static"
+    "preview:local": "node tools/local/start.mjs --static",
+    "deploy:remote": "npm run db:remote && npm run deploy",
+    "check:deploy": "wrangler deploy --dry-run --outdir=.wrangler/dry-run"
   },
   "devDependencies": {
     "wrangler": "^4.171.0"

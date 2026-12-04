@@ -1692,6 +1692,26 @@ def legal_body(doc, prefix, siblings, contact_href="../contact.html"):
 </section>'''
 
 
+
+def build_404():
+    body = f'''<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">۴۰۴</span>
+    <h1>این صفحه پیدا نشد</h1>
+    <p class="lead">نشانی واردشده وجود ندارد یا جابه‌جا شده است. از مسیرهای زیر ادامه بدهید.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="grid grid-3">
+    <a class="card card--link" href="index.html"><h3>صفحهٔ اصلی</h3><p>معرفی گروه داما و زیست‌بوم‌ها.</p><span class="link-arrow">بازگشت به خانه</span></a>
+    <a class="card card--link" href="news/index.html"><h3>اخبار</h3><p>تازه‌ترین خبرها و فراخوان‌ها.</p><span class="link-arrow">مشاهدهٔ اخبار</span></a>
+    <a class="card card--link" href="contact.html"><h3>تماس با ما</h3><p>مسیرهای همکاری و پشتیبانی.</p><span class="link-arrow">تماس</span></a>
+  </div>
+</div></section>'''
+    page("404.html", "صفحه پیدا نشد | DAMA GROUP",
+         "نشانی موردنظر در سایت داما پیدا نشد.", body, "", "", robots="1")
+
+
 def build_legal():
     for doc in LEGAL:
         if doc["scope"] == "dama":
@@ -1878,6 +1898,7 @@ def main():
     for key in FORM_TYPES:
         build_form(key)
     build_presentation()
+    build_404()
     build_news()
     build_shop()
     build_calls()
