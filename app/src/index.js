@@ -1,4 +1,4 @@
-// Cloudflare Worker — سایت داما/داماپ + API + پنل مدیریت واقعی.
+// Cloudflare Worker — سایت هیوانو + API + پنل مدیریت واقعی.
 import { fail, html, redirect, sameOrigin } from "./lib/http.js";
 import { createRouter } from "./lib/router.js";
 import { findSession } from "./lib/auth.js";
@@ -138,6 +138,7 @@ function shell(title, bodyClass, script = "/panel/app.js") {
 <meta name="robots" content="noindex, nofollow">
 <title>${title}</title>
 <link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/hivanu.css">
 <link rel="stylesheet" href="/panel/panel.css">
 </head>
 <body class="${bodyClass}" data-prefix="../">
@@ -157,28 +158,28 @@ async function panelGate(env, request) {
 r.get("/login", async (env, request) => {
   const s = await findSession(env, request);
   if (s) return redirect(s.user.role === "member" ? "/account/" : "/panel/");
-  return html(shell("ورود به پنل مدیریت | DAMA", "panel-login"));
+  return html(shell("ورود به پنل مدیریت | HIVANU", "panel-login"));
 });
 
 r.get("/setup", async (env) => {
   const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'super_admin'").first();
   if ((row?.n || 0) > 0) return redirect("/login");
-  return html(shell("راه‌اندازی اولیه | DAMA", "panel-login"));
+  return html(shell("راه‌اندازی اولیه | HIVANU", "panel-login"));
 });
 
-r.get("/join", async () => html(shell("ثبت‌نام رویداد | داماپ", "panel-login", "/panel/join.js")));
+r.get("/join", async () => html(shell("ثبت‌نام برنامه | هیوانو", "panel-login", "/panel/join.js")));
 
-r.get("/account/", async () => html(shell("حساب کاربری | داما", "panel-login", "/panel/account.js")));
+r.get("/account/", async () => html(shell("حساب کاربری | هیوانو", "panel-login", "/panel/account.js")));
 r.get("/account", async () => redirect("/account/"));
 
 r.get("/panel", async (env, request) => {
   if (!(await panelGate(env, request))) return redirect("/login");
-  return html(shell("پنل مدیریت DAMA", "panel-admin"));
+  return html(shell("پنل مدیریت هیوانو", "panel-admin"));
 });
 
 r.get("/panel/", async (env, request) => {
   if (!(await panelGate(env, request))) return redirect("/login");
-  return html(shell("پنل مدیریت DAMA", "panel-admin"));
+  return html(shell("پنل مدیریت هیوانو", "panel-admin"));
 });
 
 const SEC = {

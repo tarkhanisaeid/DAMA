@@ -1,0 +1,585 @@
+# -*- coding: utf-8 -*-
+"""سازندهٔ صفحه‌های عمومی هیوانو.
+
+اجرا: python3 tools/hivanu/build.py
+خروجی: صفحه‌های HTML در site/ — صفحه‌های عمومی داما پاک می‌شوند، دارایی‌ها می‌مانند.
+"""
+import html
+import json
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / "site"
+P = "../"  # پیشوند نسبی برای صفحه‌های ریشه
+
+THEME_INIT = ('<script>(function(){try{var t=localStorage.getItem("dama-theme");'
+              'if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}'
+              'document.documentElement.setAttribute("data-theme",t);}'
+              'catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>')
+
+# صفحه‌هایی که از نسخهٔ داما باقی مانده‌اند و در هیوانو ساخته نمی‌شوند.
+LEGACY_DIRS = ["ecosystems", "up", "news", "faq", "forms", "calls", "presentation",
+               "hivano", "admin", "account"]
+LEGACY_FILES = ["about.html", "contact.html", "index.html", "404.html",
+                "presentation.html", "presentation-brochure.html", "presentation-catalog.html",
+                "presentation-media.html", "presentation-social.html", "presentation-sponsorship.html"]
+
+
+def esc(v):
+    return html.escape(str(v if v is not None else ""))
+
+
+def nav(prefix, active=""):
+    items = [
+        ("hivanu/", "هیوانو"),
+        ("hivanma/", "هیوانما"),
+        ("hivazi/", "هیوازی"),
+        ("hivabazaar/", "هیوابازار"),
+        ("hivaro/", "هیوارو"),
+        ("hivamooz/", "هیواموز"),
+        ("worlds/", "جهان‌ها"),
+        ("hivava/", "هیواوا"),
+    ]
+    links = "".join(
+        f'<a class="{"active" if href.rstrip("/") + "/" == active else ""}" href="{prefix}{href}">{esc(fa)}</a>'
+        for href, fa in items)
+    mobile = "".join(f'<a href="{prefix}{href}">{esc(fa)}</a>' for href, fa in items)
+    return f'''<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<header class="site-header">
+  <div class="container site-header__bar">
+    <a class="brand" href="{prefix}index.html" aria-label="HIVANU — صفحهٔ اصلی">
+      <img class="brand__logo logo-on-light" src="{prefix}assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="46">
+      <img class="brand__logo logo-on-dark" src="{prefix}assets/brand/hivanu/logo-horizontal-white.png" alt="" height="46" aria-hidden="true">
+    </a>
+    <nav class="nav" aria-label="منوی اصلی">{links}</nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر حالت روشن و تیره" title="حالت روشن / تیره"><span class="theme-icon-sun" aria-hidden="true">☀</span><span class="theme-icon-moon" aria-hidden="true">☾</span></button>
+      <a class="btn btn--ghost btn--sm" href="{prefix}account/">حساب من</a>
+      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="باز کردن منو">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav container" id="mobile-nav" data-mobile-nav data-open="false" aria-label="منوی موبایل">
+    {mobile}
+    <a href="{prefix}collab/">همکاری با هیوانو</a>
+    <a class="btn btn--primary" href="{prefix}account/">ورود یا ساخت حساب</a>
+  </nav>
+</header>'''
+
+
+def footer(prefix):
+    sec = "".join(f'<li><a href="{prefix}{s["slug"]}/">{esc(s["fa"])}</a></li>' for s in SECTIONS)
+    wld = "".join(f'<li><a href="{prefix}worlds/{w["slug"]}.html">{esc(w["fa"])}</a></li>' for w in WORLDS)
+    return f'''<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="footer-brand"><img class="brand__logo" src="{prefix}assets/brand/hivanu/logo-horizontal-white.png" alt="HIVANU" width="196" height="52"></div>
+      <p style="font-size:.88rem;max-width:34ch;color:#aab4bf">{esc(BRAND["intro"])}</p>
+      <p class="footer-social__label">ارتباط با هیوانو</p>
+      <div class="footer-social">
+        <a class="social-chip" href="tel:{esc(CONTACT["phone_tel"])}" dir="ltr">{esc(CONTACT["phone"])}</a>
+        <a class="social-chip" href="{esc(CONTACT["social_url"])}" target="_blank" rel="noopener noreferrer">@{esc(CONTACT["social"])}</a>
+      </div>
+      <p class="small" style="color:#7d8894">اطلاعات تماس در حال تأیید نهایی است.</p>
+    </div>
+    <div><h4>بخش‌های هیوانو</h4><ul class="footer-list">{sec}</ul></div>
+    <div><h4>جهان‌های داستانی</h4><ul class="footer-list">{wld}</ul></div>
+    <div>
+      <h4>بیشتر</h4>
+      <ul class="footer-list">
+        <li><a href="{prefix}hivamooz/programs/">برنامه‌ها</a></li>
+        <li><a href="{prefix}hivava/">بخش والدین</a></li>
+        <li><a href="{prefix}collab/">همکاری با هیوانو</a></li>
+        <li><a href="{prefix}verify/index.html">استعلام گواهی</a></li>
+        <li><a href="{prefix}account/">حساب کاربری</a></li>
+      </ul>
+      <ul class="footer-legal">
+        <li><a href="{prefix}legal/privacy.html">حریم خصوصی</a></li>
+        <li><a href="{prefix}legal/terms.html">قوانین و شرایط استفاده</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© ۱۴۰۵ HIVANU — تمام حقوق محفوظ است.</span>
+    <span>نسخهٔ پیش‌نمایش — بخش‌های ساخته‌نشده با «به‌زودی» مشخص شده‌اند.</span>
+  </div>
+</footer>'''
+
+
+def page(path, title, desc, body, prefix="", active="", extra_class="", scripts=""):
+    depth = "../" * path.count("/")
+    full = f'''<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{THEME_INIT}
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{prefix}assets/brand/hivanu/logo-horizontal.png">
+<link rel="icon" href="{prefix}assets/brand/hivanu/favicon.png" type="image/png">
+<link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="{prefix}assets/css/main.css">
+<link rel="stylesheet" href="{prefix}assets/css/hivanu.css">
+</head>
+<body class="{extra_class}" data-prefix="{depth}">
+{nav(prefix, active)}
+<main id="main">{body}</main>
+{footer(prefix)}
+<script src="{prefix}assets/js/app.js" defer></script>
+<script src="{prefix}assets/js/hivanu.js" defer></script>
+{scripts}
+</body>
+</html>
+'''
+    out = SITE / path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(full, encoding="utf-8")
+
+
+def section_card(s, prefix=""):
+    soon = "" if s["cta"] else '<span class="tag tag--warn">به‌زودی</span>'
+    return f'''<a class="hv-card" style="--hv:{s["color"]}" href="{prefix}{s["slug"]}/">
+  <span class="hv-card__en">{esc(s["en"])}</span>
+  <h3>{esc(s["fa"])}</h3>
+  <p>{esc(s["tag"])}</p>
+  <div class="hv-card__foot">{soon}<span class="hv-arrow" aria-hidden="true">←</span></div>
+</a>'''
+
+
+def world_card(w, prefix=""):
+    return f'''<a class="hv-world" style="--hv:{w["color"]}" href="{prefix}worlds/{w["slug"]}.html">
+  <span class="hv-world__badge">{esc(w["status"])}</span>
+  <h3>{esc(w["fa"])}</h3>
+  <p>{esc(w["tag"])}</p>
+  <span class="hv-world__age">{esc(w["age"])}</span>
+</a>'''
+
+
+# ───────────────────────────── صفحهٔ اول: دروازه
+def build_gateway():
+    ages = "".join(
+        f'<button type="button" class="hv-age" data-age="{esc(a)}">{esc(a)}</button>' for a in BRAND["ages"])
+    body = f'''
+<section class="hv-gate">
+  <div class="hv-gate__bg" aria-hidden="true"></div>
+  <div class="container hv-gate__inner">
+    <p class="hv-kicker">HIVANU · هیوانو</p>
+    <h1 class="hv-gate__title">{esc(BRAND["tagline"])}</h1>
+    <p class="hv-gate__lead">برای ۱۰ تا ۱۸ ساله‌ها و خانواده‌شان. اول بگو از کدام در وارد می‌شوی.</p>
+    <div class="hv-gate__roles" role="group" aria-label="انتخاب نقش">
+      <button type="button" class="hv-role" data-role="teen">
+        <strong>نوجوانم</strong><span>تماشا، بازی، یادگیری و کشف مسیر</span>
+      </button>
+      <button type="button" class="hv-role" data-role="parent">
+        <strong>والد هستم</strong><span>گزارش، اجازه‌ها و همراهی</span>
+      </button>
+    </div>
+    <div class="hv-agebox" data-agebox hidden>
+      <p>چند سالته؟ <span class="small muted">(برای والد: سن فرزند)</span></p>
+      <div class="hv-agebox__list">{ages}</div>
+    </div>
+    <div class="hv-result" data-gate-result hidden></div>
+    <p class="hv-gate__note">یک حساب برای همهٔ بخش‌ها؛ بدون رتبه‌بندی و بدون حکم استعداد.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">بخش‌ها</span><h2>از کدام بخش شروع می‌کنی؟</h2></div>
+    <a class="link-arrow" href="hivanu/">هیوانو چیست</a></div>
+  <div class="hv-grid">{"".join(section_card(s) for s in SECTIONS)}</div>
+</div></section>
+<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">جهان‌ها</span><h2>دروازهٔ جهان‌های داستانی</h2></div>
+    <a class="link-arrow" href="worlds/">همهٔ جهان‌ها</a></div>
+  <div class="hv-worlds">{"".join(world_card(w) for w in WORLDS)}</div>
+</div></section>'''
+    page("index.html", "هیوانو | دنیای نوجوان‌ها", BRAND["intro"], body, "", "")
+
+
+# ───────────────────────────── هیوانو چیست
+def build_about():
+    principles = "".join(
+        f'<div class="hv-principle"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t, d in PRINCIPLES)
+    loop = "".join(f'<li><span>{i+1}</span>{esc(x)}</li>' for i, x in enumerate(LOOP))
+    body = f'''
+<section class="page-hero hv-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span>هیوانو</span></nav>
+    <p class="hv-kicker">HIVANU</p>
+    <h1>هیوانو چیست؟</h1>
+    <p class="lead">{esc(BRAND["intro"])}</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">حلقهٔ تجربه</span><h2>از تجربه تا قدم بعدی</h2></div></div>
+  <ol class="hv-loop">{loop}</ol>
+</div></section>
+<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">قواعد</span><h2>آنچه در هیوانو قفل است</h2></div></div>
+  <div class="hv-principles">{principles}</div>
+</div></section>
+<section class="section"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">بخش‌ها</span><h2>یک اکوسیستم، چند در</h2></div></div>
+  <div class="hv-grid">{"".join(section_card(s, "../") for s in SECTIONS)}</div>
+</div></section>'''
+    page("hivanu/index.html", "هیوانو چیست | HIVANU", BRAND["intro"], body, "../", "hivanu/")
+
+
+# ───────────────────────────── صفحهٔ هر بخش
+def build_sections():
+    for s in SECTIONS:
+        feats = "".join(f"<li>{esc(f)}</li>" for f in s["features"])
+        cta = (f'<a class="btn btn--primary" href="../{s["cta"][1]}">{esc(s["cta"][0])}</a>'
+               if s["cta"] else '<span class="tag tag--warn">به‌زودی</span>')
+        extra = ""
+        if s["slug"] == "hivamooz":
+            extra = f'''<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">برنامه‌ها</span><h2>کارگاه‌های پیش‌رو</h2></div>
+    <a class="link-arrow" href="programs/">همهٔ برنامه‌ها</a></div>
+  <div class="hv-programs">{"".join(program_card(p, "../") for p in PROGRAMS[:3])}</div>
+</div></section>'''
+        if s["slug"] == "hivava":
+            extra = f'''<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">رضایت‌ها</span><h2>سه رضایت جدا</h2></div></div>
+  <div class="hv-consents">
+    <div class="hv-principle"><h3>شرکت در برنامه</h3><p>اجازهٔ حضور در کارگاه یا رویداد مشخص.</p></div>
+    <div class="hv-principle"><h3>پردازش داده</h3><p>اجازهٔ ثبت و استفاده از داده برای پیشنهاد مسیر.</p></div>
+    <div class="hv-principle"><h3>تصویر و انتشار</h3><p>اجازهٔ استفاده از تصویر و صدا؛ جدا از دو مورد قبل.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:14px">هر رضایت جداگانه و قابل لغو است. والد گزارش و رضایت‌ها را می‌بیند، نه پاسخ خام و یادداشت خصوصی نوجوان.</p>
+</div></section>'''
+        body = f'''
+<section class="page-hero hv-hero" style="--hv:{s["color"]}">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="../hivanu/">هیوانو</a> ← <span>{esc(s["fa"])}</span></nav>
+    <p class="hv-kicker">{esc(s["en"])}</p>
+    <h1>{esc(s["fa"])}</h1>
+    <p class="lead">{esc(s["desc"])}</p>
+    <div class="hero__badges"><span class="chip">{esc(s["tag"])}</span><span class="chip">گروه سنی {esc(s["age"])}</span></div>
+  </div>
+</section>
+<section class="section"><div class="container split">
+  <div>
+    <h2>در {esc(s["fa"])} چه هست؟</h2>
+    <ul class="feature-list">{feats}</ul>
+    <div class="hero__actions" style="margin-top:18px">{cta}<a class="btn btn--ghost" href="../hivanu/">بازگشت به هیوانو</a></div>
+  </div>
+  <div class="card"><h3>وضعیت</h3>
+    <p>{esc(s["tag"])}. این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند.</p>
+    <span class="tag tag--warn">در حال آماده‌سازی</span>
+  </div>
+</div></section>
+{extra}'''
+        page(f'{s["slug"]}/index.html', f'{s["fa"]} | HIVANU', s["desc"], body, "../", f'{s["slug"]}/')
+
+
+def program_card(p, prefix=""):
+    return f'''<article class="hv-program">
+  <div class="hv-program__top"><span class="tag">{esc(p["kind"])}</span><span class="tag tag--warn">تاریخ جدید به‌زودی</span></div>
+  <h3>{esc(p["fa"])}</h3>
+  <p>{esc(p["desc"])}</p>
+  <dl class="hv-meta">
+    <div><dt>گروه سنی</dt><dd>{esc(p["age"])}</dd></div>
+    <div><dt>مدت</dt><dd>{esc(p["duration"])}</dd></div>
+    <div><dt>برگزاری</dt><dd>{esc(p["mode"])}</dd></div>
+  </dl>
+  <div class="hv-program__foot"><span class="small muted">قیمت و تاریخ پس از تأیید اعلام می‌شود.</span></div>
+</article>'''
+
+
+def build_programs():
+    body = f'''
+<section class="page-hero hv-hero" style="--hv:#2f6f9e">
+  <div class="container">
+    <nav class="crumbs"><a href="../../index.html">خانه</a> ← <a href="../">هیواموز</a> ← <span>برنامه‌ها</span></nav>
+    <p class="hv-kicker">HIVAMOOZ · PROGRAMS</p>
+    <h1>برنامه‌های هیواموز</h1>
+    <p class="lead">کارگاه‌ها و کلاس‌های تجربه‌محور در کافه فیکا. تاریخ‌های جدید و قیمت‌ها پس از تأیید اعلام می‌شود.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="hv-programs">{"".join(program_card(p) for p in PROGRAMS)}</div>
+  <p class="form-note" style="margin-top:20px">«استعدادیابی» در این صفحه به معنای کشف علاقه و مسیر است؛ آزمون تشخیصی یا تعیین قطعی رشته و شغل نیست.</p>
+</div></section>'''
+    page("hivamooz/programs/index.html", "برنامه‌های هیواموز | HIVANU",
+         "کارگاه‌های مجسمه، عکاسی، قصه‌گویی و بازی‌سازی هیوانو در کافه فیکا.",
+         body, "../../", "hivamooz/")
+
+
+# ───────────────────────────── جهان‌ها
+def build_worlds():
+    body = f'''
+<section class="page-hero hv-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span>جهان‌ها</span></nav>
+    <p class="hv-kicker">WORLDS</p>
+    <h1>جهان‌های داستانی</h1>
+    <p class="lead">هر جهان یک در است، نه یک دستهٔ شغلی. «هی» و «وا» میزبان کل پلتفرم‌اند، نه یک جهان جدا.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="hv-worlds">{"".join(world_card(w, "../") for w in WORLDS)}</div>
+</div></section>'''
+    page("worlds/index.html", "جهان‌های هیوانو | HIVANU",
+         "دروازهٔ جهان‌های داستانی هیوانو: زیرو، گرگران و غازگُلَنگ.", body, "../", "worlds/")
+
+    for w in WORLDS:
+        links = "".join(f'<a class="chip" href="../{s["slug"]}/">{esc(s["fa"])}</a>' for s in SECTIONS[:3])
+        body = f'''
+<section class="page-hero hv-hero" style="--hv:{w["color"]}">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="./">جهان‌ها</a> ← <span>{esc(w["fa"])}</span></nav>
+    <p class="hv-kicker">{esc(w["en"])}</p>
+    <h1>{esc(w["fa"])}</h1>
+    <p class="lead">{esc(w["tag"])}</p>
+    <div class="hero__badges"><span class="chip">{esc(w["status"])}</span><span class="chip">گروه سنی {esc(w["age"])}</span></div>
+  </div>
+</section>
+<section class="section"><div class="container split">
+  <div>
+    <h2>داستان این جهان</h2>
+    <p>{esc(w["note"])}</p>
+    <div class="hv-soon"><strong>به‌زودی</strong><span>کتاب مرجع این جهان در حال تدوین است.</span></div>
+  </div>
+  <div class="card"><h3>از اینجا ادامه بده</h3><p>تماشا، بازی و کارگاه‌های مرتبط با این جهان.</p>
+    <div class="card__meta" style="margin-top:10px">{links}</div></div>
+</div></section>
+<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">جهان‌های دیگر</span><h2>دروازهٔ جهان‌ها</h2></div></div>
+  <div class="hv-worlds">{"".join(world_card(x, "../") for x in WORLDS if x["slug"] != w["slug"])}</div>
+</div></section>'''
+        page(f'worlds/{w["slug"]}.html', f'جهان {w["fa"]} | HIVANU',
+             f'دروازهٔ جهان داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/")
+
+
+# ───────────────────────────── همکاری
+def build_collab():
+    body = f'''
+<section class="page-hero hv-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span>همکاری با هیوانو</span></nav>
+    <p class="hv-kicker">WORK WITH HIVANU</p>
+    <h1>همکاری با هیوانو</h1>
+    <p class="lead">برای مدرسه، سازمان، برند یا مجموعهٔ فرهنگی که می‌خواهد در مسیر نوجوان شریک شود.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="hv-grid">
+    <div class="hv-principle"><h3>کارگاه اختصاصی</h3><p>طراحی و اجرای کارگاه متناسب با گروه سنی و هدف سازمان.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
+    <div class="hv-principle"><h3>همکاری با مدرسه</h3><p>اجرای برنامه‌های تجربه‌محور در فضای مدرسه یا کافه فیکا.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
+    <div class="hv-principle"><h3>همکاری جهان داستانی</h3><p>معرفی جهان با عنوان همکاری یا لایسنس؛ بدون انتقال مالکیت.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h3>ارتباط</h3>
+    <p>برای گفت‌وگوی اولیه، از راه‌های رسمی زیر تماس بگیرید.</p>
+    <ul class="footer-list" style="margin-top:10px">
+      <li><a class="ltr" href="tel:{esc(CONTACT["phone_tel"])}">{esc(CONTACT["phone"])}</a></li>
+      <li><a class="ltr" href="{esc(CONTACT["social_url"])}" target="_blank" rel="noopener noreferrer">@{esc(CONTACT["social"])}</a></li>
+    </ul>
+    <p class="small muted" style="margin-top:10px">این اطلاعات در حال تأیید نهایی است و پیش از انتشار بازبینی می‌شود.</p>
+  </div>
+</div></section>'''
+    page("collab/index.html", "همکاری با هیوانو | HIVANU",
+         "همکاری مدرسه، سازمان و برند با هیوانو: کارگاه اختصاصی و همکاری جهان داستانی.",
+         body, "../", "collab/")
+
+
+# ───────────────────────────── حقوقی (پیش‌نویس، منتشر نمی‌شود)
+def build_legal():
+    for slug, title in [("privacy", "حریم خصوصی"), ("terms", "قوانین و شرایط استفاده")]:
+        body = f'''
+<section class="page-hero hv-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span>{esc(title)}</span></nav>
+    <h1>{esc(title)}</h1>
+  </div>
+</section>
+<section class="section"><div class="container" style="max-width:760px">
+  <div class="card">
+    <h3>در بازبینی حقوقی</h3>
+    <p>متن {esc(title)} برای کاربران زیر ۱۸ سال از نو نوشته می‌شود و پیش از انتشار به بازبینی حقوقی سپرده می‌شود.</p>
+    <p class="small muted">تا تأیید نهایی، متن کامل منتشر نمی‌شود. برای پرسش، از صفحهٔ <a href="../hivava/">والدین</a> یا <a href="../collab/">همکاری</a> استفاده کنید.</p>
+    <span class="tag tag--warn">به‌زودی</span>
+  </div>
+</div></section>'''
+        page(f"legal/{slug}.html", f"{title} | HIVANU", f"{title} هیوانو — در بازبینی حقوقی.", body, "../")
+
+
+# ───────────────────────────── ۴۰۴
+def build_404():
+    body = '''
+<section class="page-hero hv-hero">
+  <div class="container">
+    <p class="hv-kicker">۴۰۴</p>
+    <h1>این صفحه پیدا نشد</h1>
+    <p class="lead">نشانی واردشده وجود ندارد. از درهای زیر وارد شو.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div class="hv-grid">
+    <a class="hv-card" style="--hv:#2aa1a2" href="/"><span class="hv-card__en">HOME</span><h3>صفحهٔ اول</h3><p>انتخاب در ورود.</p><div class="hv-card__foot"><span class="hv-arrow">←</span></div></a>
+    <a class="hv-card" style="--hv:#2f6f9e" href="/hivamooz/"><span class="hv-card__en">HIVAMOOZ</span><h3>برنامه‌ها</h3><p>کارگاه‌ها و کلاس‌ها.</p><div class="hv-card__foot"><span class="hv-arrow">←</span></div></a>
+    <a class="hv-card" style="--hv:#6b5aa8" href="/worlds/"><span class="hv-card__en">WORLDS</span><h3>جهان‌ها</h3><p>دروازهٔ جهان‌های داستانی.</p><div class="hv-card__foot"><span class="hv-arrow">←</span></div></a>
+  </div>
+</div></section>'''
+    page("404.html", "صفحه پیدا نشد | HIVANU", "نشانی موردنظر پیدا نشد.", body, "")
+
+
+
+# ───────────────────────────── فروشگاه، پشتیبانی و استعلام گواهی
+def build_shop():
+    body = '''<section class="page-hero hv-hero" style="--hv:#c8892f">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="../hivabazaar/">هیوابازار</a> ← <span>فروشگاه</span></nav>
+    <p class="hv-kicker">HIVA BAZAAR</p>
+    <h1>فروشگاه هیوابازار</h1>
+    <p class="lead">کتاب، کمیک، پوستر و محصولات جهان‌های داستانی. خرید زیر ۱۸ سال با تأیید والد انجام می‌شود.</p>
+  </div>
+</section>
+<section class="section"><div class="container shop-layout">
+  <div class="grid grid-3" data-products><p class="muted small">در حال بارگذاری محصولات…</p></div>
+  <aside class="card cart-box">
+    <h3>سبد خرید <span class="tag" data-cart-count>۰</span></h3>
+    <div data-cart-body><p class="muted">سبد خرید خالی است.</p></div>
+    <p style="display:flex;justify-content:space-between;margin-top:14px"><span>جمع</span><strong data-cart-total>۰ ریال</strong></p>
+    <form class="panel-form" data-order-form style="margin-top:12px">
+      <label>نام و نام خانوادگی<input name="name" required autocomplete="name"></label>
+      <label>موبایل<input name="phone" required dir="ltr" inputmode="numeric" placeholder="09xxxxxxxxx"></label>
+      <label>ایمیل (اختیاری)<input name="email" type="email" dir="ltr"></label>
+      <label>یادداشت<input name="note"></label>
+      <button class="btn btn--primary btn--block" type="submit">ثبت سفارش</button>
+      <p class="error" data-order-error role="alert"></p>
+    </form>
+    <div class="form-shell" data-order-ok hidden role="status" aria-live="polite"></div>
+    <p class="small muted">پرداخت آنلاین فروشگاه پس از اتصال درگاه فعال می‌شود؛ سفارش در وضعیت «در انتظار پرداخت» ثبت می‌شود.</p>
+  </aside>
+</div></section>
+<script src="../assets/js/shop.js" defer></script>'''
+    page("shop/index.html", "فروشگاه هیوابازار | HIVANU",
+         "محصولات هیوابازار: کتاب، کمیک، پوستر و محصولات جهان‌های داستانی.",
+         body, "../", "hivabazaar/")
+
+
+def build_support():
+    body = '''<section class="page-hero hv-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span>پشتیبانی</span></nav>
+    <p class="hv-kicker">SUPPORT</p>
+    <h1>پشتیبانی هیوانو</h1>
+    <p class="lead">برای پرسش دربارهٔ برنامه‌ها، حساب، خرید یا گزارش، تیکت ثبت کنید. کد پیگیری می‌گیرید.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <form class="form-shell" id="ticket-form" style="max-width:820px">
+    <div class="form-grid">
+      <label class="field">نام و نام خانوادگی<input name="name" required autocomplete="name"></label>
+      <label class="field">موبایل<input name="phone" required dir="ltr" inputmode="numeric" placeholder="09xxxxxxxxx"></label>
+      <label class="field">دسته<select name="category">
+        <option value="عمومی">عمومی</option><option value="فنی">فنی</option>
+        <option value="رویداد">برنامه و رویداد</option><option value="پرداخت">پرداخت و خرید</option>
+        <option value="همکاری">همکاری</option></select></label>
+      <label class="field field--full">موضوع<input name="subject" required></label>
+      <label class="field field--full">شرح<textarea name="body" rows="5" required></textarea></label>
+    </div>
+    <div style="margin-top:16px"><button class="btn btn--primary" type="submit">ثبت تیکت</button></div>
+    <p class="error" data-ticket-error role="alert"></p>
+    <p class="form-note">رمز، اطلاعات کارت بانکی یا اطلاعات حساس نفرستید.</p>
+  </form>
+  <div class="form-shell success-panel" data-ticket-success role="status" aria-live="polite">
+    <h3>تیکت ثبت شد</h3>
+    <p>کد پیگیری: <span class="tracking" data-ticket-code>—</span></p>
+  </div>
+  <p class="form-note" style="max-width:680px">والدین می‌توانند برای مسائل مربوط به حساب فرزند از همین مسیر استفاده کنند.</p>
+</div></section>
+<script src="../assets/js/support.js" defer></script>'''
+    page("support/index.html", "پشتیبانی هیوانو | HIVANU",
+         "ثبت تیکت پشتیبانی هیوانو با کد پیگیری.", body, "../")
+
+
+def build_verify():
+    body = '''<section class="page-hero hv-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span>استعلام گواهی</span></nav>
+    <p class="hv-kicker">CERTIFICATE VERIFY</p>
+    <h1>استعلام گواهی</h1>
+    <p class="lead">کد استعلام روی گواهی را وارد کنید تا وضعیت اعتبار آن مشخص شود.</p>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <form class="form-shell" id="verify-form" style="max-width:640px">
+    <label class="field">کد استعلام گواهی *<input name="code" required dir="ltr" placeholder="XXXXXXXXXXXX"></label>
+    <div style="margin-top:16px"><button class="btn btn--primary btn--block" type="submit">استعلام</button></div>
+    <p class="error" data-verify-error role="alert"></p>
+  </form>
+  <div class="form-shell" data-verify-result role="status" aria-live="polite" hidden style="max-width:640px"></div>
+  <p class="form-note">گواهی‌های هیوانو فقط اعتبار اعلام‌شده در مشخصات همان برنامه را دارند و معادل مدرک رسمی نیستند.</p>
+</div></section>
+<script src="../assets/js/verify.js" defer></script>'''
+    page("verify/index.html", "استعلام گواهی | HIVANU",
+         "استعلام اصالت گواهی‌های صادرشده توسط هیوانو.", body, "../")
+
+
+
+# ───────────────────────────── حساب (صفحهٔ استاتیک برای پیش‌نمایش)
+def build_account():
+    body = '''<section class="section"><div class="container">
+  <div class="panel-card account-card" id="account-fallback">
+    <span class="eyebrow">حساب کاربری</span>
+    <h1>ورود و ساخت حساب</h1>
+    <p class="lead">یک حساب برای همهٔ بخش‌های هیوانو: برنامه‌ها، بازی، تماشا و مسیر علاقه.</p>
+    <p class="small muted">این صفحه در نسخهٔ اصلی سایت فعال است. اگر فرم را نمی‌بینید، سامانه در دسترس نیست یا از پیش‌نمایش استاتیک استفاده می‌کنید.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn btn--primary" href="../support/">پشتیبانی</a>
+      <a class="btn btn--ghost" href="../hivava/">بخش والدین</a>
+    </div>
+  </div>
+</div></section>
+<script src="/panel/account.js" defer></script>'''
+    page("account/index.html", "حساب کاربری | HIVANU",
+         "ورود و ساخت حساب هیوانو.", body, "../")
+
+
+# ───────────────────────────── پاک‌سازی صفحه‌های داما
+def clean_legacy():
+    removed = []
+    for d in LEGACY_DIRS:
+        p = SITE / d
+        if p.is_dir():
+            shutil.rmtree(p)
+            removed.append(d + "/")
+    for f in LEGACY_FILES:
+        p = SITE / f
+        if p.is_file():
+            p.unlink()
+            removed.append(f)
+    return removed
+
+
+def main():
+    removed = clean_legacy()
+    build_gateway()
+    build_account()
+    build_about()
+    build_sections()
+    build_programs()
+    build_worlds()
+    build_collab()
+    build_shop()
+    build_support()
+    build_verify()
+    build_legal()
+    build_404()
+    pages = len(list(SITE.rglob("*.html")))
+    print(f"حذف‌شده: {len(removed)} مسیر قدیمی")
+    print(f"ساخته شد: {pages} صفحهٔ هیوانو")
+
+
+if __name__ == "__main__":
+    main()

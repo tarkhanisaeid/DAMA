@@ -1,4 +1,4 @@
-/* پنل مدیریت داما — کلاینت بدون وابستگی */
+/* پنل مدیریت هیوانو — کلاینت بدون وابستگی */
 (function () {
   "use strict";
 
@@ -74,8 +74,8 @@
   function loginView(setup) {
     root.innerHTML =
       '<div class="panel-card">' +
-      '<div class="panel-brand"><img src="/assets/brand/dama-logo-horizontal-black.png" alt="DAMA" height="38"></div>' +
-      "<h1>" + (setup ? "راه‌اندازی اولیه" : "ورود به داماپ") + "</h1>" +
+      '<div class="panel-brand"><img src="/assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="38"></div>' +
+      "<h1>" + (setup ? "راه‌اندازی اولیه" : "ورود به هیوانو") + "</h1>" +
       '<p class="muted small">' + (setup ? "اولین مدیر کل سامانه را بسازید. این فرم فقط یک بار کار می‌کند." : "با رمز یا کد پیامکی وارد شوید.") + "</p>" +
       (setup ? "" :
         '<div class="login-modes"><button type="button" data-mode="pw" aria-pressed="true">رمز</button>' +
@@ -136,7 +136,7 @@
     var tabs = TABS.filter(function (t) { return can(t.res, t.act); });
     root.innerHTML =
       '<header class="panel-top"><div class="container panel-top__in">' +
-      '<a class="brand" href="/"><img src="/assets/brand/dama-logo-horizontal-black.png" alt="DAMA" height="34"></a>' +
+      '<a class="brand" href="/"><img src="/assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="34"></a>' +
       '<strong class="panel-top__title">پنل مدیریت</strong>' +
       '<div class="panel-top__actions"><span class="small muted">' + esc(state.me.name) + " · " + esc(state.me.role_fa) + "</span>" +
       '<a class="btn btn--ghost btn--sm" href="/">سایت</a>' +
@@ -236,7 +236,7 @@
   async function events() {
     var r = await api("/api/v1/admin/events");
     var box = document.getElementById("panel-body");
-    box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">داماپ</span><h2>رویدادها</h2></div></div>' +
+    box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">هیواموز</span><h2>رویدادها</h2></div></div>' +
       (can("event", "write") ?
         '<form class="panel-card" id="event-form"><h3>رویداد جدید</h3><div class="form-grid">' +
         '<label>کد (لاتین)<input name="slug" required dir="ltr" placeholder="ai-workshop-2"></label>' +
@@ -274,7 +274,7 @@
   async function registrations() {
     var r = await api("/api/v1/registrations");
     var box = document.getElementById("panel-body");
-    box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">داماپ</span><h2>ثبت‌نام‌ها</h2></div></div>' +
+    box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">هیواموز</span><h2>ثبت‌نام‌ها</h2></div></div>' +
       '<div class="table-wrap"><table class="atable"><thead><tr><th>کد</th><th>رویداد</th><th>نام</th><th>موبایل</th><th>مبلغ</th><th>وضعیت</th><th>اقدام</th></tr></thead><tbody>' +
       (r.length ? r.map(function (x) {
         var sel = can("registration", "write")
@@ -303,12 +303,12 @@
   /* ---------------- تنظیمات ---------------- */
   var FIELDS = {
     cms: [["model", "مدل CMS", "select", ["directus", "custom", "hybrid"]], ["owner", "مسئول تصمیم", "text"], ["decided_at", "تاریخ تصمیم", "text"], ["notes", "یادداشت", "textarea"]],
-    infra: [["dama_domain", "دامنهٔ اصلی", "text"], ["up_domain", "دامنهٔ داماپ", "text"], ["host_provider", "ارائه‌دهندهٔ هاست", "select", ["self", "domestic", "foreign", "undecided"]], ["server_host", "میزبان سرور", "text"], ["ssh_user", "کاربر SSH", "text"], ["tls", "گواهی TLS", "select", ["managed", "self-signed", "pending", "none"]], ["env", "محیط", "select", ["staging", "production"]]],
+    infra: [["dama_domain", "دامنهٔ اصلی", "text"], ["up_domain", "دامنهٔ هیواموز", "text"], ["host_provider", "ارائه‌دهندهٔ هاست", "select", ["self", "domestic", "foreign", "undecided"]], ["server_host", "میزبان سرور", "text"], ["ssh_user", "کاربر SSH", "text"], ["tls", "گواهی TLS", "select", ["managed", "self-signed", "pending", "none"]], ["env", "محیط", "select", ["staging", "production"]]],
     payment: [["provider", "درگاه", "select", ["bank-mehr", "other"]], ["merchant_id", "شناسهٔ پذیرنده", "text"], ["docs_url", "مستندات", "text"], ["sandbox_url", "sandbox", "text"], ["callback_url", "نشانی callback", "text"], ["acquiring_status", "وضعیت پذیرندگی", "select", ["pending", "approved", "rejected"]], ["refund_days", "مهلت بازگشت (روز)", "number"]],
     messaging: [["sms_provider", "ارائه‌دهندهٔ پیامک", "text"], ["sms_sender", "شمارهٔ فرستنده", "text"], ["email_provider", "ارائه‌دهندهٔ ایمیل", "text"], ["email_from", "ایمیل فرستنده", "text"], ["templates_ready", "قالب پیام‌ها", "select", ["yes", "no"]], ["notes", "یادداشت", "textarea"]],
     entity: [["legal_name", "نام کامل و ثبت‌شده", "text", "full"], ["reg_number", "شمارهٔ ثبت", "text"], ["national_id", "شناسهٔ ملی", "text"], ["address", "نشانی قانونی", "textarea", "full"], ["email", "ایمیل رسمی", "text"], ["phone", "تلفن", "text"], ["website", "وب‌سایت", "text"]]
   };
-  var LEGAL_KEYS = [["dama_privacy", "حریم خصوصی داما"], ["dama_terms", "قوانین داما"], ["up_privacy", "حریم خصوصی داماپ"], ["up_terms", "قوانین داماپ"], ["up_refund", "لغو و بازگشت وجه"], ["up_faq", "پرسش‌های متداول"]];
+  var LEGAL_KEYS = [["dama_privacy", "حریم خصوصی"], ["dama_terms", "قوانین استفاده"], ["up_privacy", "حریم خصوصی برنامه‌ها"], ["up_terms", "قوانین برنامه‌ها"], ["up_refund", "لغو و بازگشت وجه"], ["up_faq", "پرسش‌های متداول"]];
   var SECTION_FA = { cms: "تصمیم CMS", infra: "دامنه و سرور", payment: "بانک مهر", messaging: "پیامک و ایمیل", entity: "هویت حقوقی", legal: "مسیرهای حقوقی" };
 
   async function settings() {
@@ -433,7 +433,7 @@
 
 
   /* ---------------- اخبار ---------------- */
-  var ECO_FA = { lab: "داما لب", studio: "داما استودیو", see: "داما سی", fund: "داما فاند", shop: "داما شاپ", zi: "داما زی", global: "داما گلوبال", up: "داماپ", land: "داما لند" };
+  var ECO_FA = { lab: "همکاری", studio: "همکاری", see: "هیوانما", fund: "همکاری", shop: "هیوابازار", zi: "هیوازی", global: "همکاری", up: "هیواموز", land: "همکاری" };
 
   async function newsAdmin() {
     var r = await api("/api/v1/admin/news");
@@ -444,7 +444,7 @@
         '<form class="panel-card" id="news-form"><h3>خبر جدید</h3><div class="form-grid">' +
         '<label>کد (لاتین)<input name="slug" required dir="ltr" placeholder="new-idea-call"></label>' +
         '<label>عنوان<input name="title" required></label>' +
-        '<label>دامنه<select name="scope"><option value="dama">سایت داما</option><option value="up">داماپ</option></select></label>' +
+        '<label>دامنه<select name="scope"><option value="dama">سایت هیوانو</option><option value="up">هیواموز</option></select></label>' +
         '<label>دسته<input name="category" value="اخبار"></label>' +
         '<label class="field--full">زیست‌بوم‌های مرتبط</label>' +
         '<div class="field field--full opts--wrap">' + Object.keys(ECO_FA).map(function (k) {
@@ -459,7 +459,7 @@
         var acts = "";
         if (can("news", "publish") && n.status !== "published") acts += '<button class="btn btn--ghost btn--sm" data-npub="' + n.id + '">انتشار</button> ';
         if (can("news", "publish") && n.status !== "archived") acts += '<button class="btn btn--ghost btn--sm" data-narc="' + n.id + '">بایگانی</button>';
-        return "<tr><td>" + esc(n.title) + "</td><td>" + (n.scope === "up" ? "داماپ" : "داما") + "</td><td class='small'>" +
+        return "<tr><td>" + esc(n.title) + "</td><td>" + (n.scope === "up" ? "هیواموز" : "هیوانو") + "</td><td class='small'>" +
           esc(n.ecosystems.map(function (k) { return ECO_FA[k] || k; }).join("، ") || "—") + "</td><td>" + newsTag(n.status) +
           "</td><td>" + (acts || "—") + "</td></tr>";
       }).join("") : '<tr><td colspan="5" class="muted">هنوز خبری ثبت نشده است.</td></tr>') + "</tbody></table></div>";
@@ -706,7 +706,7 @@
         '<label>کانال<select name="channel">' + (r.channels || []).map(function (x) { return '<option value="' + x + '">' + (chFa[x] || x) + "</option>"; }).join("") + "</select></label>" +
         '<label>مخاطب<select name="audience"><option value="consented">فقط دارندگان رضایت</option><option value="all">همه</option></select></label>' +
         '<label class="check-login"><input type="checkbox" name="active" checked><span>فعال</span></label>' +
-        '<label class="field--full">مراحل — هر خط: تأخیر ساعت | موضوع | متن<textarea name="steps" rows="4" dir="rtl" required placeholder="0 | خوش آمدید | سلام {{name}}، به داما خوش آمدید."></textarea></label>' +
+        '<label class="field--full">مراحل — هر خط: تأخیر ساعت | موضوع | متن<textarea name="steps" rows="4" dir="rtl" required placeholder="0 | خوش آمدید | سلام {{name}}، به هیوانو خوش آمدید."></textarea></label>' +
         '<div class="field" style="justify-content:end"><button class="btn btn--primary" type="submit">ذخیرهٔ توالی</button></div></div>' +
         '<p class="error" data-err role="alert"></p></form>' : "") +
       '<div class="table-wrap"><table class="atable"><thead><tr><th>نام</th><th>رویداد</th><th>کانال</th><th>مراحل</th><th>فعال/در جریان</th><th>وضعیت</th><th>اقدام</th></tr></thead><tbody>' +
@@ -819,7 +819,7 @@
         '<form class="panel-card" id="draft-form"><h3>پیش‌نویس جدید</h3><div class="form-grid">' +
         '<label>نوع<select name="kind"><option value="news">خبر</option><option value="campaign">کمپین</option><option value="call">فراخوان</option><option value="product">محصول</option></select></label>' +
         '<label>عنوان<input name="title" required></label>' +
-        '<label>زیست‌بوم<input name="ecosystem" placeholder="داما لب"></label>' +
+        '<label>زیست‌بوم<input name="ecosystem" placeholder="هیوانما"></label>' +
         '<label>لحن<select name="tone"><option value="خبری">خبری</option><option value="آموزشی">آموزشی</option><option value="رویدادی">رویدادی</option></select></label>' +
         '<label class="field--full">نکات (هر خط یک نکته)<textarea name="points" rows="4" required placeholder="مهلت ارسال پایان بهمن است&#10;شرکت برای همه آزاد است"></textarea></label>' +
         '<div class="field" style="justify-content:end"><button class="btn btn--primary" type="submit">ساخت پیش‌نویس</button></div></div><p class="error" data-err role="alert"></p></form>' : "") +
@@ -947,7 +947,7 @@
     box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">فروشگاه</span><h2>محصولات و سفارش‌ها</h2></div></div>' +
       (can("shop", "write") ?
         '<form class="panel-card" id="prod-form"><h3>محصول جدید</h3><div class="form-grid">' +
-        '<label>کد (لاتین)<input name="slug" required dir="ltr" placeholder="dama-poster"></label>' +
+        '<label>کد (لاتین)<input name="slug" required dir="ltr" placeholder="hiva-poster"></label>' +
         '<label>عنوان<input name="title" required></label>' +
         '<label>قیمت (ریال)<input name="price" type="number" min="0" value="0"></label>' +
         '<label>موجودی<input name="stock" type="number" min="0" value="0"></label>' +

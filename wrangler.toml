@@ -1,6 +1,6 @@
 # Cloudflare Workers + D1 + Static Assets
 # سایت عمومی از site/ سرو می‌شود؛ API و پنل مدیریت از Worker اجرا می‌شوند.
-name = "dama-group"
+name = "hivanu"
 main = "app/src/index.js"
 compatibility_date = "2026-12-01"
 
@@ -14,7 +14,7 @@ run_worker_first = ["/api/*", "/panel", "/panel/", "/login", "/logout", "/setup"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "dama"
+database_name = "hivanu"
 database_id = "REPLACE_WITH_D1_ID"
 migrations_dir = "app/migrations"
 

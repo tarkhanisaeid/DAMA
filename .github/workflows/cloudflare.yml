@@ -100,17 +100,17 @@ jobs:
         id: d1
         run: |
           npx wrangler d1 list --json > dbs.txt 2>/dev/null || true
-          DB_ID=$(python3 tools/deploy/cf_helper.py d1-id dbs.txt dama)
+          DB_ID=$(python3 tools/deploy/cf_helper.py d1-id dbs.txt hivanu)
 
           if [ -z "$DB_ID" ]; then
-            echo "No 'dama' database found; creating it..."
-            npx wrangler d1 create dama
+            echo "No 'hivanu' database found; creating it..."
+            npx wrangler d1 create hivanu
             npx wrangler d1 list --json > dbs.txt 2>/dev/null || true
-            DB_ID=$(python3 tools/deploy/cf_helper.py d1-id dbs.txt dama)
+            DB_ID=$(python3 tools/deploy/cf_helper.py d1-id dbs.txt hivanu)
           fi
 
           if [ -z "$DB_ID" ]; then
-            echo "::error title=D1 id not found::Could not create or find the 'dama' database. Check the API token has D1: Edit permission."
+            echo "::error title=D1 id not found::Could not create or find the 'hivanu' database. Check the API token has D1: Edit permission."
             exit 1
           fi
 
@@ -119,7 +119,7 @@ jobs:
           echo "id=$DB_ID" >> "$GITHUB_OUTPUT"
 
       - name: Apply D1 migrations
-        run: npx wrangler d1 migrations apply dama --remote
+        run: npx wrangler d1 migrations apply hivanu --remote
 
       - name: Set SETUP_TOKEN if provided
         env:

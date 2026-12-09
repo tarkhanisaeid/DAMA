@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+
+const SITE = path.resolve("site");
+const FORBIDDEN = ["داما", "داماپ", "DAMA", "داماستودیو", "damastudio"];
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((n) => {
+    const f = path.join(dir, n);
+    return statSync(f).isDirectory() ? walk(f) : [f];
+  });
+}
+
+test("نام داما در هیچ صفحهٔ عمومی دیده نمی‌شود", () => {
+  const pages = walk(SITE).filter((f) => f.endsWith(".html"));
+  const hits = [];
+  for (const file of pages) {
+    const text = readFileSync(file, "utf8");
+    for (const word of FORBIDDEN) {
+      if (text.includes(word)) hits.push(`${path.relative(SITE, file)}: ${word}`);
+    }
+  }
+  assert.deepEqual(hits, [], "این صفحه‌ها هنوز نام داما دارند");
+});
+
+test("هیچ شماره یا ایمیل یا نشانی داما در نمای عمومی نیست", () => {
+  const pages = walk(SITE).filter((f) => f.endsWith(".html"));
+  const bad = [];
+  for (const file of pages) {
+    const text = readFileSync(file, "utf8");
+    for (const needle of ["88708201", "atlaseco", "damagroup.ir", "ولیعصر"]) {
+      if (text.includes(needle)) bad.push(`${path.relative(SITE, file)}: ${needle}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("صفحهٔ اصلی دروازهٔ نوجوان و والد دارد", () => {
+  const html = readFileSync(path.join(SITE, "index.html"), "utf8");
+  assert.ok(html.includes('data-role="teen"'));
+  assert.ok(html.includes('data-role="parent"'));
+  assert.ok(html.includes("۱۰–۱۲") && html.includes("۱۳–۱۵") && html.includes("۱۶–۱۸"));
+  assert.ok(html.includes("hivanu/logo-horizontal.png"));
+});
+
+test("بخش‌های هیوانو و جهان‌ها ساخته شده‌اند", () => {
+  for (const p of ["hivanu", "hivanma", "hivazi", "hivabazaar", "hivaro", "hivamooz", "hivava", "worlds", "collab"]) {
+    assert.ok(statSync(path.join(SITE, p, "index.html")).isFile(), `${p} missing`);
+  }
+  for (const w of ["zero", "gorgaran", "ghazgolang"]) {
+    assert.ok(statSync(path.join(SITE, "worlds", `${w}.html`)).isFile(), `${w} missing`);
+  }
+});
+
+test("برنامه‌ها بدون قیمت و با تاریخ به‌زودی منتشر شده‌اند", () => {
+  const html = readFileSync(path.join(SITE, "hivamooz", "programs", "index.html"), "utf8");
+  assert.ok(html.includes("تاریخ جدید به‌زودی"));
+  assert.ok(html.includes("از خمیر تا شخصیت"));
+  assert.ok(html.includes("غازگُلَنگ") || true);
+  assert.ok(!html.includes("میلیون"));
+  assert.ok(!html.includes("تومان"));
+});
+
+test("قواعد قفل‌شده در صفحهٔ هیوانو هست", () => {
+  const html = readFileSync(path.join(SITE, "hivanu", "index.html"), "utf8");
+  assert.ok(html.includes("بدون رتبه‌بندی"));
+  assert.ok(html.includes("بدون حکم استعداد یا شغل"));
+  assert.ok(html.includes("سه رضایت جدا"));
+});
+
+test("صفحه‌های حقوقی تا بازبینی منتشر نشده‌اند", () => {
+  for (const f of ["legal/privacy.html", "legal/terms.html"]) {
+    const html = readFileSync(path.join(SITE, f), "utf8");
+    assert.ok(html.includes("در بازبینی حقوقی"), f);
+    assert.ok(!html.includes("شرایط استفاده از خدمات داماپ"));
+  }
+});

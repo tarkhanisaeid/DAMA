@@ -1,4 +1,4 @@
-/* حساب کاربری داما — ثبت‌نام، ورود و پروفایل اعضا */
+/* حساب کاربری هیوانو — ثبت‌نام، ورود و پروفایل اعضا */
 (function () {
   "use strict";
 
@@ -54,7 +54,7 @@
     var isSignup = mode === "signup";
     root.innerHTML =
       '<div class="panel-card account-card">' +
-      '<div class="panel-brand"><img src="/assets/brand/dama-logo-horizontal-black.png" alt="DAMA" height="38"></div>' +
+      '<div class="panel-brand"><img src="/assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="38"></div>' +
       "<h1>" + (isSignup ? "ساخت حساب کاربری" : "ورود به حساب") + "</h1>" +
       '<p class="muted small">' + (isSignup
         ? "با ساخت حساب، ثبت‌نام‌های خود را پیگیری کنید، گواهی‌ها را ببینید و امتیاز باشگاه مشتریان بگیرید."
@@ -66,11 +66,11 @@
       '<label>شمارهٔ موبایل<input name="phone" required inputmode="numeric" placeholder="09xxxxxxxxx" dir="ltr" autocomplete="tel"></label>' +
       (isSignup ? '<label>ایمیل (اختیاری)<input name="email" type="email" dir="ltr" autocomplete="email"></label>' : "") +
       '<label>رمز عبور<input name="password" type="password" required autocomplete="' + (isSignup ? "new-password" : "current-password") + '"></label>' +
-      (isSignup ? '<label class="check-login"><input type="checkbox" name="consent" required><span>قوانین و سیاست حریم خصوصی داما را خوانده‌ام و می‌پذیرم.</span></label>' : "") +
-      (isSignup ? '<label class="check-login"><input type="checkbox" name="marketing"><span>مایلم اخبار و پیشنهادهای داما را دریافت کنم. (اختیاری)</span></label>' : "") +
+      (isSignup ? '<label class="check-login"><input type="checkbox" name="consent" required><span>قوانین و سیاست حریم خصوصی هیوانو را خوانده‌ام و می‌پذیرم.</span></label>' : "") +
+      (isSignup ? '<label class="check-login"><input type="checkbox" name="marketing"><span>مایلم خبرها و پیشنهادهای هیوانو را دریافت کنم. (اختیاری)</span></label>' : "") +
       '<button class="btn btn--primary btn--block" type="submit">' + (isSignup ? "ساخت حساب" : "ورود") + "</button>" +
       '<p class="error" data-err role="alert"></p></form>' +
-      '<p class="small muted" style="margin-top:14px"><a href="/legal/privacy.html">حریم خصوصی</a> · <a href="/legal/terms.html">قوانین و شرایط استفاده</a> · <a href="/login">ورود کارکنان</a></p>' +
+      '<p class="small muted" style="margin-top:14px"><a href="/legal/privacy.html">حریم خصوصی</a> · <a href="/legal/terms.html">قوانین و شرایط استفاده</a></p>' +
       "</div>";
 
     root.querySelector(".login-modes").addEventListener("click", function (e) {

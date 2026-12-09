@@ -2002,6 +2002,13 @@ def sync_csp_hash():
 
 
 def main():
+    import os
+    if os.environ.get("LEGACY_DAMA_BUILD") != "1":
+        raise SystemExit(
+            "این سازنده متعلق به نسخهٔ پیشین (داما) است و دیگر خروجی پیش‌فرض نیست.\n"
+            "سایت فعال با «python3 tools/hivanu/build.py» ساخته می‌شود.\n"
+            "برای بازسازی آرشیوی داما: LEGACY_DAMA_BUILD=1 python3 tools/build_site.py"
+        )
     build_home()
     build_about()
     build_ecosystems()
