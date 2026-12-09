@@ -148,23 +148,33 @@ test("هر کلاس استفاده‌شده در صفحات عمومی در CSS 
   assert.deepEqual(missing, [], "این کلاس‌ها استایل ندارند");
 });
 
-test("هر جایگاه محتوا در پنل، قلاب متناظر در HTML دارد و برعکس", async () => {
-  const { SITE_SLOTS } = await import("../src/routes/api.js");
-  const hooks = { media: new Set(), text: new Set() };
+test("هر قلاب متن در صفحه‌ها در manifest هست و هر کلید manifest قلاب دارد", () => {
+  const manifest = JSON.parse(readFileSync(path.join(SITE, "content-manifest.json"), "utf8"));
+  const byKey = new Map(manifest.entries.map((e) => [e.key, e]));
+
+  const hooks = { text: new Set(), media: new Set() };
   for (const file of walk(SITE).filter((f) => f.endsWith(".html"))) {
     const html = readFileSync(file, "utf8");
-    for (const m of html.matchAll(/data-media="([^"]+)"/g)) hooks.media.add(m[1]);
     for (const m of html.matchAll(/data-text="([^"]+)"/g)) hooks.text.add(m[1]);
+    for (const m of html.matchAll(/data-media="([^"]+)"/g)) hooks.media.add(m[1]);
   }
-  const orphans = [];
-  for (const [key, def] of Object.entries(SITE_SLOTS)) {
-    if (!hooks[def.kind].has(key)) orphans.push(`${key} (${def.kind})`);
+
+  const missingHook = manifest.entries.filter((e) => e.kind === "text" && !hooks.text.has(e.key)).map((e) => e.key);
+  assert.deepEqual(missingHook, [], "این کلیدها در HTML قلاب ندارند");
+
+  const notInManifest = [...hooks.text].filter((k) => !byKey.has(k));
+  assert.deepEqual(notInManifest, [], "این قلاب‌ها در manifest نیستند");
+
+  assert.ok(manifest.entries.length > 500, "تعداد متن‌های قابل ویرایش کمتر از انتظار است");
+  assert.ok(manifest.entries.some((e) => e.page === "global"), "متن‌های مشترک سربرگ و فوتر علامت نخورده‌اند");
+});
+
+test("کلید هر متن از متن ساخته نمی‌شود تا ویرایش، کلید را نشکند", () => {
+  const manifest = JSON.parse(readFileSync(path.join(SITE, "content-manifest.json"), "utf8"));
+  for (const e of manifest.entries) {
+    // کلیدهای خودکار: مسیر:تگ:شماره — کلیدهای دستی قدیمی: نام ساده با زیرخط
+    assert.match(e.key, /^([a-z0-9/-]+:(global|h[1-4]|p|li|a|span|button|td|th|strong|small|label|img):\d+|[a-z0-9_]+)$/, e.key);
   }
-  assert.deepEqual(orphans, [], "این جایگاه‌ها در صفحه‌ها قلاب ندارند");
-  const unknown = [];
-  for (const k of hooks.media) if (!SITE_SLOTS[k] || SITE_SLOTS[k].kind !== "media") unknown.push(`media:${k}`);
-  for (const k of hooks.text) if (!SITE_SLOTS[k] || SITE_SLOTS[k].kind !== "text") unknown.push(`text:${k}`);
-  assert.deepEqual(unknown, [], "این قلاب‌ها در پنل تعریف نشده‌اند");
 });
 
 test("صفحه‌های عمومی اسکریپت اتصال محتوا را بار می‌کنند", () => {

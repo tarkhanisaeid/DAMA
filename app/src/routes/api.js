@@ -2557,6 +2557,25 @@ export function mediaSrcOf(value) {
   return v;
 }
 
+/** فهرست کلیدهای قابل ویرایش، از manifest ساخته‌شده در زمان بیلد. */
+let MANIFEST_CACHE = null;
+async function loadManifest(env) {
+  if (MANIFEST_CACHE) return MANIFEST_CACHE;
+  const map = new Map();
+  try {
+    const res = await env.ASSETS.fetch(new Request("https://assets.local/content-manifest.json"));
+    if (res.ok) {
+      const json = await res.json();
+      for (const e of json.entries || []) map.set(e.key, e);
+    }
+  } catch { /* بدون manifest: فقط جایگاه‌های ثابت */ }
+  for (const [key, def] of Object.entries(SITE_SLOTS)) {
+    if (!map.has(key)) map.set(key, { key, page: "site", tag: "", kind: def.kind, default: "", fa: def.fa });
+  }
+  MANIFEST_CACHE = map;
+  return map;
+}
+
 /** عمومی: فقط مقدار منتشرشده. اگر چیزی منتشر نشده باشد، آرایه‌های خالی. */
 export async function getSitePublic(env) {
   const { results } = await env.DB.prepare(
@@ -2571,25 +2590,34 @@ export async function getSitePublic(env) {
   return ok({ media, texts });
 }
 
-/** پنل: جایگاه‌ها + پیش‌نویس + منتشرشده + وضعیت تغییر. */
+/** پنل: همهٔ جایگاه‌ها با پیش‌نویس، منتشرشده و وضعیت تغییر. */
 export async function getSiteAdmin(env, request) {
   await guard(env, request, "media", "read");
+  const manifest = await loadManifest(env);
   const { results } = await env.DB.prepare("SELECT * FROM site_blocks").all();
   const byKey = {};
   for (const r of results) byKey[r.key] = r;
 
-  const slots = Object.entries(SITE_SLOTS).map(([key, def]) => {
+  const pages = {};
+  const slots = [];
+  for (const [key, def] of manifest) {
     const row = byKey[key];
-    return {
-      key, kind: def.kind, fa: def.fa, hint: def.hint,
-      draft: row ? row.draft_value : "",
-      published: row ? row.published_value : "",
-      draft_src: def.kind === "media" ? mediaSrcOf(row ? row.draft_value : "") : "",
-      published_src: def.kind === "media" ? mediaSrcOf(row ? row.published_value : "") : "",
-      dirty: Boolean(row) && row.draft_value !== row.published_value,
+    const draft = row ? row.draft_value : "";
+    const published = row ? row.published_value : "";
+    const item = {
+      key, kind: def.kind, page: def.page || "site", tag: def.tag || "",
+      fa: def.fa || "",
+      default: def.default || "",
+      draft, published,
+      draft_src: def.kind === "media" ? mediaSrcOf(draft) : "",
+      published_src: def.kind === "media" ? mediaSrcOf(published) : "",
+      dirty: Boolean(row) && draft !== published,
       updated_at: row ? row.updated_at : null,
     };
-  });
+    slots.push(item);
+    (pages[item.page] = pages[item.page] || []).push(key);
+  }
+  slots.sort((a, b) => (a.page === b.page ? a.key.localeCompare(b.key) : a.page.localeCompare(b.page)));
 
   const last = await env.DB.prepare(
     "SELECT published_at, blocks FROM site_releases ORDER BY published_at DESC LIMIT 1"
@@ -2597,9 +2625,11 @@ export async function getSiteAdmin(env, request) {
 
   return ok({
     slots,
+    pages: Object.keys(pages).sort().map((p) => ({ page: p, count: pages[p].length })),
+    total: slots.length,
     dirty: slots.filter((s) => s.dirty).map((s) => s.key),
     last_release: last || null,
-    limits: { max_bytes: MEDIA_MAX_BYTES, mime: "png, jpeg, webp, gif, svg" },
+    limits: { max_bytes: MEDIA_MAX_BYTES, max_text: 2000 },
   });
 }
 
@@ -2607,14 +2637,15 @@ export async function getSiteAdmin(env, request) {
 export async function saveSiteDraft(env, request) {
   const session = await guard(env, request, "media", "write");
   requireCsrf(session, request);
-  const b = await readJson(request, 64 * 1024);
+  const b = await readJson(request, 96 * 1024);
   const blocks = b.blocks && typeof b.blocks === "object" ? b.blocks : null;
   if (!blocks) failValidation([["blocks", "فهرست تغییرها خالی است."]]);
 
+  const manifest = await loadManifest(env);
   const errs = [];
   const rows = [];
   for (const [key, raw] of Object.entries(blocks)) {
-    const def = slotOf(key);
+    const def = manifest.get(key);
     if (!def) { errs.push([key, "جایگاه ناشناخته است."]); continue; }
     const value = String(raw == null ? "" : raw).trim();
     if (def.kind === "media" && value) {
@@ -2622,13 +2653,13 @@ export async function saveSiteDraft(env, request) {
         const id = value.slice(LIB_PREFIX.length);
         const found = await env.DB.prepare("SELECT id FROM media_library WHERE id = ?").bind(id).first();
         if (!found) { errs.push([key, "تصویر انتخاب‌شده در کتابخانه نیست."]); continue; }
-      } else if (!isUrl(value)) {
-        errs.push([key, "نشانی تصویر باید با http یا https شروع شود."]);
+      } else if (!isUrl(value) && !value.startsWith("assets/") && !value.startsWith("/")) {
+        errs.push([key, "نشانی تصویر باید با http، https یا assets/ شروع شود."]);
         continue;
       }
     }
-    if (def.kind === "text" && value.length > 600) {
-      errs.push([key, "متن حداکثر ۶۰۰ نویسه است."]);
+    if (def.kind === "text" && value.length > 2000) {
+      errs.push([key, "متن حداکثر ۲۰۰۰ نویسه است."]);
       continue;
     }
     rows.push([key, def.kind, value, now(), session.user.id]);

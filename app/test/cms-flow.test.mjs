@@ -221,3 +221,24 @@ test("نوشتن بدون توکن CSRF رد می‌شود", async () => {
     (e) => e.status === 403,
   );
 });
+
+test("متن دلخواه از manifest ذخیره و منتشر می‌شود", async () => {
+  const env = makeEnv();
+  // بدون ASSETS، کلیدهای ثابت مجازند؛ کلید ثابت متنی را می‌آزماییم.
+  await saveSiteDraft(env, req("/api/v1/admin/site", {
+    method: "POST", body: { blocks: { home_lead: "متن تازهٔ صفحهٔ اصلی" } },
+  }));
+  await publishSite(env, req("/api/v1/admin/site/publish", { method: "POST", body: {} }));
+  const pub = await (await getSitePublic(env)).json();
+  assert.equal(pub.data.texts.home_lead, "متن تازهٔ صفحهٔ اصلی");
+});
+
+test("متن بلندتر از حد مجاز رد می‌شود", async () => {
+  const env = makeEnv();
+  await assert.rejects(
+    () => saveSiteDraft(env, req("/api/v1/admin/site", {
+      method: "POST", body: { blocks: { home_title: "ا".repeat(2001) } },
+    })),
+    (e) => e.status === 400,
+  );
+});

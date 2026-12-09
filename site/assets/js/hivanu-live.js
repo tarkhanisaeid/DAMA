@@ -21,14 +21,16 @@
       if (!src) return;
       document.querySelectorAll('[data-media="' + key + '"]').forEach(function (el) {
         if (el.tagName === "IMG") {
+          // اگر داخل <picture> باشد، نسخه‌های پاسخ‌گرا باید کنار بروند
+          var pic = el.closest("picture");
+          if (pic) pic.querySelectorAll("source").forEach(function (n) { n.remove(); });
           el.src = src;
           el.removeAttribute("srcset");
-        } else {
-          el.style.backgroundImage = 'url("' + src.replace(/"/g, '\\"') + '")';
-          el.classList.add("has-media");
-          var parent = el.parentElement;
-          if (parent) parent.classList.add("has-media");
+          return;
         }
+        el.style.backgroundImage = 'url("' + src.replace(/"/g, '\\"') + '")';
+        el.classList.add("has-media");
+        if (el.parentElement) el.parentElement.classList.add("has-media");
       });
     });
 

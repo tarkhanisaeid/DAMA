@@ -1177,6 +1177,77 @@
       '</div></div>';
   }
 
+  var SITE_FILTER = { q: "", page: "" };
+
+  var PAGE_FA = {
+    index: "صفحهٔ اصلی", hivanu: "هیوانو چیست", hivanma: "هیوانما", hivazi: "هیوازی",
+    hivabazaar: "هیوابازار", hivaro: "هیوارو", hivamooz: "هیواموز",
+    "hivamooz/programs": "برنامه‌ها", hivava: "هیواوا", worlds: "دنیاها",
+    "worlds/zero": "دنیای زیرو", "worlds/gorgaran": "دنیای گرگران",
+    "worlds/ghazgolang": "دنیای غازگُلَنگ", collab: "همکاری", shop: "فروشگاه",
+    support: "پشتیبانی", verify: "استعلام گواهی", account: "حساب کاربری",
+    "legal/privacy": "حریم خصوصی", "legal/terms": "قوانین", 404: "صفحهٔ ۴۰۴",
+    global: "سربرگ و فوتر (مشترک)", site: "عمومی سایت",
+  };
+
+  function pageFa(p) { return PAGE_FA[p] || p; }
+
+  function textRow(slot) {
+    var shown = slot.draft || slot.default || "";
+    var changed = slot.draft && slot.draft !== slot.default;
+    return '<div class="txt-row" data-key="' + esc(slot.key) + '" data-page="' + esc(slot.page) + '">' +
+      '<div class="txt-row__meta"><span class="tag">' + esc(slot.tag || "متن") + '</span>' +
+      '<span class="small muted ltr">' + esc(slot.key) + '</span>' +
+      (changed ? '<span class="tag tag--warn">ویرایش‌شده</span>' : "") + '</div>' +
+      '<textarea data-txt rows="' + (shown.length > 90 ? 3 : 1) + '">' + esc(shown) + '</textarea>' +
+      (slot.default && shown !== slot.default
+        ? '<button type="button" class="btn btn--ghost btn--sm" data-reset="' + esc(slot.key) + '">بازگشت به متن اصلی</button>'
+        : "") +
+      '</div>';
+  }
+
+  function mediaRow(slot) {
+    var src = slot.draft_src || slot.published_src || "";
+    return '<div class="panel-card media-slot" data-slot="' + esc(slot.key) + '">' +
+      '<div class="media-slot__preview">' +
+      (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="small muted">بدون تصویر</span>') +
+      '</div>' +
+      '<h3>' + esc(slot.fa || slot.key) + '</h3>' +
+      '<p class="small muted ltr">' + esc(slot.key) + '</p>' +
+      '<div class="media-actions">' +
+      '<label class="btn btn--ghost btn--sm">آپلود<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" data-upload="' + esc(slot.key) + '" hidden></label>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-pick="' + esc(slot.key) + '">از کتابخانه</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-url="' + esc(slot.key) + '">نشانی</button>' +
+      (slot.draft ? '<button type="button" class="btn btn--ghost btn--sm" data-clear="' + esc(slot.key) + '">پاک‌کردن</button>' : "") +
+      '</div></div>';
+  }
+
+  function siteList() {
+    var q = SITE_FILTER.q.trim().toLowerCase();
+    var page = SITE_FILTER.page;
+    return SITE_STATE.slots.filter(function (s) {
+      if (page && s.page !== page) return false;
+      if (!q) return true;
+      return (s.key + " " + (s.draft || "") + " " + (s.default || "") + " " + (s.fa || "")).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function renderSiteList() {
+    var list = siteList();
+    var media = list.filter(function (s) { return s.kind === "media"; });
+    var texts = list.filter(function (s) { return s.kind === "text"; });
+    var box = document.getElementById("site-list");
+    if (!box) return;
+    box.innerHTML =
+      (media.length ? '<h3>تصاویر</h3><div class="media-grid">' + media.map(mediaRow).join("") + '</div>' : "") +
+      (texts.length
+        ? '<h3 style="margin-top:24px">متن‌ها <span class="small muted">(' + FA(texts.length) + ')</span></h3>' +
+          '<div class="txt-list">' + texts.map(textRow).join("") + '</div>'
+        : '<p class="muted">موردی با این فیلتر پیدا نشد.</p>');
+    var count = document.getElementById("site-count");
+    if (count) count.textContent = FA(list.length) + " مورد";
+  }
+
   async function siteAdmin() {
     var data = await api("/api/v1/admin/site");
     SITE_STATE.slots = data.slots || [];
@@ -1186,38 +1257,60 @@
     SITE_STATE.library = lib || [];
 
     var box = document.getElementById("panel-body");
-    var mediaSlots = SITE_STATE.slots.filter(function (x) { return x.kind === "media"; });
-    var textSlots = SITE_STATE.slots.filter(function (x) { return x.kind === "text"; });
     var dirty = SITE_STATE.dirty.length;
+    var pages = data.pages || [];
 
     box.innerHTML =
-      '<div class="sec-head"><div><span class="eyebrow">مدیریت سایت</span><h2>رسانه، متن و انتشار</h2></div>' +
+      '<div class="sec-head"><div><span class="eyebrow">مدیریت سایت</span><h2>متن‌ها و تصاویر</h2></div>' +
       '<div class="panel-actions">' +
       (dirty ? '<span class="tag tag--warn">' + FA(dirty) + ' تغییر منتشرنشده</span>' : '<span class="tag tag--ok">همه‌چیز منتشر شده</span>') +
+      '<button type="button" class="btn btn--ghost btn--sm" data-discard' + (dirty ? "" : " disabled") + '>دور ریختن</button>' +
       '<button type="button" class="btn btn--primary btn--sm" data-publish' + (dirty && can("content", "publish") ? "" : " disabled") + '>انتشار تغییرات</button>' +
-      '<button type="button" class="btn btn--ghost btn--sm" data-discard' + (dirty ? "" : " disabled") + '>دور ریختن پیش‌نویس</button>' +
       '</div></div>' +
-      '<p class="small muted">تغییرها اول در پیش‌نویس ذخیره می‌شوند و تا زدن «انتشار تغییرات» روی سایت دیده نمی‌شوند.' +
+      '<p class="small muted">هر متن و تصویر صفحه از همین‌جا قابل تغییر است. تغییرها اول در پیش‌نویس می‌نشینند و با «انتشار تغییرات» روی سایت دیده می‌شوند.' +
       (SITE_STATE.last ? ' آخرین انتشار: ' + esc(String(SITE_STATE.last.published_at).slice(0, 16).replace("T", " ")) : "") + '</p>' +
 
-      '<h3 style="margin-top:22px">تصاویر سایت</h3>' +
-      '<div class="media-grid">' + mediaSlots.map(mediaCard).join("") + '</div>' +
+      '<div class="site-toolbar">' +
+      '<input type="search" data-site-q placeholder="جست‌وجو در متن‌ها…" value="' + esc(SITE_FILTER.q) + '">' +
+      '<select data-site-page><option value="">همهٔ صفحه‌ها</option>' +
+      pages.map(function (p) {
+        return '<option value="' + esc(p.page) + '"' + (SITE_FILTER.page === p.page ? " selected" : "") + '>' +
+          esc(pageFa(p.page)) + ' (' + FA(p.count) + ')</option>';
+      }).join("") + '</select>' +
+      '<span class="small muted" id="site-count"></span>' +
+      '<button type="button" class="btn btn--primary btn--sm" data-save-visible>ذخیرهٔ تغییرهای این فهرست</button>' +
+      '</div>' +
+      '<div id="site-list"></div>' +
 
-      '<h3 style="margin-top:28px">متن‌های صفحه</h3>' +
-      '<form id="text-form" class="panel-card"><div class="form-grid">' +
-      textSlots.map(function (t) {
-        return '<label class="field--full">' + esc(t.fa) + '<textarea name="' + esc(t.key) + '" rows="2">' + esc(t.draft) + '</textarea>' +
-          '<span class="small muted ltr">' + esc(t.key) + '</span></label>';
-      }).join("") +
-      '</div><div class="panel-actions"><button type="submit" class="btn btn--primary btn--sm">ذخیرهٔ پیش‌نویس متن‌ها</button></div></form>' +
-
-      '<div class="sec-head" style="margin-top:30px"><div><span class="eyebrow">کتابخانه</span><h3>تصاویر آپلودشده</h3></div>' +
+      '<div class="sec-head" style="margin-top:34px"><div><span class="eyebrow">کتابخانه</span><h3>تصاویر آپلودشده</h3></div>' +
       '<label class="btn btn--ghost btn--sm">افزودن تصویر<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" data-lib-upload hidden></label></div>' +
       (SITE_STATE.library.length
         ? '<div class="lib-grid">' + SITE_STATE.library.map(libCard).join("") + '</div>'
         : '<p class="small muted">هنوز تصویری آپلود نشده است.</p>');
 
+    renderSiteList();
     bindSiteEvents(box);
+    bindToolbar(box);
+  }
+
+  function bindToolbar(box) {
+    var q = box.querySelector("[data-site-q]");
+    var pg = box.querySelector("[data-site-page]");
+    if (q) q.addEventListener("input", function () { SITE_FILTER.q = q.value; renderSiteList(); });
+    if (pg) pg.addEventListener("change", function () { SITE_FILTER.page = pg.value; renderSiteList(); });
+    var save = box.querySelector("[data-save-visible]");
+    if (save) save.addEventListener("click", async function () {
+      var blocks = {};
+      document.querySelectorAll("#site-list [data-txt]").forEach(function (t) {
+        var row = t.closest("[data-key]");
+        blocks[row.getAttribute("data-key")] = t.value;
+      });
+      try {
+        await saveDraft(blocks);
+        toast("پیش‌نویس ذخیره شد");
+        await siteAdmin();
+      } catch (ex) { toast(ex.message, false); }
+    });
   }
 
   async function saveDraft(blocks) {
@@ -1298,7 +1391,16 @@
       var clear = e.target.closest("[data-clear]");
       var libSave = e.target.closest("[data-lib-save]");
       var libDel = e.target.closest("[data-lib-del]");
+      var reset = e.target.closest("[data-reset]");
       try {
+        if (reset) {
+          var rk = reset.getAttribute("data-reset");
+          var row = reset.closest("[data-key]");
+          var slot = SITE_STATE.slots.find(function (x) { return x.key === rk; });
+          if (slot && row) row.querySelector("[data-txt]").value = slot.default || "";
+          await saveDraft({ [rk]: (slot && slot.default) || "" });
+          toast("به متن اصلی برگشت"); return render();
+        }
         if (pick) return pickFromLibrary(pick.getAttribute("data-pick"));
         if (urlBtn) {
           var u = prompt("نشانی کامل تصویر (https://…):");
@@ -1330,14 +1432,7 @@
       } catch (ex) { toast(ex.message, false); }
     });
 
-    var form = box.querySelector("#text-form");
-    if (form) form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      var blocks = {};
-      form.querySelectorAll("textarea[name]").forEach(function (t) { blocks[t.name] = t.value; });
-      try { await saveDraft(blocks); toast("پیش‌نویس متن‌ها ذخیره شد"); render(); }
-      catch (ex) { toast(ex.message, false); }
-    });
+
   }
 
   var RENDER = { dashboard: dashboard, users: users, events: events, registrations: registrations, settings: settings, faq: faq, legal: legal, audit: audit, news: newsAdmin, crm: crm, campaigns: campaigns, tickets: tickets, certificates: certificates, automation: automation, loyalty: loyalty, assistant: assistant, analysis: analysis, reports: reports, shop: shop, calls: callsAdmin, orgs: orgs, brands: brands, media: siteAdmin, branding: brandingAdmin };

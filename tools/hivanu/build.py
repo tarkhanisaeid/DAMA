@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from annotate import annotate
 from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -718,6 +719,32 @@ def sync_csp_hash():
         headers.write_text(new, encoding="utf-8")
     return f"sha256-{digest}"
 
+
+# ───────────────────────────── علامت‌گذاری محتوا برای پنل
+def annotate_site():
+    """هر صفحه را با قلاب data-text/data-media علامت می‌زند و manifest می‌سازد."""
+    import json as _json
+    manifest = {}
+    for f in sorted(SITE.rglob("*.html")):
+        if "panel" in f.parts:
+            continue
+        rel = f.relative_to(SITE).as_posix()
+        page = rel[: -len("/index.html")] if rel.endswith("/index.html") else rel.replace(".html", "")
+        page = page or "index"
+        out, entries = annotate(f.read_text(encoding="utf-8"), page)
+        f.write_text(out, encoding="utf-8")
+        for e in entries:
+            # اولین متن دیده‌شده برای هر کلید نگه داشته می‌شود
+            manifest.setdefault(e["key"], {
+                "key": e["key"], "page": e["page"], "tag": e["tag"],
+                "kind": e["kind"], "default": e["text"],
+            })
+    (SITE / "content-manifest.json").write_text(
+        _json.dumps({"version": 1, "entries": sorted(manifest.values(), key=lambda x: (x["page"], x["key"]))},
+                    ensure_ascii=False, indent=1),
+        encoding="utf-8")
+    return len(manifest)
+
 def main():
     removed = clean_legacy()
     build_gateway()
@@ -733,11 +760,13 @@ def main():
     build_legal()
     build_404()
     n = build_sitemap()
+    n_hooks = annotate_site()
     sync_csp_hash()
     pages = len(list(SITE.rglob("*.html")))
     print(f"حذف‌شده: {len(removed)} مسیر قدیمی")
     print(f"ساخته شد: {pages} صفحهٔ هیوانو")
     print(f"نقشهٔ سایت: {n} نشانی")
+    print(f"محتوای قابل ویرایش: {n_hooks} مورد")
 
 
 if __name__ == "__main__":

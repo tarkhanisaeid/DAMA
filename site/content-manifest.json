@@ -1,0 +1,4373 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "key": "404:a:0",
+   "page": "404",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "404:h1:0",
+   "page": "404",
+   "tag": "h1",
+   "kind": "text",
+   "default": "این صفحه پیدا نشد"
+  },
+  {
+   "key": "404:h3:0",
+   "page": "404",
+   "tag": "h3",
+   "kind": "text",
+   "default": "صفحهٔ اول"
+  },
+  {
+   "key": "404:h3:1",
+   "page": "404",
+   "tag": "h3",
+   "kind": "text",
+   "default": "برنامه‌ها"
+  },
+  {
+   "key": "404:h3:2",
+   "page": "404",
+   "tag": "h3",
+   "kind": "text",
+   "default": "دنیاها"
+  },
+  {
+   "key": "404:p:0",
+   "page": "404",
+   "tag": "p",
+   "kind": "text",
+   "default": "۴۰۴"
+  },
+  {
+   "key": "404:p:1",
+   "page": "404",
+   "tag": "p",
+   "kind": "text",
+   "default": "نشانی واردشده وجود ندارد. از درهای زیر وارد شو."
+  },
+  {
+   "key": "404:p:2",
+   "page": "404",
+   "tag": "p",
+   "kind": "text",
+   "default": "انتخاب در ورود."
+  },
+  {
+   "key": "404:p:3",
+   "page": "404",
+   "tag": "p",
+   "kind": "text",
+   "default": "کارگاه‌ها و کلاس‌ها."
+  },
+  {
+   "key": "404:p:4",
+   "page": "404",
+   "tag": "p",
+   "kind": "text",
+   "default": "دروازهٔ دنیاهای داستانی."
+  },
+  {
+   "key": "404:span:0",
+   "page": "404",
+   "tag": "span",
+   "kind": "text",
+   "default": "HOME"
+  },
+  {
+   "key": "404:span:1",
+   "page": "404",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVAMOOZ"
+  },
+  {
+   "key": "404:span:2",
+   "page": "404",
+   "tag": "span",
+   "kind": "text",
+   "default": "WORLDS"
+  },
+  {
+   "key": "account:a:0",
+   "page": "account",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "account:a:1",
+   "page": "account",
+   "tag": "a",
+   "kind": "text",
+   "default": "پشتیبانی"
+  },
+  {
+   "key": "account:a:2",
+   "page": "account",
+   "tag": "a",
+   "kind": "text",
+   "default": "بخش والدین"
+  },
+  {
+   "key": "account:h1:0",
+   "page": "account",
+   "tag": "h1",
+   "kind": "text",
+   "default": "ورود و ساخت حساب"
+  },
+  {
+   "key": "account:p:0",
+   "page": "account",
+   "tag": "p",
+   "kind": "text",
+   "default": "یک حساب برای همهٔ بخش‌های هیوانو: برنامه‌ها، بازی، تماشا و مسیر علاقه."
+  },
+  {
+   "key": "account:p:1",
+   "page": "account",
+   "tag": "p",
+   "kind": "text",
+   "default": "این صفحه در نسخهٔ اصلی سایت فعال است. اگر فرم را نمی‌بینید، سامانه در دسترس نیست یا از پیش‌نمایش استاتیک استفاده می‌کنید."
+  },
+  {
+   "key": "account:span:0",
+   "page": "account",
+   "tag": "span",
+   "kind": "text",
+   "default": "حساب کاربری"
+  },
+  {
+   "key": "collab:a:0",
+   "page": "collab",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "collab:a:1",
+   "page": "collab",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "collab:a:2",
+   "page": "collab",
+   "tag": "a",
+   "kind": "text",
+   "default": "۰۹۱۰۹۰۴۳۶۲۷"
+  },
+  {
+   "key": "collab:a:3",
+   "page": "collab",
+   "tag": "a",
+   "kind": "text",
+   "default": "@Hivacreative"
+  },
+  {
+   "key": "collab:h1:0",
+   "page": "collab",
+   "tag": "h1",
+   "kind": "text",
+   "default": "همکاری با هیوانو"
+  },
+  {
+   "key": "collab:h3:0",
+   "page": "collab",
+   "tag": "h3",
+   "kind": "text",
+   "default": "کارگاه اختصاصی"
+  },
+  {
+   "key": "collab:h3:1",
+   "page": "collab",
+   "tag": "h3",
+   "kind": "text",
+   "default": "همکاری با مدرسه"
+  },
+  {
+   "key": "collab:h3:2",
+   "page": "collab",
+   "tag": "h3",
+   "kind": "text",
+   "default": "همکاری دنیای داستانی"
+  },
+  {
+   "key": "collab:h3:3",
+   "page": "collab",
+   "tag": "h3",
+   "kind": "text",
+   "default": "ارتباط"
+  },
+  {
+   "key": "collab:p:0",
+   "page": "collab",
+   "tag": "p",
+   "kind": "text",
+   "default": "WORK WITH HIVANU"
+  },
+  {
+   "key": "collab:p:1",
+   "page": "collab",
+   "tag": "p",
+   "kind": "text",
+   "default": "برای مدرسه، سازمان، برند یا مجموعهٔ فرهنگی که می‌خواهد در مسیر نوجوان شریک شود."
+  },
+  {
+   "key": "collab:p:2",
+   "page": "collab",
+   "tag": "p",
+   "kind": "text",
+   "default": "طراحی و اجرای کارگاه متناسب با گروه سنی و هدف سازمان."
+  },
+  {
+   "key": "collab:p:3",
+   "page": "collab",
+   "tag": "p",
+   "kind": "text",
+   "default": "اجرای برنامه‌های تجربه‌محور در فضای مدرسه یا کافه فیکا."
+  },
+  {
+   "key": "collab:p:4",
+   "page": "collab",
+   "tag": "p",
+   "kind": "text",
+   "default": "معرفی دنیا با عنوان همکاری یا لایسنس؛ بدون انتقال مالکیت."
+  },
+  {
+   "key": "collab:p:5",
+   "page": "collab",
+   "tag": "p",
+   "kind": "text",
+   "default": "برای گفت‌وگوی اولیه، از راه‌های رسمی زیر تماس بگیرید."
+  },
+  {
+   "key": "collab:p:6",
+   "page": "collab",
+   "tag": "p",
+   "kind": "text",
+   "default": "این اطلاعات در حال تأیید نهایی است و پیش از انتشار بازبینی می‌شود."
+  },
+  {
+   "key": "collab:span:0",
+   "page": "collab",
+   "tag": "span",
+   "kind": "text",
+   "default": "همکاری با هیوانو"
+  },
+  {
+   "key": "collab:span:1",
+   "page": "collab",
+   "tag": "span",
+   "kind": "text",
+   "default": "جزئیات به‌زودی"
+  },
+  {
+   "key": "collab:span:2",
+   "page": "collab",
+   "tag": "span",
+   "kind": "text",
+   "default": "جزئیات به‌زودی"
+  },
+  {
+   "key": "collab:span:3",
+   "page": "collab",
+   "tag": "span",
+   "kind": "text",
+   "default": "جزئیات به‌زودی"
+  },
+  {
+   "key": "footer_note",
+   "page": "global",
+   "tag": "p",
+   "kind": "text",
+   "default": "هیوانو یک اکوسیستم تجربه‌محور برای نوجوان ۱۰ تا ۱۸ سال و خانواده است. از راه بازی، دنیای داستانی، کارگاه واقعی و شاهد رفتاری، نوجوان خودش، علاقه‌اش و مسیر آینده‌اش را بهتر می‌شناسد."
+  },
+  {
+   "key": "global:a:0",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "global:a:1",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "global:a:10",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "global:a:11",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "global:a:12",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "global:a:13",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوارو"
+  },
+  {
+   "key": "global:a:14",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "global:a:15",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "دنیاها"
+  },
+  {
+   "key": "global:a:16",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیواوا"
+  },
+  {
+   "key": "global:a:17",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "همکاری با هیوانو"
+  },
+  {
+   "key": "global:a:18",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "ورود یا ساخت حساب"
+  },
+  {
+   "key": "global:a:19",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "۰۹۱۰۹۰۴۳۶۲۷"
+  },
+  {
+   "key": "global:a:2",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "global:a:20",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "@Hivacreative"
+  },
+  {
+   "key": "global:a:21",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "global:a:22",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "global:a:23",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "global:a:24",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوارو"
+  },
+  {
+   "key": "global:a:25",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "global:a:26",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیواوا"
+  },
+  {
+   "key": "global:a:27",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "زیرو"
+  },
+  {
+   "key": "global:a:28",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "گرگران"
+  },
+  {
+   "key": "global:a:29",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "غازگُلَنگ"
+  },
+  {
+   "key": "global:a:3",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "global:a:30",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "برنامه‌ها"
+  },
+  {
+   "key": "global:a:31",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "بخش والدین"
+  },
+  {
+   "key": "global:a:32",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "همکاری با هیوانو"
+  },
+  {
+   "key": "global:a:33",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "استعلام گواهی"
+  },
+  {
+   "key": "global:a:34",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "حساب کاربری"
+  },
+  {
+   "key": "global:a:35",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "حریم خصوصی"
+  },
+  {
+   "key": "global:a:36",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "قوانین و شرایط استفاده"
+  },
+  {
+   "key": "global:a:4",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوارو"
+  },
+  {
+   "key": "global:a:5",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "global:a:6",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "دنیاها"
+  },
+  {
+   "key": "global:a:7",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیواوا"
+  },
+  {
+   "key": "global:a:8",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "حساب من"
+  },
+  {
+   "key": "global:a:9",
+   "page": "global",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "global:h4:0",
+   "page": "global",
+   "tag": "h4",
+   "kind": "text",
+   "default": "بخش‌های هیوانو"
+  },
+  {
+   "key": "global:h4:1",
+   "page": "global",
+   "tag": "h4",
+   "kind": "text",
+   "default": "دنیاهای داستانی"
+  },
+  {
+   "key": "global:h4:2",
+   "page": "global",
+   "tag": "h4",
+   "kind": "text",
+   "default": "بیشتر"
+  },
+  {
+   "key": "global:p:0",
+   "page": "global",
+   "tag": "p",
+   "kind": "text",
+   "default": "ارتباط با هیوانو"
+  },
+  {
+   "key": "global:p:1",
+   "page": "global",
+   "tag": "p",
+   "kind": "text",
+   "default": "اطلاعات تماس در حال تأیید نهایی است."
+  },
+  {
+   "key": "global:span:0",
+   "page": "global",
+   "tag": "span",
+   "kind": "text",
+   "default": "© ۱۴۰۵ HIVANU — تمام حقوق محفوظ است."
+  },
+  {
+   "key": "global:span:1",
+   "page": "global",
+   "tag": "span",
+   "kind": "text",
+   "default": "نسخهٔ پیش‌نمایش — بخش‌های ساخته‌نشده با «به‌زودی» مشخص شده‌اند."
+  },
+  {
+   "key": "logo_footer",
+   "page": "global",
+   "tag": "img",
+   "kind": "media",
+   "default": "assets/brand/hivanu/logo-horizontal-white.png"
+  },
+  {
+   "key": "logo_header",
+   "page": "global",
+   "tag": "img",
+   "kind": "media",
+   "default": "assets/brand/hivanu/logo-horizontal.png"
+  },
+  {
+   "key": "hivabazaar:a:0",
+   "page": "hivabazaar",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "hivabazaar:a:1",
+   "page": "hivabazaar",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "hivabazaar:a:2",
+   "page": "hivabazaar",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "hivabazaar:a:3",
+   "page": "hivabazaar",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به فروشگاه"
+  },
+  {
+   "key": "hivabazaar:a:4",
+   "page": "hivabazaar",
+   "tag": "a",
+   "kind": "text",
+   "default": "بازگشت به هیوانو"
+  },
+  {
+   "key": "hivabazaar:h1:0",
+   "page": "hivabazaar",
+   "tag": "h1",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "hivabazaar:h2:0",
+   "page": "hivabazaar",
+   "tag": "h2",
+   "kind": "text",
+   "default": "در هیوابازار چه هست؟"
+  },
+  {
+   "key": "hivabazaar:h3:0",
+   "page": "hivabazaar",
+   "tag": "h3",
+   "kind": "text",
+   "default": "وضعیت"
+  },
+  {
+   "key": "hivabazaar:li:0",
+   "page": "hivabazaar",
+   "tag": "li",
+   "kind": "text",
+   "default": "کتاب، کمیک و پوستر"
+  },
+  {
+   "key": "hivabazaar:li:1",
+   "page": "hivabazaar",
+   "tag": "li",
+   "kind": "text",
+   "default": "پوشاک، فیگور و بازی رومیزی"
+  },
+  {
+   "key": "hivabazaar:li:2",
+   "page": "hivabazaar",
+   "tag": "li",
+   "kind": "text",
+   "default": "خرید زیر ۱۸ سال با تأیید والد"
+  },
+  {
+   "key": "hivabazaar:p:0",
+   "page": "hivabazaar",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVA BAZAAR"
+  },
+  {
+   "key": "hivabazaar:p:1",
+   "page": "hivabazaar",
+   "tag": "p",
+   "kind": "text",
+   "default": "کتاب، کمیک، پوستر، پوشاک و بازی رومیزی. خرید زیر ۱۸ سال با تأیید والد انجام می‌شود."
+  },
+  {
+   "key": "hivabazaar:p:2",
+   "page": "hivabazaar",
+   "tag": "p",
+   "kind": "text",
+   "default": "محصولات جانبی. این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند."
+  },
+  {
+   "key": "hivabazaar:span:0",
+   "page": "hivabazaar",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "hivabazaar:span:1",
+   "page": "hivabazaar",
+   "tag": "span",
+   "kind": "text",
+   "default": "محصولات جانبی"
+  },
+  {
+   "key": "hivabazaar:span:2",
+   "page": "hivabazaar",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی همهٔ گروه‌های سنی"
+  },
+  {
+   "key": "hivabazaar:span:3",
+   "page": "hivabazaar",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "hivamooz:a:0",
+   "page": "hivamooz",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "hivamooz:a:1",
+   "page": "hivamooz",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "hivamooz:a:2",
+   "page": "hivamooz",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "hivamooz:a:3",
+   "page": "hivamooz",
+   "tag": "a",
+   "kind": "text",
+   "default": "دیدن برنامه‌ها"
+  },
+  {
+   "key": "hivamooz:a:4",
+   "page": "hivamooz",
+   "tag": "a",
+   "kind": "text",
+   "default": "بازگشت به هیوانو"
+  },
+  {
+   "key": "hivamooz:a:5",
+   "page": "hivamooz",
+   "tag": "a",
+   "kind": "text",
+   "default": "همهٔ برنامه‌ها"
+  },
+  {
+   "key": "hivamooz:h1:0",
+   "page": "hivamooz",
+   "tag": "h1",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "hivamooz:h2:0",
+   "page": "hivamooz",
+   "tag": "h2",
+   "kind": "text",
+   "default": "در هیواموز چه هست؟"
+  },
+  {
+   "key": "hivamooz:h2:1",
+   "page": "hivamooz",
+   "tag": "h2",
+   "kind": "text",
+   "default": "کارگاه‌های پیش‌رو"
+  },
+  {
+   "key": "hivamooz:h3:0",
+   "page": "hivamooz",
+   "tag": "h3",
+   "kind": "text",
+   "default": "وضعیت"
+  },
+  {
+   "key": "hivamooz:h3:1",
+   "page": "hivamooz",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از خمیر تا شخصیت"
+  },
+  {
+   "key": "hivamooz:h3:2",
+   "page": "hivamooz",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از قاب تا قصه"
+  },
+  {
+   "key": "hivamooz:h3:3",
+   "page": "hivamooz",
+   "tag": "h3",
+   "kind": "text",
+   "default": "قصه در فیکا"
+  },
+  {
+   "key": "hivamooz:li:0",
+   "page": "hivamooz",
+   "tag": "li",
+   "kind": "text",
+   "default": "کارگاه مجسمه و عکاسی"
+  },
+  {
+   "key": "hivamooz:li:1",
+   "page": "hivamooz",
+   "tag": "li",
+   "kind": "text",
+   "default": "قصه‌گویی و داستان‌سازی"
+  },
+  {
+   "key": "hivamooz:li:2",
+   "page": "hivamooz",
+   "tag": "li",
+   "kind": "text",
+   "default": "هنر به انگلیسی با آتریس"
+  },
+  {
+   "key": "hivamooz:p:0",
+   "page": "hivamooz",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVAMOOZ"
+  },
+  {
+   "key": "hivamooz:p:1",
+   "page": "hivamooz",
+   "tag": "p",
+   "kind": "text",
+   "default": "برنامه‌های تجربه‌محور در کافه فیکا: مجسمه، عکاسی، قصه و فیلم. تاریخ‌های جدید به‌زودی اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz:p:2",
+   "page": "hivamooz",
+   "tag": "p",
+   "kind": "text",
+   "default": "کارگاه‌ها، کلاس‌ها و رویدادها. این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند."
+  },
+  {
+   "key": "hivamooz:p:3",
+   "page": "hivamooz",
+   "tag": "p",
+   "kind": "text",
+   "default": "ساخت شخصیت با خمیر و متریال دست‌ساز؛ تمرین مشاهده، فرم و بیان."
+  },
+  {
+   "key": "hivamooz:p:4",
+   "page": "hivamooz",
+   "tag": "p",
+   "kind": "text",
+   "default": "از گرفتن قاب تا ساختن قصه با چند عکس؛ تمرین نگاه و روایت تصویری."
+  },
+  {
+   "key": "hivamooz:p:5",
+   "page": "hivamooz",
+   "tag": "p",
+   "kind": "text",
+   "default": "قصه‌گویی و بازی روایت برای گروه سنی کوچک‌تر."
+  },
+  {
+   "key": "hivamooz:span:0",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "hivamooz:span:1",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "کارگاه‌ها، کلاس‌ها و رویدادها"
+  },
+  {
+   "key": "hivamooz:span:10",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz:span:11",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "قصه‌گویی"
+  },
+  {
+   "key": "hivamooz:span:12",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz:span:13",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz:span:2",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی ۷–۲۰"
+  },
+  {
+   "key": "hivamooz:span:3",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "hivamooz:span:4",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "برنامه‌ها"
+  },
+  {
+   "key": "hivamooz:span:5",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "مجسمه"
+  },
+  {
+   "key": "hivamooz:span:6",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz:span:7",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz:span:8",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "عکاسی"
+  },
+  {
+   "key": "hivamooz:span:9",
+   "page": "hivamooz",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:a:0",
+   "page": "hivamooz/programs",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "hivamooz/programs:a:1",
+   "page": "hivamooz/programs",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "hivamooz/programs:a:2",
+   "page": "hivamooz/programs",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "hivamooz/programs:h1:0",
+   "page": "hivamooz/programs",
+   "tag": "h1",
+   "kind": "text",
+   "default": "برنامه‌های هیواموز"
+  },
+  {
+   "key": "hivamooz/programs:h3:0",
+   "page": "hivamooz/programs",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از خمیر تا شخصیت"
+  },
+  {
+   "key": "hivamooz/programs:h3:1",
+   "page": "hivamooz/programs",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از قاب تا قصه"
+  },
+  {
+   "key": "hivamooz/programs:h3:2",
+   "page": "hivamooz/programs",
+   "tag": "h3",
+   "kind": "text",
+   "default": "قصه در فیکا"
+  },
+  {
+   "key": "hivamooz/programs:h3:3",
+   "page": "hivamooz/programs",
+   "tag": "h3",
+   "kind": "text",
+   "default": "داستان‌گویی در فیکا"
+  },
+  {
+   "key": "hivamooz/programs:h3:4",
+   "page": "hivamooz/programs",
+   "tag": "h3",
+   "kind": "text",
+   "default": "Storytelling at Fika"
+  },
+  {
+   "key": "hivamooz/programs:h3:5",
+   "page": "hivamooz/programs",
+   "tag": "h3",
+   "kind": "text",
+   "default": "استعدادیابی تجربه‌محور"
+  },
+  {
+   "key": "hivamooz/programs:h3:6",
+   "page": "hivamooz/programs",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از گیم‌بازی تا گیم‌سازی"
+  },
+  {
+   "key": "hivamooz/programs:h3:7",
+   "page": "hivamooz/programs",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هنر به انگلیسی"
+  },
+  {
+   "key": "hivamooz/programs:p:0",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVAMOOZ · PROGRAMS"
+  },
+  {
+   "key": "hivamooz/programs:p:1",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "کارگاه‌ها و کلاس‌های تجربه‌محور در کافه فیکا. تاریخ‌های جدید و قیمت‌ها پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz/programs:p:10",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "«استعدادیابی» در این صفحه به معنای کشف علاقه و مسیر است؛ آزمون تشخیصی یا تعیین قطعی رشته و شغل نیست."
+  },
+  {
+   "key": "hivamooz/programs:p:2",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "ساخت شخصیت با خمیر و متریال دست‌ساز؛ تمرین مشاهده، فرم و بیان."
+  },
+  {
+   "key": "hivamooz/programs:p:3",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "از گرفتن قاب تا ساختن قصه با چند عکس؛ تمرین نگاه و روایت تصویری."
+  },
+  {
+   "key": "hivamooz/programs:p:4",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "قصه‌گویی و بازی روایت برای گروه سنی کوچک‌تر."
+  },
+  {
+   "key": "hivamooz/programs:p:5",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "ساختار قصه، شخصیت و صحنه؛ تمرین عملی روایت."
+  },
+  {
+   "key": "hivamooz/programs:p:6",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "کارگاه قصه‌گویی به زبان انگلیسی برای گروه سنی بالاتر."
+  },
+  {
+   "key": "hivamooz/programs:p:7",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "تجربهٔ کوتاه چند رشته برای شناخت علاقه. آزمون تشخیصی یا تعیین قطعی رشته و شغل نیست."
+  },
+  {
+   "key": "hivamooz/programs:p:8",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "از تجربهٔ بازی تا ساخت یک نمونهٔ کوتاه؛ ایده، قاعده و اجرا."
+  },
+  {
+   "key": "hivamooz/programs:p:9",
+   "page": "hivamooz/programs",
+   "tag": "p",
+   "kind": "text",
+   "default": "هشت رشته: مجسمه، عکاسی، سینما، انیمیشن، نقاشی، معماری، موسیقی و طراحی. با همکاری آتریس؛ جزئیات و شرایط به‌زودی."
+  },
+  {
+   "key": "hivamooz/programs:span:0",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "برنامه‌ها"
+  },
+  {
+   "key": "hivamooz/programs:span:1",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "مجسمه"
+  },
+  {
+   "key": "hivamooz/programs:span:10",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قصه‌گویی"
+  },
+  {
+   "key": "hivamooz/programs:span:11",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:span:12",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz/programs:span:13",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قصه‌گویی به انگلیسی"
+  },
+  {
+   "key": "hivamooz/programs:span:14",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:span:15",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz/programs:span:16",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "کشف علاقه و مسیر"
+  },
+  {
+   "key": "hivamooz/programs:span:17",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:span:18",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz/programs:span:19",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "بازی‌سازی"
+  },
+  {
+   "key": "hivamooz/programs:span:2",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:span:20",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:span:21",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz/programs:span:22",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "مجموعهٔ کلاس‌ها"
+  },
+  {
+   "key": "hivamooz/programs:span:23",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:span:24",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz/programs:span:3",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz/programs:span:4",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "عکاسی"
+  },
+  {
+   "key": "hivamooz/programs:span:5",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:span:6",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivamooz/programs:span:7",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قصه‌گویی"
+  },
+  {
+   "key": "hivamooz/programs:span:8",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "hivamooz/programs:span:9",
+   "page": "hivamooz/programs",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "hivanma:a:0",
+   "page": "hivanma",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "hivanma:a:1",
+   "page": "hivanma",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "hivanma:a:2",
+   "page": "hivanma",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "hivanma:a:3",
+   "page": "hivanma",
+   "tag": "a",
+   "kind": "text",
+   "default": "بازگشت به هیوانو"
+  },
+  {
+   "key": "hivanma:h1:0",
+   "page": "hivanma",
+   "tag": "h1",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "hivanma:h2:0",
+   "page": "hivanma",
+   "tag": "h2",
+   "kind": "text",
+   "default": "در هیوانما چه هست؟"
+  },
+  {
+   "key": "hivanma:h3:0",
+   "page": "hivanma",
+   "tag": "h3",
+   "kind": "text",
+   "default": "وضعیت"
+  },
+  {
+   "key": "hivanma:li:0",
+   "page": "hivanma",
+   "tag": "li",
+   "kind": "text",
+   "default": "تماشای آثار متناسب با سن"
+  },
+  {
+   "key": "hivanma:li:1",
+   "page": "hivanma",
+   "tag": "li",
+   "kind": "text",
+   "default": "فهرست تماشای شخصی"
+  },
+  {
+   "key": "hivanma:li:2",
+   "page": "hivanma",
+   "tag": "li",
+   "kind": "text",
+   "default": "محتوای هر دنیای داستانی در یک جا"
+  },
+  {
+   "key": "hivanma:p:0",
+   "page": "hivanma",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVANMA"
+  },
+  {
+   "key": "hivanma:p:1",
+   "page": "hivanma",
+   "tag": "p",
+   "kind": "text",
+   "default": "تماشای آثار متناسب با سن، فهرست تماشای شخصی و محتوای هر دنیای داستانی در یک جا."
+  },
+  {
+   "key": "hivanma:p:2",
+   "page": "hivanma",
+   "tag": "p",
+   "kind": "text",
+   "default": "فیلم، انیمیشن و سریال. این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند."
+  },
+  {
+   "key": "hivanma:span:0",
+   "page": "hivanma",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "hivanma:span:1",
+   "page": "hivanma",
+   "tag": "span",
+   "kind": "text",
+   "default": "فیلم، انیمیشن و سریال"
+  },
+  {
+   "key": "hivanma:span:2",
+   "page": "hivanma",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی همهٔ گروه‌های سنی"
+  },
+  {
+   "key": "hivanma:span:3",
+   "page": "hivanma",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "hivanma:span:4",
+   "page": "hivanma",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "hivanu:a:0",
+   "page": "hivanu",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "hivanu:a:1",
+   "page": "hivanu",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "hivanu:h1:0",
+   "page": "hivanu",
+   "tag": "h1",
+   "kind": "text",
+   "default": "هیوانو چیست؟"
+  },
+  {
+   "key": "hivanu:h2:0",
+   "page": "hivanu",
+   "tag": "h2",
+   "kind": "text",
+   "default": "از تجربه تا قدم بعدی"
+  },
+  {
+   "key": "hivanu:h2:1",
+   "page": "hivanu",
+   "tag": "h2",
+   "kind": "text",
+   "default": "آنچه در هیوانو قفل است"
+  },
+  {
+   "key": "hivanu:h2:2",
+   "page": "hivanu",
+   "tag": "h2",
+   "kind": "text",
+   "default": "یک اکوسیستم، چند در"
+  },
+  {
+   "key": "hivanu:h3:0",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "یک حساب، یک موتور"
+  },
+  {
+   "key": "hivanu:h3:1",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "بدون حکم استعداد یا شغل"
+  },
+  {
+   "key": "hivanu:h3:10",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیوارو"
+  },
+  {
+   "key": "hivanu:h3:11",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "hivanu:h3:12",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیواوا"
+  },
+  {
+   "key": "hivanu:h3:2",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "بدون رتبه‌بندی"
+  },
+  {
+   "key": "hivanu:h3:3",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "والد شریک است، نه ناظر پاسخ‌ها"
+  },
+  {
+   "key": "hivanu:h3:4",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "سه رضایت جدا"
+  },
+  {
+   "key": "hivanu:h3:5",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "ارتباط امن"
+  },
+  {
+   "key": "hivanu:h3:6",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "محتوای داخلی منتشر نمی‌شود"
+  },
+  {
+   "key": "hivanu:h3:7",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "hivanu:h3:8",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "hivanu:h3:9",
+   "page": "hivanu",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "hivanu:p:0",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVANU"
+  },
+  {
+   "key": "hivanu:p:1",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "هیوانو یک اکوسیستم تجربه‌محور برای نوجوان ۱۰ تا ۱۸ سال و خانواده است. از راه بازی، دنیای داستانی، کارگاه واقعی و شاهد رفتاری، نوجوان خودش، علاقه‌اش و مسیر آینده‌اش را بهتر می‌شناسد."
+  },
+  {
+   "key": "hivanu:p:10",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "بازی و تعامل"
+  },
+  {
+   "key": "hivanu:p:11",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "محصولات جانبی"
+  },
+  {
+   "key": "hivanu:p:12",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "کشف علاقه و مسیر"
+  },
+  {
+   "key": "hivanu:p:13",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "کارگاه‌ها، کلاس‌ها و رویدادها"
+  },
+  {
+   "key": "hivanu:p:14",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "بخش والدین"
+  },
+  {
+   "key": "hivanu:p:2",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "همهٔ بخش‌ها یک حساب و یک موتور مشترک دارند؛ حساب، داده یا امتیاز جدا ساخته نمی‌شود."
+  },
+  {
+   "key": "hivanu:p:3",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "پیشنهادها چندگانه، احتمالی و همراه دلیل‌اند؛ هیچ‌کس برچسب رشته یا شغل نمی‌گیرد."
+  },
+  {
+   "key": "hivanu:p:4",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "هیچ جدول یا مقایسهٔ فردی نوجوانان وجود ندارد؛ پیشرفت شخصی دیده می‌شود، نه رتبه."
+  },
+  {
+   "key": "hivanu:p:5",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "والد گزارش و رضایت‌ها را می‌بیند، نه پاسخ خام و یادداشت خصوصی نوجوان."
+  },
+  {
+   "key": "hivanu:p:6",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "شرکت در برنامه، پردازش داده، و تصویر و انتشار؛ هر کدام جدا و قابل لغو."
+  },
+  {
+   "key": "hivanu:p:7",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "در نسخهٔ اول چت آزاد و پیام خصوصی وجود ندارد؛ ارتباط بزرگسال با کودک فقط در کانال رسمی."
+  },
+  {
+   "key": "hivanu:p:8",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "سود، سهم درآمد، سرمایه‌گذاری و برآورد مالی در سایت نمی‌آید."
+  },
+  {
+   "key": "hivanu:p:9",
+   "page": "hivanu",
+   "tag": "p",
+   "kind": "text",
+   "default": "فیلم، انیمیشن و سریال"
+  },
+  {
+   "key": "hivanu:span:0",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "hivanu:span:1",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "حلقهٔ تجربه"
+  },
+  {
+   "key": "hivanu:span:10",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "hivanu:span:11",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVAMOOZ"
+  },
+  {
+   "key": "hivanu:span:12",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVAVA"
+  },
+  {
+   "key": "hivanu:span:13",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "hivanu:span:2",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "قواعد"
+  },
+  {
+   "key": "hivanu:span:3",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "بخش‌ها"
+  },
+  {
+   "key": "hivanu:span:4",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVANMA"
+  },
+  {
+   "key": "hivanu:span:5",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "hivanu:span:6",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVAZI"
+  },
+  {
+   "key": "hivanu:span:7",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "hivanu:span:8",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVA BAZAAR"
+  },
+  {
+   "key": "hivanu:span:9",
+   "page": "hivanu",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVARO"
+  },
+  {
+   "key": "hivaro:a:0",
+   "page": "hivaro",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "hivaro:a:1",
+   "page": "hivaro",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "hivaro:a:2",
+   "page": "hivaro",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "hivaro:a:3",
+   "page": "hivaro",
+   "tag": "a",
+   "kind": "text",
+   "default": "بازگشت به هیوانو"
+  },
+  {
+   "key": "hivaro:h1:0",
+   "page": "hivaro",
+   "tag": "h1",
+   "kind": "text",
+   "default": "هیوارو"
+  },
+  {
+   "key": "hivaro:h2:0",
+   "page": "hivaro",
+   "tag": "h2",
+   "kind": "text",
+   "default": "در هیوارو چه هست؟"
+  },
+  {
+   "key": "hivaro:h3:0",
+   "page": "hivaro",
+   "tag": "h3",
+   "kind": "text",
+   "default": "وضعیت"
+  },
+  {
+   "key": "hivaro:li:0",
+   "page": "hivaro",
+   "tag": "li",
+   "kind": "text",
+   "default": "شناخت علاقه‌ها و توانایی‌ها"
+  },
+  {
+   "key": "hivaro:li:1",
+   "page": "hivaro",
+   "tag": "li",
+   "kind": "text",
+   "default": "آشنایی با مسیرهای صنایع خلاق"
+  },
+  {
+   "key": "hivaro:li:2",
+   "page": "hivaro",
+   "tag": "li",
+   "kind": "text",
+   "default": "گفت‌وگو با مشاور با اطلاع والدین"
+  },
+  {
+   "key": "hivaro:p:0",
+   "page": "hivaro",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVARO"
+  },
+  {
+   "key": "hivaro:p:1",
+   "page": "hivaro",
+   "tag": "p",
+   "kind": "text",
+   "default": "شناخت علاقه‌ها و توانایی‌ها، آشنایی با مسیرهای صنایع خلاق و گفت‌وگو با مشاور با اطلاع والدین. این بخش آزمون تشخیصی یا تعیین قطعی رشته و شغل نیست."
+  },
+  {
+   "key": "hivaro:p:2",
+   "page": "hivaro",
+   "tag": "p",
+   "kind": "text",
+   "default": "کشف علاقه و مسیر. این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند."
+  },
+  {
+   "key": "hivaro:span:0",
+   "page": "hivaro",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیوارو"
+  },
+  {
+   "key": "hivaro:span:1",
+   "page": "hivaro",
+   "tag": "span",
+   "kind": "text",
+   "default": "کشف علاقه و مسیر"
+  },
+  {
+   "key": "hivaro:span:2",
+   "page": "hivaro",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی ۱۳–۱۸"
+  },
+  {
+   "key": "hivaro:span:3",
+   "page": "hivaro",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "hivaro:span:4",
+   "page": "hivaro",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "hivava:a:0",
+   "page": "hivava",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "hivava:a:1",
+   "page": "hivava",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "hivava:a:2",
+   "page": "hivava",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "hivava:a:3",
+   "page": "hivava",
+   "tag": "a",
+   "kind": "text",
+   "default": "بازگشت به هیوانو"
+  },
+  {
+   "key": "hivava:h1:0",
+   "page": "hivava",
+   "tag": "h1",
+   "kind": "text",
+   "default": "هیواوا"
+  },
+  {
+   "key": "hivava:h2:0",
+   "page": "hivava",
+   "tag": "h2",
+   "kind": "text",
+   "default": "در هیواوا چه هست؟"
+  },
+  {
+   "key": "hivava:h2:1",
+   "page": "hivava",
+   "tag": "h2",
+   "kind": "text",
+   "default": "سه رضایت جدا"
+  },
+  {
+   "key": "hivava:h3:0",
+   "page": "hivava",
+   "tag": "h3",
+   "kind": "text",
+   "default": "وضعیت"
+  },
+  {
+   "key": "hivava:h3:1",
+   "page": "hivava",
+   "tag": "h3",
+   "kind": "text",
+   "default": "شرکت در برنامه"
+  },
+  {
+   "key": "hivava:h3:2",
+   "page": "hivava",
+   "tag": "h3",
+   "kind": "text",
+   "default": "پردازش داده"
+  },
+  {
+   "key": "hivava:h3:3",
+   "page": "hivava",
+   "tag": "h3",
+   "kind": "text",
+   "default": "تصویر و انتشار"
+  },
+  {
+   "key": "hivava:li:0",
+   "page": "hivava",
+   "tag": "li",
+   "kind": "text",
+   "default": "تنظیم گروه سنی و اجازه‌ها"
+  },
+  {
+   "key": "hivava:li:1",
+   "page": "hivava",
+   "tag": "li",
+   "kind": "text",
+   "default": "گزارش فعالیت و پیشرفت"
+  },
+  {
+   "key": "hivava:li:2",
+   "page": "hivava",
+   "tag": "li",
+   "kind": "text",
+   "default": "مدیریت سه رضایت جدا"
+  },
+  {
+   "key": "hivava:p:0",
+   "page": "hivava",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVAVA"
+  },
+  {
+   "key": "hivava:p:1",
+   "page": "hivava",
+   "tag": "p",
+   "kind": "text",
+   "default": "گزارش فعالیت فرزند، مدیریت اجازه‌ها و رضایت‌ها، و تنظیم گروه سنی. والد گزارش و رضایت‌ها را می‌بیند، نه پاسخ خام نوجوان."
+  },
+  {
+   "key": "hivava:p:2",
+   "page": "hivava",
+   "tag": "p",
+   "kind": "text",
+   "default": "بخش والدین. این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند."
+  },
+  {
+   "key": "hivava:p:3",
+   "page": "hivava",
+   "tag": "p",
+   "kind": "text",
+   "default": "اجازهٔ حضور در کارگاه یا رویداد مشخص."
+  },
+  {
+   "key": "hivava:p:4",
+   "page": "hivava",
+   "tag": "p",
+   "kind": "text",
+   "default": "اجازهٔ ثبت و استفاده از داده برای پیشنهاد مسیر."
+  },
+  {
+   "key": "hivava:p:5",
+   "page": "hivava",
+   "tag": "p",
+   "kind": "text",
+   "default": "اجازهٔ استفاده از تصویر و صدا؛ جدا از دو مورد قبل."
+  },
+  {
+   "key": "hivava:p:6",
+   "page": "hivava",
+   "tag": "p",
+   "kind": "text",
+   "default": "هر رضایت جداگانه و قابل لغو است. والد گزارش و رضایت‌ها را می‌بیند، نه پاسخ خام و یادداشت خصوصی نوجوان."
+  },
+  {
+   "key": "hivava:span:0",
+   "page": "hivava",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیواوا"
+  },
+  {
+   "key": "hivava:span:1",
+   "page": "hivava",
+   "tag": "span",
+   "kind": "text",
+   "default": "بخش والدین"
+  },
+  {
+   "key": "hivava:span:2",
+   "page": "hivava",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی والدین"
+  },
+  {
+   "key": "hivava:span:3",
+   "page": "hivava",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "hivava:span:4",
+   "page": "hivava",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "hivava:span:5",
+   "page": "hivava",
+   "tag": "span",
+   "kind": "text",
+   "default": "رضایت‌ها"
+  },
+  {
+   "key": "hivazi:a:0",
+   "page": "hivazi",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "hivazi:a:1",
+   "page": "hivazi",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "hivazi:a:2",
+   "page": "hivazi",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو"
+  },
+  {
+   "key": "hivazi:a:3",
+   "page": "hivazi",
+   "tag": "a",
+   "kind": "text",
+   "default": "بازگشت به هیوانو"
+  },
+  {
+   "key": "hivazi:h1:0",
+   "page": "hivazi",
+   "tag": "h1",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "hivazi:h2:0",
+   "page": "hivazi",
+   "tag": "h2",
+   "kind": "text",
+   "default": "در هیوازی چه هست؟"
+  },
+  {
+   "key": "hivazi:h3:0",
+   "page": "hivazi",
+   "tag": "h3",
+   "kind": "text",
+   "default": "وضعیت"
+  },
+  {
+   "key": "hivazi:li:0",
+   "page": "hivazi",
+   "tag": "li",
+   "kind": "text",
+   "default": "بازی‌های دنیاهای داستانی"
+  },
+  {
+   "key": "hivazi:li:1",
+   "page": "hivazi",
+   "tag": "li",
+   "kind": "text",
+   "default": "چالش و مأموریت گروهی"
+  },
+  {
+   "key": "hivazi:li:2",
+   "page": "hivazi",
+   "tag": "li",
+   "kind": "text",
+   "default": "نشان پیشرفت شخصی، نه جدول رتبه"
+  },
+  {
+   "key": "hivazi:p:0",
+   "page": "hivazi",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVAZI"
+  },
+  {
+   "key": "hivazi:p:1",
+   "page": "hivazi",
+   "tag": "p",
+   "kind": "text",
+   "default": "بازی‌های دنیاهای داستانی، چالش و مأموریت گروهی، بدون رتبه‌بندی فردی."
+  },
+  {
+   "key": "hivazi:p:2",
+   "page": "hivazi",
+   "tag": "p",
+   "kind": "text",
+   "default": "بازی و تعامل. این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند."
+  },
+  {
+   "key": "hivazi:span:0",
+   "page": "hivazi",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "hivazi:span:1",
+   "page": "hivazi",
+   "tag": "span",
+   "kind": "text",
+   "default": "بازی و تعامل"
+  },
+  {
+   "key": "hivazi:span:2",
+   "page": "hivazi",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی همهٔ گروه‌های سنی"
+  },
+  {
+   "key": "hivazi:span:3",
+   "page": "hivazi",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "hivazi:span:4",
+   "page": "hivazi",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "home_hero",
+   "page": "index",
+   "tag": "img",
+   "kind": "media",
+   "default": "assets/media/home-hero-1920.webp"
+  },
+  {
+   "key": "home_lead",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "دنیای کشف، بازی و ساختن برای ۱۰ تا ۱۸ ساله‌ها و خانواده‌شان."
+  },
+  {
+   "key": "home_title",
+   "page": "index",
+   "tag": "h1",
+   "kind": "text",
+   "default": "دنیایت را انتخاب کن، داستانت را بساز"
+  },
+  {
+   "key": "index:a:0",
+   "page": "index",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "index:a:1",
+   "page": "index",
+   "tag": "a",
+   "kind": "text",
+   "default": "شروع ماجراجویی"
+  },
+  {
+   "key": "index:a:2",
+   "page": "index",
+   "tag": "a",
+   "kind": "text",
+   "default": "ورود والدین"
+  },
+  {
+   "key": "index:a:3",
+   "page": "index",
+   "tag": "a",
+   "kind": "text",
+   "default": "همهٔ دنیاها"
+  },
+  {
+   "key": "index:a:4",
+   "page": "index",
+   "tag": "a",
+   "kind": "text",
+   "default": "همهٔ برنامه‌ها"
+  },
+  {
+   "key": "index:a:5",
+   "page": "index",
+   "tag": "a",
+   "kind": "text",
+   "default": "بخش والدین"
+  },
+  {
+   "key": "index:a:6",
+   "page": "index",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانو چیست"
+  },
+  {
+   "key": "index:a:7",
+   "page": "index",
+   "tag": "a",
+   "kind": "text",
+   "default": "قواعد هیوانو"
+  },
+  {
+   "key": "index:button:0",
+   "page": "index",
+   "tag": "button",
+   "kind": "text",
+   "default": "۱۰–۱۲"
+  },
+  {
+   "key": "index:button:1",
+   "page": "index",
+   "tag": "button",
+   "kind": "text",
+   "default": "۱۳–۱۵"
+  },
+  {
+   "key": "index:button:2",
+   "page": "index",
+   "tag": "button",
+   "kind": "text",
+   "default": "۱۶–۱۸"
+  },
+  {
+   "key": "index:h2:0",
+   "page": "index",
+   "tag": "h2",
+   "kind": "text",
+   "default": "دوست داری امروز چه کار کنی؟"
+  },
+  {
+   "key": "index:h2:1",
+   "page": "index",
+   "tag": "h2",
+   "kind": "text",
+   "default": "دنیاهای هیوانو"
+  },
+  {
+   "key": "index:h2:2",
+   "page": "index",
+   "tag": "h2",
+   "kind": "text",
+   "default": "کارگاه‌های پیش‌رو"
+  },
+  {
+   "key": "index:h2:3",
+   "page": "index",
+   "tag": "h2",
+   "kind": "text",
+   "default": "همراه فرزندت باش، نه ناظر پاسخ‌هایش"
+  },
+  {
+   "key": "index:h2:4",
+   "page": "index",
+   "tag": "h2",
+   "kind": "text",
+   "default": "یک اکوسیستم، چند در"
+  },
+  {
+   "key": "index:h2:5",
+   "page": "index",
+   "tag": "h2",
+   "kind": "text",
+   "default": "از کدام در وارد می‌شوی؟"
+  },
+  {
+   "key": "index:h3:0",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "زیرو"
+  },
+  {
+   "key": "index:h3:1",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "گرگران"
+  },
+  {
+   "key": "index:h3:10",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "index:h3:11",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیواوا"
+  },
+  {
+   "key": "index:h3:2",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "غازگُلَنگ"
+  },
+  {
+   "key": "index:h3:3",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از خمیر تا شخصیت"
+  },
+  {
+   "key": "index:h3:4",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از قاب تا قصه"
+  },
+  {
+   "key": "index:h3:5",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "قصه در فیکا"
+  },
+  {
+   "key": "index:h3:6",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "index:h3:7",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "index:h3:8",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "index:h3:9",
+   "page": "index",
+   "tag": "h3",
+   "kind": "text",
+   "default": "هیوارو"
+  },
+  {
+   "key": "index:p:0",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVANU · هیوانو"
+  },
+  {
+   "key": "index:p:1",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "یک حساب برای همهٔ بخش‌ها · بدون رتبه‌بندی · بدون حکم استعداد"
+  },
+  {
+   "key": "index:p:10",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "بازی و تعامل"
+  },
+  {
+   "key": "index:p:11",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "محصولات جانبی"
+  },
+  {
+   "key": "index:p:12",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "کشف علاقه و مسیر"
+  },
+  {
+   "key": "index:p:13",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "کارگاه‌ها، کلاس‌ها و رویدادها"
+  },
+  {
+   "key": "index:p:14",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "بخش والدین"
+  },
+  {
+   "key": "index:p:15",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "شخصی‌سازی"
+  },
+  {
+   "key": "index:p:16",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "با یک انتخاب، سه پیشنهاد متناسب با نقش و سن می‌بینی. هیچ داده‌ای ذخیره نمی‌شود."
+  },
+  {
+   "key": "index:p:17",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "یک حساب برای همهٔ بخش‌ها؛ بدون رتبه‌بندی و بدون حکم استعداد."
+  },
+  {
+   "key": "index:p:2",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "شهر زباله‌ها، پایداری و دشمن BIGMO"
+  },
+  {
+   "key": "index:p:3",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "فولکلور ایرانی، گرگ‌ها و بزها"
+  },
+  {
+   "key": "index:p:4",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "غاز سرآشپز و آیتم‌های کوتاه طنز"
+  },
+  {
+   "key": "index:p:5",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "ساخت شخصیت با خمیر و متریال دست‌ساز؛ تمرین مشاهده، فرم و بیان."
+  },
+  {
+   "key": "index:p:6",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "از گرفتن قاب تا ساختن قصه با چند عکس؛ تمرین نگاه و روایت تصویری."
+  },
+  {
+   "key": "index:p:7",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "قصه‌گویی و بازی روایت برای گروه سنی کوچک‌تر."
+  },
+  {
+   "key": "index:p:8",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "والد گزارش فعالیت و رضایت‌ها را می‌بیند، نه پاسخ خام و یادداشت خصوصی نوجوان. سه رضایت جدا و هر کدام قابل لغو."
+  },
+  {
+   "key": "index:p:9",
+   "page": "index",
+   "tag": "p",
+   "kind": "text",
+   "default": "فیلم، انیمیشن و سریال"
+  },
+  {
+   "key": "index:span:0",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "از کجا شروع کنیم"
+  },
+  {
+   "key": "index:span:1",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "تماشا کن"
+  },
+  {
+   "key": "index:span:10",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "داخلی و پرچم‌دار"
+  },
+  {
+   "key": "index:span:11",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "۷–۱۲"
+  },
+  {
+   "key": "index:span:12",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "با عنوان همکاری یا لایسنس"
+  },
+  {
+   "key": "index:span:13",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "index:span:14",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "index:span:15",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "index:span:16",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیواموز"
+  },
+  {
+   "key": "index:span:17",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "مجسمه"
+  },
+  {
+   "key": "index:span:18",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "index:span:19",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "index:span:2",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "فیلم، انیمیشن و قصه"
+  },
+  {
+   "key": "index:span:20",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "عکاسی"
+  },
+  {
+   "key": "index:span:21",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "index:span:22",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "index:span:23",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "قصه‌گویی"
+  },
+  {
+   "key": "index:span:24",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "تاریخ جدید به‌زودی"
+  },
+  {
+   "key": "index:span:25",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "قیمت و تاریخ پس از تأیید اعلام می‌شود."
+  },
+  {
+   "key": "index:span:26",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "هیواوا"
+  },
+  {
+   "key": "index:span:27",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "گزارش رشد"
+  },
+  {
+   "key": "index:span:28",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "سه رضایت جدا"
+  },
+  {
+   "key": "index:span:29",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "بدون رتبه‌بندی"
+  },
+  {
+   "key": "index:span:3",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "بازی کن"
+  },
+  {
+   "key": "index:span:30",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "ارتباط امن"
+  },
+  {
+   "key": "index:span:31",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "بخش‌ها"
+  },
+  {
+   "key": "index:span:32",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVANMA"
+  },
+  {
+   "key": "index:span:33",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "index:span:34",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVAZI"
+  },
+  {
+   "key": "index:span:35",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "index:span:36",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVA BAZAAR"
+  },
+  {
+   "key": "index:span:37",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVARO"
+  },
+  {
+   "key": "index:span:38",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "index:span:39",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVAMOOZ"
+  },
+  {
+   "key": "index:span:4",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "بازی، چالش و مأموریت"
+  },
+  {
+   "key": "index:span:40",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "HIVAVA"
+  },
+  {
+   "key": "index:span:41",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "index:span:42",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "تماشا، بازی، یادگیری و کشف مسیر"
+  },
+  {
+   "key": "index:span:43",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "گزارش، اجازه‌ها و همراهی"
+  },
+  {
+   "key": "index:span:44",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "(برای والد: سن فرزند)"
+  },
+  {
+   "key": "index:span:5",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "خودت را کشف کن"
+  },
+  {
+   "key": "index:span:6",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "علاقه، توانایی و مسیر"
+  },
+  {
+   "key": "index:span:7",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "یاد بگیر"
+  },
+  {
+   "key": "index:span:8",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "کارگاه، کلاس و رویداد"
+  },
+  {
+   "key": "index:span:9",
+   "page": "index",
+   "tag": "span",
+   "kind": "text",
+   "default": "دنیاها"
+  },
+  {
+   "key": "index:strong:0",
+   "page": "index",
+   "tag": "strong",
+   "kind": "text",
+   "default": "نوجوانم"
+  },
+  {
+   "key": "index:strong:1",
+   "page": "index",
+   "tag": "strong",
+   "kind": "text",
+   "default": "والد هستم"
+  },
+  {
+   "key": "legal/privacy:a:0",
+   "page": "legal/privacy",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "legal/privacy:a:1",
+   "page": "legal/privacy",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "legal/privacy:a:2",
+   "page": "legal/privacy",
+   "tag": "a",
+   "kind": "text",
+   "default": "والدین"
+  },
+  {
+   "key": "legal/privacy:a:3",
+   "page": "legal/privacy",
+   "tag": "a",
+   "kind": "text",
+   "default": "همکاری"
+  },
+  {
+   "key": "legal/privacy:h1:0",
+   "page": "legal/privacy",
+   "tag": "h1",
+   "kind": "text",
+   "default": "حریم خصوصی"
+  },
+  {
+   "key": "legal/privacy:h3:0",
+   "page": "legal/privacy",
+   "tag": "h3",
+   "kind": "text",
+   "default": "در بازبینی حقوقی"
+  },
+  {
+   "key": "legal/privacy:p:0",
+   "page": "legal/privacy",
+   "tag": "p",
+   "kind": "text",
+   "default": "متن حریم خصوصی برای کاربران زیر ۱۸ سال از نو نوشته می‌شود و پیش از انتشار به بازبینی حقوقی سپرده می‌شود."
+  },
+  {
+   "key": "legal/privacy:span:0",
+   "page": "legal/privacy",
+   "tag": "span",
+   "kind": "text",
+   "default": "حریم خصوصی"
+  },
+  {
+   "key": "legal/privacy:span:1",
+   "page": "legal/privacy",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "legal/terms:a:0",
+   "page": "legal/terms",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "legal/terms:a:1",
+   "page": "legal/terms",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "legal/terms:a:2",
+   "page": "legal/terms",
+   "tag": "a",
+   "kind": "text",
+   "default": "والدین"
+  },
+  {
+   "key": "legal/terms:a:3",
+   "page": "legal/terms",
+   "tag": "a",
+   "kind": "text",
+   "default": "همکاری"
+  },
+  {
+   "key": "legal/terms:h1:0",
+   "page": "legal/terms",
+   "tag": "h1",
+   "kind": "text",
+   "default": "قوانین و شرایط استفاده"
+  },
+  {
+   "key": "legal/terms:h3:0",
+   "page": "legal/terms",
+   "tag": "h3",
+   "kind": "text",
+   "default": "در بازبینی حقوقی"
+  },
+  {
+   "key": "legal/terms:p:0",
+   "page": "legal/terms",
+   "tag": "p",
+   "kind": "text",
+   "default": "متن قوانین و شرایط استفاده برای کاربران زیر ۱۸ سال از نو نوشته می‌شود و پیش از انتشار به بازبینی حقوقی سپرده می‌شود."
+  },
+  {
+   "key": "legal/terms:span:0",
+   "page": "legal/terms",
+   "tag": "span",
+   "kind": "text",
+   "default": "قوانین و شرایط استفاده"
+  },
+  {
+   "key": "legal/terms:span:1",
+   "page": "legal/terms",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "shop:a:0",
+   "page": "shop",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "shop:a:1",
+   "page": "shop",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "shop:a:2",
+   "page": "shop",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "shop:button:0",
+   "page": "shop",
+   "tag": "button",
+   "kind": "text",
+   "default": "ثبت سفارش"
+  },
+  {
+   "key": "shop:h1:0",
+   "page": "shop",
+   "tag": "h1",
+   "kind": "text",
+   "default": "فروشگاه هیوابازار"
+  },
+  {
+   "key": "shop:p:0",
+   "page": "shop",
+   "tag": "p",
+   "kind": "text",
+   "default": "HIVA BAZAAR"
+  },
+  {
+   "key": "shop:p:1",
+   "page": "shop",
+   "tag": "p",
+   "kind": "text",
+   "default": "کتاب، کمیک، پوستر و محصولات دنیاهای داستانی. خرید زیر ۱۸ سال با تأیید والد انجام می‌شود."
+  },
+  {
+   "key": "shop:p:2",
+   "page": "shop",
+   "tag": "p",
+   "kind": "text",
+   "default": "در حال بارگذاری محصولات…"
+  },
+  {
+   "key": "shop:p:3",
+   "page": "shop",
+   "tag": "p",
+   "kind": "text",
+   "default": "سبد خرید خالی است."
+  },
+  {
+   "key": "shop:p:4",
+   "page": "shop",
+   "tag": "p",
+   "kind": "text",
+   "default": "پرداخت آنلاین فروشگاه پس از اتصال درگاه فعال می‌شود؛ سفارش در وضعیت «در انتظار پرداخت» ثبت می‌شود."
+  },
+  {
+   "key": "shop:span:0",
+   "page": "shop",
+   "tag": "span",
+   "kind": "text",
+   "default": "فروشگاه"
+  },
+  {
+   "key": "shop:span:1",
+   "page": "shop",
+   "tag": "span",
+   "kind": "text",
+   "default": "۰"
+  },
+  {
+   "key": "shop:span:2",
+   "page": "shop",
+   "tag": "span",
+   "kind": "text",
+   "default": "جمع"
+  },
+  {
+   "key": "shop:strong:0",
+   "page": "shop",
+   "tag": "strong",
+   "kind": "text",
+   "default": "۰ ریال"
+  },
+  {
+   "key": "support:a:0",
+   "page": "support",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "support:a:1",
+   "page": "support",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "support:button:0",
+   "page": "support",
+   "tag": "button",
+   "kind": "text",
+   "default": "ثبت تیکت"
+  },
+  {
+   "key": "support:h1:0",
+   "page": "support",
+   "tag": "h1",
+   "kind": "text",
+   "default": "پشتیبانی هیوانو"
+  },
+  {
+   "key": "support:h3:0",
+   "page": "support",
+   "tag": "h3",
+   "kind": "text",
+   "default": "تیکت ثبت شد"
+  },
+  {
+   "key": "support:p:0",
+   "page": "support",
+   "tag": "p",
+   "kind": "text",
+   "default": "SUPPORT"
+  },
+  {
+   "key": "support:p:1",
+   "page": "support",
+   "tag": "p",
+   "kind": "text",
+   "default": "برای پرسش دربارهٔ برنامه‌ها، حساب، خرید یا گزارش، تیکت ثبت کنید. کد پیگیری می‌گیرید."
+  },
+  {
+   "key": "support:p:2",
+   "page": "support",
+   "tag": "p",
+   "kind": "text",
+   "default": "رمز، اطلاعات کارت بانکی یا اطلاعات حساس نفرستید."
+  },
+  {
+   "key": "support:p:3",
+   "page": "support",
+   "tag": "p",
+   "kind": "text",
+   "default": "والدین می‌توانند برای مسائل مربوط به حساب فرزند از همین مسیر استفاده کنند."
+  },
+  {
+   "key": "support:span:0",
+   "page": "support",
+   "tag": "span",
+   "kind": "text",
+   "default": "پشتیبانی"
+  },
+  {
+   "key": "verify:a:0",
+   "page": "verify",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "verify:a:1",
+   "page": "verify",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "verify:button:0",
+   "page": "verify",
+   "tag": "button",
+   "kind": "text",
+   "default": "استعلام"
+  },
+  {
+   "key": "verify:h1:0",
+   "page": "verify",
+   "tag": "h1",
+   "kind": "text",
+   "default": "استعلام گواهی"
+  },
+  {
+   "key": "verify:p:0",
+   "page": "verify",
+   "tag": "p",
+   "kind": "text",
+   "default": "CERTIFICATE VERIFY"
+  },
+  {
+   "key": "verify:p:1",
+   "page": "verify",
+   "tag": "p",
+   "kind": "text",
+   "default": "کد استعلام روی گواهی را وارد کنید تا وضعیت اعتبار آن مشخص شود."
+  },
+  {
+   "key": "verify:p:2",
+   "page": "verify",
+   "tag": "p",
+   "kind": "text",
+   "default": "گواهی‌های هیوانو فقط اعتبار اعلام‌شده در مشخصات همان برنامه را دارند و معادل مدرک رسمی نیستند."
+  },
+  {
+   "key": "verify:span:0",
+   "page": "verify",
+   "tag": "span",
+   "kind": "text",
+   "default": "استعلام گواهی"
+  },
+  {
+   "key": "worlds:a:0",
+   "page": "worlds",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "worlds:a:1",
+   "page": "worlds",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "worlds:h1:0",
+   "page": "worlds",
+   "tag": "h1",
+   "kind": "text",
+   "default": "دنیاهای داستانی"
+  },
+  {
+   "key": "worlds:h3:0",
+   "page": "worlds",
+   "tag": "h3",
+   "kind": "text",
+   "default": "زیرو"
+  },
+  {
+   "key": "worlds:h3:1",
+   "page": "worlds",
+   "tag": "h3",
+   "kind": "text",
+   "default": "گرگران"
+  },
+  {
+   "key": "worlds:h3:2",
+   "page": "worlds",
+   "tag": "h3",
+   "kind": "text",
+   "default": "غازگُلَنگ"
+  },
+  {
+   "key": "worlds:p:0",
+   "page": "worlds",
+   "tag": "p",
+   "kind": "text",
+   "default": "WORLDS"
+  },
+  {
+   "key": "worlds:p:1",
+   "page": "worlds",
+   "tag": "p",
+   "kind": "text",
+   "default": "هر دنیا یک در است، نه یک دستهٔ شغلی. «هی» و «وا» میزبان کل پلتفرم‌اند، نه یک دنیای جدا."
+  },
+  {
+   "key": "worlds:p:2",
+   "page": "worlds",
+   "tag": "p",
+   "kind": "text",
+   "default": "شهر زباله‌ها، پایداری و دشمن BIGMO"
+  },
+  {
+   "key": "worlds:p:3",
+   "page": "worlds",
+   "tag": "p",
+   "kind": "text",
+   "default": "فولکلور ایرانی، گرگ‌ها و بزها"
+  },
+  {
+   "key": "worlds:p:4",
+   "page": "worlds",
+   "tag": "p",
+   "kind": "text",
+   "default": "غاز سرآشپز و آیتم‌های کوتاه طنز"
+  },
+  {
+   "key": "worlds:span:0",
+   "page": "worlds",
+   "tag": "span",
+   "kind": "text",
+   "default": "دنیاها"
+  },
+  {
+   "key": "worlds:span:1",
+   "page": "worlds",
+   "tag": "span",
+   "kind": "text",
+   "default": "داخلی و پرچم‌دار"
+  },
+  {
+   "key": "worlds:span:2",
+   "page": "worlds",
+   "tag": "span",
+   "kind": "text",
+   "default": "۷–۱۲"
+  },
+  {
+   "key": "worlds:span:3",
+   "page": "worlds",
+   "tag": "span",
+   "kind": "text",
+   "default": "با عنوان همکاری یا لایسنس"
+  },
+  {
+   "key": "worlds:span:4",
+   "page": "worlds",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "worlds:span:5",
+   "page": "worlds",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "worlds:span:6",
+   "page": "worlds",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "worlds/ghazgolang:a:0",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "worlds/ghazgolang:a:1",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "worlds/ghazgolang:a:2",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "دنیاها"
+  },
+  {
+   "key": "worlds/ghazgolang:a:3",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "worlds/ghazgolang:a:4",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "worlds/ghazgolang:a:5",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "worlds/ghazgolang:a:6",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "worlds/ghazgolang:a:7",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "worlds/ghazgolang:a:8",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "worlds/ghazgolang:a:9",
+   "page": "worlds/ghazgolang",
+   "tag": "a",
+   "kind": "text",
+   "default": "همهٔ دنیاها ←"
+  },
+  {
+   "key": "worlds/ghazgolang:h1:0",
+   "page": "worlds/ghazgolang",
+   "tag": "h1",
+   "kind": "text",
+   "default": "غازگُلَنگ"
+  },
+  {
+   "key": "worlds/ghazgolang:h2:0",
+   "page": "worlds/ghazgolang",
+   "tag": "h2",
+   "kind": "text",
+   "default": "چه چیزی هست؟"
+  },
+  {
+   "key": "worlds/ghazgolang:h2:1",
+   "page": "worlds/ghazgolang",
+   "tag": "h2",
+   "kind": "text",
+   "default": "داستان این دنیا"
+  },
+  {
+   "key": "worlds/ghazgolang:h2:2",
+   "page": "worlds/ghazgolang",
+   "tag": "h2",
+   "kind": "text",
+   "default": "دروازهٔ دنیاها"
+  },
+  {
+   "key": "worlds/ghazgolang:h3:0",
+   "page": "worlds/ghazgolang",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از اینجا ادامه بده"
+  },
+  {
+   "key": "worlds/ghazgolang:h3:1",
+   "page": "worlds/ghazgolang",
+   "tag": "h3",
+   "kind": "text",
+   "default": "زیرو"
+  },
+  {
+   "key": "worlds/ghazgolang:h3:2",
+   "page": "worlds/ghazgolang",
+   "tag": "h3",
+   "kind": "text",
+   "default": "گرگران"
+  },
+  {
+   "key": "worlds/ghazgolang:p:0",
+   "page": "worlds/ghazgolang",
+   "tag": "p",
+   "kind": "text",
+   "default": "GHAZGOLANG"
+  },
+  {
+   "key": "worlds/ghazgolang:p:1",
+   "page": "worlds/ghazgolang",
+   "tag": "p",
+   "kind": "text",
+   "default": "غاز سرآشپز و آیتم‌های کوتاه طنز"
+  },
+  {
+   "key": "worlds/ghazgolang:p:2",
+   "page": "worlds/ghazgolang",
+   "tag": "p",
+   "kind": "text",
+   "default": "آیتم‌های کوتاه طنز با محوریت غاز سرآشپز؛ جزئیات به‌زودی."
+  },
+  {
+   "key": "worlds/ghazgolang:p:3",
+   "page": "worlds/ghazgolang",
+   "tag": "p",
+   "kind": "text",
+   "default": "تماشا، بازی و کارگاه‌های مرتبط با این دنیا."
+  },
+  {
+   "key": "worlds/ghazgolang:p:4",
+   "page": "worlds/ghazgolang",
+   "tag": "p",
+   "kind": "text",
+   "default": "شهر زباله‌ها، پایداری و دشمن BIGMO"
+  },
+  {
+   "key": "worlds/ghazgolang:p:5",
+   "page": "worlds/ghazgolang",
+   "tag": "p",
+   "kind": "text",
+   "default": "فولکلور ایرانی، گرگ‌ها و بزها"
+  },
+  {
+   "key": "worlds/ghazgolang:span:0",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "غازگُلَنگ"
+  },
+  {
+   "key": "worlds/ghazgolang:span:1",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "worlds/ghazgolang:span:10",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب، پوشاک و بازی رومیزی"
+  },
+  {
+   "key": "worlds/ghazgolang:span:11",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب مرجع این دنیا در حال تدوین است."
+  },
+  {
+   "key": "worlds/ghazgolang:span:12",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "دنیاهای دیگر"
+  },
+  {
+   "key": "worlds/ghazgolang:span:13",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "داخلی و پرچم‌دار"
+  },
+  {
+   "key": "worlds/ghazgolang:span:14",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "۷–۱۲"
+  },
+  {
+   "key": "worlds/ghazgolang:span:15",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "با عنوان همکاری یا لایسنس"
+  },
+  {
+   "key": "worlds/ghazgolang:span:16",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "worlds/ghazgolang:span:2",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی به‌زودی"
+  },
+  {
+   "key": "worlds/ghazgolang:span:3",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "تصویر رسمی این دنیا به‌زودی"
+  },
+  {
+   "key": "worlds/ghazgolang:span:4",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "در این دنیا"
+  },
+  {
+   "key": "worlds/ghazgolang:span:5",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "قسمت‌های کوتاه و بلند این دنیا"
+  },
+  {
+   "key": "worlds/ghazgolang:span:6",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "بازی‌های مرتبط با داستان"
+  },
+  {
+   "key": "worlds/ghazgolang:span:7",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب و قصهٔ صوتی"
+  },
+  {
+   "key": "worlds/ghazgolang:span:8",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "چالش‌های گروهی و فردی"
+  },
+  {
+   "key": "worlds/ghazgolang:span:9",
+   "page": "worlds/ghazgolang",
+   "tag": "span",
+   "kind": "text",
+   "default": "نشان پیشرفت شخصی"
+  },
+  {
+   "key": "worlds/ghazgolang:strong:0",
+   "page": "worlds/ghazgolang",
+   "tag": "strong",
+   "kind": "text",
+   "default": "انیمیشن"
+  },
+  {
+   "key": "worlds/ghazgolang:strong:1",
+   "page": "worlds/ghazgolang",
+   "tag": "strong",
+   "kind": "text",
+   "default": "بازی"
+  },
+  {
+   "key": "worlds/ghazgolang:strong:2",
+   "page": "worlds/ghazgolang",
+   "tag": "strong",
+   "kind": "text",
+   "default": "داستان"
+  },
+  {
+   "key": "worlds/ghazgolang:strong:3",
+   "page": "worlds/ghazgolang",
+   "tag": "strong",
+   "kind": "text",
+   "default": "مأموریت"
+  },
+  {
+   "key": "worlds/ghazgolang:strong:4",
+   "page": "worlds/ghazgolang",
+   "tag": "strong",
+   "kind": "text",
+   "default": "باشگاه"
+  },
+  {
+   "key": "worlds/ghazgolang:strong:5",
+   "page": "worlds/ghazgolang",
+   "tag": "strong",
+   "kind": "text",
+   "default": "محصولات"
+  },
+  {
+   "key": "worlds/ghazgolang:strong:6",
+   "page": "worlds/ghazgolang",
+   "tag": "strong",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "worlds/gorgaran:a:0",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "worlds/gorgaran:a:1",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "worlds/gorgaran:a:2",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "دنیاها"
+  },
+  {
+   "key": "worlds/gorgaran:a:3",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "worlds/gorgaran:a:4",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "worlds/gorgaran:a:5",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "worlds/gorgaran:a:6",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "worlds/gorgaran:a:7",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "worlds/gorgaran:a:8",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "worlds/gorgaran:a:9",
+   "page": "worlds/gorgaran",
+   "tag": "a",
+   "kind": "text",
+   "default": "همهٔ دنیاها ←"
+  },
+  {
+   "key": "worlds/gorgaran:h1:0",
+   "page": "worlds/gorgaran",
+   "tag": "h1",
+   "kind": "text",
+   "default": "گرگران"
+  },
+  {
+   "key": "worlds/gorgaran:h2:0",
+   "page": "worlds/gorgaran",
+   "tag": "h2",
+   "kind": "text",
+   "default": "چه چیزی هست؟"
+  },
+  {
+   "key": "worlds/gorgaran:h2:1",
+   "page": "worlds/gorgaran",
+   "tag": "h2",
+   "kind": "text",
+   "default": "داستان این دنیا"
+  },
+  {
+   "key": "worlds/gorgaran:h2:2",
+   "page": "worlds/gorgaran",
+   "tag": "h2",
+   "kind": "text",
+   "default": "دروازهٔ دنیاها"
+  },
+  {
+   "key": "worlds/gorgaran:h3:0",
+   "page": "worlds/gorgaran",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از اینجا ادامه بده"
+  },
+  {
+   "key": "worlds/gorgaran:h3:1",
+   "page": "worlds/gorgaran",
+   "tag": "h3",
+   "kind": "text",
+   "default": "زیرو"
+  },
+  {
+   "key": "worlds/gorgaran:h3:2",
+   "page": "worlds/gorgaran",
+   "tag": "h3",
+   "kind": "text",
+   "default": "غازگُلَنگ"
+  },
+  {
+   "key": "worlds/gorgaran:p:0",
+   "page": "worlds/gorgaran",
+   "tag": "p",
+   "kind": "text",
+   "default": "GORGARAN"
+  },
+  {
+   "key": "worlds/gorgaran:p:1",
+   "page": "worlds/gorgaran",
+   "tag": "p",
+   "kind": "text",
+   "default": "فولکلور ایرانی، گرگ‌ها و بزها"
+  },
+  {
+   "key": "worlds/gorgaran:p:2",
+   "page": "worlds/gorgaran",
+   "tag": "p",
+   "kind": "text",
+   "default": "این دنیا مالک مستقل دارد؛ در سایت فقط با عنوان همکاری معرفی می‌شود و داستان آن منتشر نمی‌شود."
+  },
+  {
+   "key": "worlds/gorgaran:p:3",
+   "page": "worlds/gorgaran",
+   "tag": "p",
+   "kind": "text",
+   "default": "تماشا، بازی و کارگاه‌های مرتبط با این دنیا."
+  },
+  {
+   "key": "worlds/gorgaran:p:4",
+   "page": "worlds/gorgaran",
+   "tag": "p",
+   "kind": "text",
+   "default": "شهر زباله‌ها، پایداری و دشمن BIGMO"
+  },
+  {
+   "key": "worlds/gorgaran:p:5",
+   "page": "worlds/gorgaran",
+   "tag": "p",
+   "kind": "text",
+   "default": "غاز سرآشپز و آیتم‌های کوتاه طنز"
+  },
+  {
+   "key": "worlds/gorgaran:span:0",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "گرگران"
+  },
+  {
+   "key": "worlds/gorgaran:span:1",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "با عنوان همکاری یا لایسنس"
+  },
+  {
+   "key": "worlds/gorgaran:span:10",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب، پوشاک و بازی رومیزی"
+  },
+  {
+   "key": "worlds/gorgaran:span:11",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب مرجع این دنیا در حال تدوین است."
+  },
+  {
+   "key": "worlds/gorgaran:span:12",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "دنیاهای دیگر"
+  },
+  {
+   "key": "worlds/gorgaran:span:13",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "داخلی و پرچم‌دار"
+  },
+  {
+   "key": "worlds/gorgaran:span:14",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "۷–۱۲"
+  },
+  {
+   "key": "worlds/gorgaran:span:15",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "worlds/gorgaran:span:16",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "worlds/gorgaran:span:2",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی به‌زودی"
+  },
+  {
+   "key": "worlds/gorgaran:span:3",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "تصویر رسمی این دنیا به‌زودی"
+  },
+  {
+   "key": "worlds/gorgaran:span:4",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "در این دنیا"
+  },
+  {
+   "key": "worlds/gorgaran:span:5",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "قسمت‌های کوتاه و بلند این دنیا"
+  },
+  {
+   "key": "worlds/gorgaran:span:6",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "بازی‌های مرتبط با داستان"
+  },
+  {
+   "key": "worlds/gorgaran:span:7",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب و قصهٔ صوتی"
+  },
+  {
+   "key": "worlds/gorgaran:span:8",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "چالش‌های گروهی و فردی"
+  },
+  {
+   "key": "worlds/gorgaran:span:9",
+   "page": "worlds/gorgaran",
+   "tag": "span",
+   "kind": "text",
+   "default": "نشان پیشرفت شخصی"
+  },
+  {
+   "key": "worlds/gorgaran:strong:0",
+   "page": "worlds/gorgaran",
+   "tag": "strong",
+   "kind": "text",
+   "default": "انیمیشن"
+  },
+  {
+   "key": "worlds/gorgaran:strong:1",
+   "page": "worlds/gorgaran",
+   "tag": "strong",
+   "kind": "text",
+   "default": "بازی"
+  },
+  {
+   "key": "worlds/gorgaran:strong:2",
+   "page": "worlds/gorgaran",
+   "tag": "strong",
+   "kind": "text",
+   "default": "داستان"
+  },
+  {
+   "key": "worlds/gorgaran:strong:3",
+   "page": "worlds/gorgaran",
+   "tag": "strong",
+   "kind": "text",
+   "default": "مأموریت"
+  },
+  {
+   "key": "worlds/gorgaran:strong:4",
+   "page": "worlds/gorgaran",
+   "tag": "strong",
+   "kind": "text",
+   "default": "باشگاه"
+  },
+  {
+   "key": "worlds/gorgaran:strong:5",
+   "page": "worlds/gorgaran",
+   "tag": "strong",
+   "kind": "text",
+   "default": "محصولات"
+  },
+  {
+   "key": "worlds/gorgaran:strong:6",
+   "page": "worlds/gorgaran",
+   "tag": "strong",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "worlds/zero:a:0",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "رفتن به محتوای اصلی"
+  },
+  {
+   "key": "worlds/zero:a:1",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "خانه"
+  },
+  {
+   "key": "worlds/zero:a:2",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "دنیاها"
+  },
+  {
+   "key": "worlds/zero:a:3",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "worlds/zero:a:4",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "worlds/zero:a:5",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "worlds/zero:a:6",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوانما"
+  },
+  {
+   "key": "worlds/zero:a:7",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوازی"
+  },
+  {
+   "key": "worlds/zero:a:8",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "هیوابازار"
+  },
+  {
+   "key": "worlds/zero:a:9",
+   "page": "worlds/zero",
+   "tag": "a",
+   "kind": "text",
+   "default": "همهٔ دنیاها ←"
+  },
+  {
+   "key": "worlds/zero:h1:0",
+   "page": "worlds/zero",
+   "tag": "h1",
+   "kind": "text",
+   "default": "زیرو"
+  },
+  {
+   "key": "worlds/zero:h2:0",
+   "page": "worlds/zero",
+   "tag": "h2",
+   "kind": "text",
+   "default": "چه چیزی هست؟"
+  },
+  {
+   "key": "worlds/zero:h2:1",
+   "page": "worlds/zero",
+   "tag": "h2",
+   "kind": "text",
+   "default": "داستان این دنیا"
+  },
+  {
+   "key": "worlds/zero:h2:2",
+   "page": "worlds/zero",
+   "tag": "h2",
+   "kind": "text",
+   "default": "دروازهٔ دنیاها"
+  },
+  {
+   "key": "worlds/zero:h3:0",
+   "page": "worlds/zero",
+   "tag": "h3",
+   "kind": "text",
+   "default": "از اینجا ادامه بده"
+  },
+  {
+   "key": "worlds/zero:h3:1",
+   "page": "worlds/zero",
+   "tag": "h3",
+   "kind": "text",
+   "default": "گرگران"
+  },
+  {
+   "key": "worlds/zero:h3:2",
+   "page": "worlds/zero",
+   "tag": "h3",
+   "kind": "text",
+   "default": "غازگُلَنگ"
+  },
+  {
+   "key": "worlds/zero:p:0",
+   "page": "worlds/zero",
+   "tag": "p",
+   "kind": "text",
+   "default": "ZERO"
+  },
+  {
+   "key": "worlds/zero:p:1",
+   "page": "worlds/zero",
+   "tag": "p",
+   "kind": "text",
+   "default": "شهر زباله‌ها، پایداری و دشمن BIGMO"
+  },
+  {
+   "key": "worlds/zero:p:2",
+   "page": "worlds/zero",
+   "tag": "p",
+   "kind": "text",
+   "default": "دنیای پرچم‌دار هیوانو برای مخاطب کودک‌تر؛ داستان آن به‌زودی منتشر می‌شود."
+  },
+  {
+   "key": "worlds/zero:p:3",
+   "page": "worlds/zero",
+   "tag": "p",
+   "kind": "text",
+   "default": "تماشا، بازی و کارگاه‌های مرتبط با این دنیا."
+  },
+  {
+   "key": "worlds/zero:p:4",
+   "page": "worlds/zero",
+   "tag": "p",
+   "kind": "text",
+   "default": "فولکلور ایرانی، گرگ‌ها و بزها"
+  },
+  {
+   "key": "worlds/zero:p:5",
+   "page": "worlds/zero",
+   "tag": "p",
+   "kind": "text",
+   "default": "غاز سرآشپز و آیتم‌های کوتاه طنز"
+  },
+  {
+   "key": "worlds/zero:span:0",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "زیرو"
+  },
+  {
+   "key": "worlds/zero:span:1",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "داخلی و پرچم‌دار"
+  },
+  {
+   "key": "worlds/zero:span:10",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب، پوشاک و بازی رومیزی"
+  },
+  {
+   "key": "worlds/zero:span:11",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب مرجع این دنیا در حال تدوین است."
+  },
+  {
+   "key": "worlds/zero:span:12",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "دنیاهای دیگر"
+  },
+  {
+   "key": "worlds/zero:span:13",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "با عنوان همکاری یا لایسنس"
+  },
+  {
+   "key": "worlds/zero:span:14",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "worlds/zero:span:15",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "در حال آماده‌سازی"
+  },
+  {
+   "key": "worlds/zero:span:16",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "به‌زودی"
+  },
+  {
+   "key": "worlds/zero:span:2",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "گروه سنی ۷–۱۲"
+  },
+  {
+   "key": "worlds/zero:span:3",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "تصویر رسمی این دنیا به‌زودی"
+  },
+  {
+   "key": "worlds/zero:span:4",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "در این دنیا"
+  },
+  {
+   "key": "worlds/zero:span:5",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "قسمت‌های کوتاه و بلند این دنیا"
+  },
+  {
+   "key": "worlds/zero:span:6",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "بازی‌های مرتبط با داستان"
+  },
+  {
+   "key": "worlds/zero:span:7",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "کتاب و قصهٔ صوتی"
+  },
+  {
+   "key": "worlds/zero:span:8",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "چالش‌های گروهی و فردی"
+  },
+  {
+   "key": "worlds/zero:span:9",
+   "page": "worlds/zero",
+   "tag": "span",
+   "kind": "text",
+   "default": "نشان پیشرفت شخصی"
+  },
+  {
+   "key": "worlds/zero:strong:0",
+   "page": "worlds/zero",
+   "tag": "strong",
+   "kind": "text",
+   "default": "انیمیشن"
+  },
+  {
+   "key": "worlds/zero:strong:1",
+   "page": "worlds/zero",
+   "tag": "strong",
+   "kind": "text",
+   "default": "بازی"
+  },
+  {
+   "key": "worlds/zero:strong:2",
+   "page": "worlds/zero",
+   "tag": "strong",
+   "kind": "text",
+   "default": "داستان"
+  },
+  {
+   "key": "worlds/zero:strong:3",
+   "page": "worlds/zero",
+   "tag": "strong",
+   "kind": "text",
+   "default": "مأموریت"
+  },
+  {
+   "key": "worlds/zero:strong:4",
+   "page": "worlds/zero",
+   "tag": "strong",
+   "kind": "text",
+   "default": "باشگاه"
+  },
+  {
+   "key": "worlds/zero:strong:5",
+   "page": "worlds/zero",
+   "tag": "strong",
+   "kind": "text",
+   "default": "محصولات"
+  },
+  {
+   "key": "worlds/zero:strong:6",
+   "page": "worlds/zero",
+   "tag": "strong",
+   "kind": "text",
+   "default": "به‌زودی"
+  }
+ ]
+}

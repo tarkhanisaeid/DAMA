@@ -122,3 +122,20 @@ body.panel-admin, body.panel-login { background: var(--bg-alt); }
   border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; font-size: .8rem; cursor: pointer; text-align: start; }
 .lib-pick:hover { border-color: var(--brand); }
 .lib-pick img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 7px; }
+
+/* ── فهرست متن‌های قابل ویرایش ── */
+.site-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 18px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); position: sticky; top: 8px; z-index: 5; }
+.site-toolbar input[type=search], .site-toolbar select {
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+  color: var(--ink); font: inherit; font-size: .86rem; }
+.site-toolbar input[type=search] { flex: 1 1 240px; }
+.site-toolbar select { flex: 0 1 210px; }
+.txt-list { display: grid; gap: 10px; }
+.txt-row { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--bg); }
+.txt-row__meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.txt-row textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: .9rem; line-height: 1.7; resize: vertical; }
+.txt-row textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.txt-row .btn { justify-self: start; }
