@@ -409,6 +409,17 @@ HIVARO_BODY = """
 """
 
 
+# وضعیت واقعی هر بخش — از ادعای «آماده» برای چیزی که نیست پرهیز می‌کند.
+STATUS_NOTE = {
+    "hivaro": "سه مأموریت کوتاه فعال است. گزارش توصیفی و پیشنهاد قدم بعدی ساخته شده. "
+              "اعتبارسنجی روان‌سنجی هنوز انجام نشده و ادعا نمی‌شود.",
+    "hivamooz": "برنامه‌ها فهرست شده‌اند؛ تاریخ و ثبت‌نام هر دوره پس از تأیید اعلام می‌شود.",
+    "hivabazaar": "فروشگاه باز است؛ محصولات پس از تأیید عرضه اضافه می‌شوند.",
+}
+STATUS_TAG = {"hivaro": "ok", "hivamooz": "warn", "hivabazaar": "warn"}
+STATUS_LABEL = {"hivaro": "مأموریت‌ها فعال", "hivamooz": "در حال آماده‌سازی", "hivabazaar": "در حال آماده‌سازی"}
+
+
 # ───────────────────────────── صفحهٔ هر بخش
 def build_sections():
     for s in SECTIONS:
@@ -452,8 +463,8 @@ def build_sections():
     <div class="hero__actions" style="margin-top:18px">{cta}<a class="btn btn--ghost" href="../hivanu/">بازگشت به هیوانو</a></div>
   </div>
   <div class="card"><h3>وضعیت</h3>
-    <p>{esc(s["tag"])}. این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند.</p>
-    <span class="tag tag--warn">در حال آماده‌سازی</span>
+    <p>{esc(s["tag"])}. {esc(STATUS_NOTE.get(s["slug"], "این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند."))}</p>
+    <span class="tag tag--{STATUS_TAG.get(s["slug"], "warn")}">{esc(STATUS_LABEL.get(s["slug"], "در حال آماده‌سازی"))}</span>
   </div>
 </div></section>
 {extra}'''
