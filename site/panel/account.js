@@ -134,6 +134,7 @@
       '<div class="kpi"><span class="kpi__k">تجربه‌های ثبت‌شده</span><strong class="kpi__v">' + fa(exp.length) + "</strong></div>" +
       '<div class="kpi"><span class="kpi__k">گواهی‌ها</span><strong class="kpi__v">' + fa(certs.length) + "</strong></div></div>" +
 
+      hivaroBlock() +
       experienceBlock() +
       consentsBlock() +
       guardianBlock() +
@@ -211,6 +212,37 @@
     data: ["پردازش داده", "استفاده از داده برای پیشنهاد مسیر"],
     media: ["تصویر و انتشار", "استفاده از تصویر و صدا"],
   };
+
+
+  function hivaroBlock() {
+    var h = state.hivaro || { runs: [], reports: [], consent: false };
+    var reports = h.reports || [];
+    var latest = reports.length ? reports[0].report : null;
+
+    if (!h.consent) {
+      return '<h2 style="margin-top:26px">هیوارو</h2>' +
+        '<div class="consent-row"><div><strong>پردازش داده برای هیوارو خاموش است</strong>' +
+        '<p class="small muted">تا این رضایت را روشن نکنی، هیچ شاهد یا گزارشی ثبت نمی‌شود.</p></div>' +
+        '<button class="btn btn--primary btn--sm" data-consent="data" data-on="1">روشن کن</button></div>';
+    }
+
+    var ev = latest ? (latest.evidence || []).map(function (e) {
+      return '<li><strong>' + esc(e.dimension_fa) + '</strong> — ' + esc(e.text) + '</li>';
+    }).join("") : "";
+
+    return '<h2 style="margin-top:26px">هیوارو</h2>' +
+      '<p class="small muted">شواهد مأموریت‌ها. این‌ها استعداد یا شغل را تعیین نمی‌کنند و مقایسه با دیگران نیست.</p>' +
+      (latest
+        ? '<div class="hv-principle" style="margin-top:12px"><h3>آخرین گزارش · ' + esc(latest.mission_fa) + '</h3>' +
+          '<p class="small muted">' + faDate(reports[0].at) + ' · ' + fa(latest.actions || 0) + ' کنش</p>' +
+          '<ul class="footer-list" style="margin-top:8px">' + ev + '</ul>' +
+          '<p class="small muted" style="margin-top:8px">' + esc(latest.note) + '</p></div>'
+        : '<p class="small muted" style="margin-top:10px">هنوز مأموریتی کامل نکرده‌ای.</p>') +
+      '<div class="hero__actions" style="margin-top:12px">' +
+      '<a class="btn btn--primary btn--sm" href="/hivaro/play/">شروع یک مأموریت</a>' +
+      '<button class="btn btn--ghost btn--sm" data-hivaro-purge>حذف همهٔ دادهٔ هیوارو</button></div>' +
+      (h.runs && h.runs.length ? '<p class="small muted" style="margin-top:8px">' + fa(h.runs.length) + ' اجرا ثبت شده است.</p>' : "");
+  }
 
   function experienceBlock() {
     var exp = state.experience || [];
@@ -339,6 +371,12 @@
           await api("/api/v1/me/guardian/" + u.getAttribute("data-unlink"), { method: "DELETE" });
           toast("پیوند قطع شد"); await load();
         }
+        if (e.target.closest("[data-hivaro-purge]")) {
+          if (!confirm("همهٔ اجراها، شواهد و گزارش‌های هیوارو پاک شوند؟ این کار برگشت‌پذیر نیست.")) return;
+          await api("/api/v1/me/hivaro", { method: "DELETE" });
+          toast("دادهٔ هیوارو پاک شد"); await load();
+          return;
+        }
         if (ov) {
           var d = await api("/api/v1/me/guardian/" + ov.getAttribute("data-overview") + "/overview");
           document.getElementById("child-overview").innerHTML = childOverview(d);
@@ -357,6 +395,7 @@
       state.experience = await api("/api/v1/me/experience").catch(function () { return []; });
       state.guardian = await api("/api/v1/me/guardian").catch(function () { return { children: [], guardians: [] }; });
       state.suggestions = await api("/api/v1/me/suggestions").catch(function () { return []; });
+      state.hivaro = await api("/api/v1/me/hivaro").catch(function () { return null; });
       profile();
     } catch (ex) {
       if (ex.status === 401) { guest("login"); return; }

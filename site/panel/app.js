@@ -62,6 +62,7 @@
     { key: "calls", title: "فراخوان و داوری", res: "call", act: "read" },
     { key: "orgs", title: "نمایندگان سازمان", res: "org", act: "read" },
     { key: "media", title: "رسانه و صفحه‌ها", res: "media", act: "read" },
+    { key: "hivaro", title: "هیوارو و مأموریت‌ها", res: "content", act: "read" },
     { key: "branding", title: "رنگ زیست‌بوم‌ها", res: "brand", act: "read" },
     { key: "brands", title: "برندها و زبان", res: "brand", act: "read" },
     { key: "settings", title: "تنظیمات مدیر کل", res: "settings", act: "read" },

@@ -2505,11 +2505,27 @@ export async function guardianChildOverview(env, request, params) {
   const { results: regs } = await env.DB.prepare(
     "SELECT status, created_at FROM registrations WHERE user_id = ? ORDER BY created_at DESC LIMIT 20"
   ).bind(params.id).all();
+
+  // هیوارو: فقط گزارش توصیفی؛ رویداد خام و لاگ بازی هرگز به والد نمی‌رسد.
+  const { results: hivaroReports } = await env.DB.prepare(
+    "SELECT at, body FROM hivaro_reports WHERE user_id = ? ORDER BY at DESC LIMIT 3"
+  ).bind(params.id).all();
+  const hivaro = hivaroReports.map((r) => {
+    let body = null;
+    try { body = JSON.parse(r.body); } catch { body = null; }
+    return {
+      at: r.at,
+      mission_fa: body ? body.mission_fa : "",
+      evidence: body ? (body.evidence || []).map((e) => ({ dimension_fa: e.dimension_fa, text: e.text })) : [],
+      note: body ? body.note : "",
+    };
+  });
   return ok({
     child: { id: child.id, name: child.name, age_group: child.age_group },
     shared_entries: shared,
     consents,
     registrations: { total: regs.length, confirmed: regs.filter((r) => r.status === "confirmed").length },
+    hivaro,
     note: "پاسخ خام و یادداشت خصوصی نوجوان نمایش داده نمی‌شود.",
   });
 }

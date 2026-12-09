@@ -3,6 +3,7 @@ import { fail, html, redirect, sameOrigin } from "./lib/http.js";
 import { createRouter } from "./lib/router.js";
 import { findSession } from "./lib/auth.js";
 import * as api from "./routes/api.js";
+import * as hivaro from "./routes/hivaro.js";
 
 const r = createRouter();
 
@@ -30,6 +31,15 @@ r.get("/api/v1/me/experience", (env, req) => api.listExperience(env, req));
 r.post("/api/v1/me/experience", (env, req) => api.addExperience(env, req));
 r.del("/api/v1/me/experience/:id", (env, req, p) => api.deleteExperience(env, req, p));
 r.get("/api/v1/me/suggestions", (env, req) => api.listSuggestions(env, req));
+r.get("/api/v1/hivaro/missions", (env) => hivaro.listMissionsPublic(env));
+r.get("/api/v1/me/hivaro", (env, req) => hivaro.myHivaro(env, req));
+r.post("/api/v1/me/hivaro/start", (env, req) => hivaro.startRun(env, req));
+r.post("/api/v1/me/hivaro/:id/events", (env, req, p) => hivaro.postEvents(env, req, p));
+r.post("/api/v1/me/hivaro/:id/finish", (env, req, p) => hivaro.finishRun(env, req, p));
+r.del("/api/v1/me/hivaro", (env, req) => hivaro.deleteMyHivaro(env, req));
+r.get("/api/v1/admin/hivaro/missions", (env, req) => hivaro.adminListMissions(env, req));
+r.post("/api/v1/admin/hivaro/missions", (env, req) => hivaro.adminSaveMission(env, req));
+r.get("/api/v1/admin/hivaro/stats", (env, req) => hivaro.adminHivaroStats(env, req));
 r.get("/api/v1/me/profile", (env, req) => api.myProfile(env, req));
 r.patch("/api/v1/me", (env, req) => api.updateMyProfile(env, req));
 r.post("/api/v1/registrations", (env, req) => api.registerPublic(env, req));

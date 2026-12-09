@@ -319,6 +319,62 @@
   }
 
 
+
+  /* ─────────── هیوارو: مأموریت‌ها و آمار ─────────── */
+  async function hivaroAdmin() {
+    var missions = await api("/api/v1/admin/hivaro/missions");
+    var stats = await api("/api/v1/admin/hivaro/stats").catch(function () { return { byMission: [], byDim: [], totals: {} }; });
+    var box = document.getElementById("panel-body");
+    var st = {};
+    (stats.byMission || []).forEach(function (m) { st[m.mission_key] = m; });
+
+    box.innerHTML =
+      '<div class="sec-head"><div><span class="eyebrow">هیوارو</span><h2>مأموریت‌ها و آمار شواهد</h2></div></div>' +
+      '<p class="small muted">وضعیت هر مأموریت را می‌توانی فعال، پیش‌نویس یا آرشیو کنی. فقط مأموریت «فعال» در سایت دیده می‌شود. آمار فقط تجمیعی است و پاسخ فردی نشان داده نمی‌شود.</p>' +
+      '<div class="kpis" style="margin-top:16px">' +
+      '<div class="kpi"><span class="kpi__k">کل اجراها</span><strong class="kpi__v">' + FA(stats.totals?.runs || 0) + '</strong></div>' +
+      '<div class="kpi"><span class="kpi__k">نوجوانان</span><strong class="kpi__v">' + FA(stats.totals?.teens || 0) + '</strong></div>' +
+      '<div class="kpi"><span class="kpi__k">مأموریت فعال</span><strong class="kpi__v">' + FA((missions || []).filter(function (m) { return m.status === "active"; }).length) + '</strong></div>' +
+      '</div>' +
+      '<div class="table-wrap" style="margin-top:18px"><table class="atable"><thead><tr>' +
+      '<th>مأموریت</th><th>وضعیت</th><th>اجرا</th><th>تکمیل</th><th>ترتیب</th><th>اقدام</th></tr></thead><tbody>' +
+      (missions || []).map(function (m) {
+        var s = st[m.key] || { runs: 0, done: 0 };
+        var badge = m.status === "active" ? '<span class="tag tag--ok">فعال</span>'
+          : m.status === "draft" ? '<span class="tag tag--warn">پیش‌نویس</span>'
+          : '<span class="tag">آرشیو</span>';
+        return '<tr data-mission="' + esc(m.key) + '"><td><strong>' + esc(m.fa) + '</strong><br><span class="small muted ltr">' + esc(m.key) + '</span></td>' +
+          '<td>' + badge + '</td><td class="num">' + FA(s.runs || 0) + '</td><td class="num">' + FA(s.done || 0) + '</td>' +
+          '<td><input class="score-input" type="number" data-order value="' + esc(String(m.order_index)) + '"></td>' +
+          '<td><button class="btn btn--ghost btn--sm" data-mstatus="active">فعال</button> ' +
+          '<button class="btn btn--ghost btn--sm" data-mstatus="draft">پیش‌نویس</button> ' +
+          '<button class="btn btn--ghost btn--sm" data-mstatus="archived">آرشیو</button></td></tr>';
+      }).join("") + '</tbody></table></div>' +
+
+      '<h3 style="margin-top:28px">توزیع شواهد</h3>' +
+      ((stats.byDim || []).length
+        ? '<div class="table-wrap"><table class="atable"><thead><tr><th>بُعد</th><th>شاخص</th><th>سطح</th><th>تعداد</th></tr></thead><tbody>' +
+          stats.byDim.map(function (r) {
+            var bf = { low: "کم", mid: "میانه", high: "پررنگ" }[r.band] || r.band;
+            return '<tr><td>' + esc(r.dimension) + '</td><td class="ltr small">' + esc(r.indicator) + '</td><td>' + esc(bf) + '</td><td class="num">' + FA(r.n) + '</td></tr>';
+          }).join("") + '</tbody></table></div>'
+        : '<p class="small muted">هنوز شواهدی ثبت نشده است.</p>');
+
+    box.addEventListener("click", async function (e) {
+      var btn = e.target.closest("[data-mstatus]");
+      if (!btn) return;
+      var row = btn.closest("[data-mission]");
+      var key = row.getAttribute("data-mission");
+      try {
+        await api("/api/v1/admin/hivaro/missions", { method: "POST", body: {
+          key: key, status: btn.getAttribute("data-mstatus"),
+          order_index: Number(row.querySelector("[data-order]").value) || 0,
+        } });
+        toast("ذخیره شد"); render();
+      } catch (ex) { toast(ex.message, false); }
+    });
+  }
+
   async function siteAdmin() {
     var data = await api("/api/v1/admin/site");
     SITE_STATE.slots = data.slots || [];
@@ -525,5 +581,5 @@
   }
 
 
-  Object.assign(H.RENDER, { media: siteAdmin });
+  Object.assign(H.RENDER, { media: siteAdmin, hivaro: hivaroAdmin });
 })();

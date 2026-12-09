@@ -318,6 +318,97 @@ def build_about():
     page("hivanu/index.html", "هیوانو چیست | HIVANU", BRAND["intro"], body, "../", "hivanu/")
 
 
+# ───────────────────────────── هیوارو: تجمیع طرح‌ها در یک مدل
+HIVARO_BODY = """
+<section class="section"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">چه هست، چه نیست</span><h2>یک آینه، نه یک برچسب</h2></div></div>
+  <div class="hv-two">
+    <div class="hv-two__col hv-two__col--yes">
+      <h3>هیوارو این کارها را می‌کند</h3>
+      <ul class="feature-list">
+        <li>در چند مأموریت کوتاه، رفتار واقعی‌ات را در حل مسئله مشاهده می‌کند</li>
+        <li>شواهد همین اجرا را با زبان توصیفی و احتمالی نشان می‌دهد</li>
+        <li>چند قدم بعدی پیشنهاد می‌دهد: کارگاه، پروژه، تجربهٔ تازه</li>
+        <li>گزارش را با تو و با اطلاع والدت به اشتراک می‌گذارد</li>
+      </ul>
+    </div>
+    <div class="hv-two__col hv-two__col--no">
+      <h3>هیوارو این کارها را نمی‌کند</h3>
+      <ul class="feature-list feature-list--no">
+        <li>استعداد، هوش یا شخصیت را اندازه نمی‌گیرد و نمره نمی‌دهد</li>
+        <li>رشته یا شغل تعیین نمی‌کند</li>
+        <li>تو را با نوجوان دیگر مقایسه نمی‌کند و رتبه نمی‌سازد</li>
+        <li>پاسخ خام یا لاگ بازی را به والد نشان نمی‌دهد</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">ابعاد</span><h2>چه چیزی را می‌بینیم؟</h2></div></div>
+  <div class="hv-grid">
+    <div class="hv-card" style="--hv:#6b5aa8"><h3>پایداری در دشواری</h3><p>ادامه‌دادن تلاش پس از شکست و بازگشت به مسئله.</p></div>
+    <div class="hv-card" style="--hv:#2aa1a2"><h3>برنامه‌ریزی</h3><p>اندیشیدن پیش از اقدام و ساختن مسیر رسیدن به هدف.</p></div>
+    <div class="hv-card" style="--hv:#1f8a72"><h3>انطباق‌پذیری</h3><p>تغییر راهبرد وقتی راه قبلی جواب نمی‌دهد.</p></div>
+    <div class="hv-card" style="--hv:#c8892f"><h3>انعطاف شناختی</h3><p>تغییر سریع قاعدهٔ ذهنی وقتی شرط مسئله عوض می‌شود.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:14px">این‌ها سازه‌های مشاهده‌پذیر در بازی‌اند، نه ویژگی ثابت شخصیت. یک اجرا فقط یک نمونهٔ کوچک است.</p>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">مأموریت‌ها</span><h2>سه تجربهٔ کوتاه</h2></div>
+    <a class="link-arrow" href="play/">همهٔ مأموریت‌ها</a></div>
+  <div class="hv-programs">
+    <a class="hv-program" href="play/?m=bridge">
+      <div class="hv-program__top"><h3>پل گمشده</h3><span class="tag">۵ دقیقه</span></div>
+      <p>مسیری از سنگ‌ها بساز که مسافر را به آن سوی دره برساند. پرتگاه‌ها را کشف کن.</p>
+      <div class="hv-program__foot"><span class="small muted">برنامه‌ریزی · پایداری</span></div>
+    </a>
+    <a class="hv-program" href="play/?m=lights">
+      <div class="hv-program__top"><h3>چراغ‌های شهر</h3><span class="tag">۵ دقیقه</span></div>
+      <p>همهٔ چراغ‌ها را روشن کن؛ هر کلیک، همسایه‌ها را هم عوض می‌کند.</p>
+      <div class="hv-program__foot"><span class="small muted">پایداری · انطباق</span></div>
+    </a>
+    <a class="hv-program" href="play/?m=sort">
+      <div class="hv-program__top"><h3>قانون عوض می‌شود</h3><span class="tag">۴ دقیقه</span></div>
+      <p>کارت‌ها را دسته‌بندی کن؛ وسط کار قاعده عوض می‌شود.</p>
+      <div class="hv-program__foot"><span class="small muted">انعطاف شناختی</span></div>
+    </a>
+  </div>
+</div></section>
+
+<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">مسیر شواهد</span><h2>از یک کلیک تا یک قدم بعدی</h2></div></div>
+  <div class="hv-loop hv-loop--steps">
+    <span>مأموریت</span><span>رفتار ثبت‌شده</span><span>شاخص</span><span>شاهد</span><span>گزارش</span><span>پیشنهاد</span>
+  </div>
+  <div class="hv-grid" style="margin-top:22px">
+    <div class="hv-principle"><h3>۱. مأموریت</h3><p>یک تسک کوتاه که رفتار موردنظر را طبیعی برمی‌انگیزد، نه در فضای آزمون.</p></div>
+    <div class="hv-principle"><h3>۲. رفتار</h3><p>حرکت، تلاش مجدد، زمان درنگ و تغییر مسیر ثبت می‌شود.</p></div>
+    <div class="hv-principle"><h3>۳. شاخص</h3><p>رویدادهای خام به چند شاخص ساده و تکرارپذیر تبدیل می‌شوند.</p></div>
+    <div class="hv-principle"><h3>۴. شاهد</h3><p>هر شاخص به یک بُعد وصل می‌شود و در سه سطح کم، میانه و پررنگ گزارش می‌شود.</p></div>
+    <div class="hv-principle"><h3>۵. گزارش</h3><p>زبان توصیفی و احتمالی؛ بدون نمره، بدون رتبه، بدون برچسب.</p></div>
+    <div class="hv-principle"><h3>۶. پیشنهاد</h3><p>چند قدم بعدی، نه یک مسیر قطعی. انتخاب با خودت است.</p></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="hv-parent-band">
+    <div>
+      <span class="eyebrow">داده و رضایت</span>
+      <h2>داده‌ات مال خودت است</h2>
+      <p>هیوارو بدون رضایت «پردازش داده» هیچ چیزی ثبت نمی‌کند. والد گزارش توصیفی را می‌بیند، نه پاسخ خام و نه لاگ بازی. هر زمان بخواهی، همهٔ دادهٔ هیوارو با یک دکمه پاک می‌شود.</p>
+      <div class="hero__actions"><a class="btn btn--primary" href="play/">شروع کن</a>
+        <a class="btn btn--ghost" href="../account/">حساب و رضایت‌ها</a></div>
+    </div>
+    <div class="hv-parent-band__art" aria-hidden="true">
+      <span>بدون رضایت، بدون داده</span><span>بدون نمره و رتبه</span><span>حذف با یک دکمه</span><span>والد گزارش می‌بیند</span>
+    </div>
+  </div>
+</div></section>
+"""
+
+
 # ───────────────────────────── صفحهٔ هر بخش
 def build_sections():
     for s in SECTIONS:
@@ -331,6 +422,9 @@ def build_sections():
     <a class="link-arrow" href="programs/">همهٔ برنامه‌ها</a></div>
   <div class="hv-programs">{"".join(program_card(p, "../") for p in PROGRAMS[:3])}</div>
 </div></section>'''
+        if s["slug"] == "hivaro":
+            extra = HIVARO_BODY
+
         if s["slug"] == "hivava":
             extra = f'''<section class="section section--alt"><div class="container">
   <div class="sec-head"><div><span class="eyebrow">رضایت‌ها</span><h2>سه رضایت جدا</h2></div></div>
@@ -479,6 +573,36 @@ def world_page(w):
     <a class="link-arrow" href="./">همهٔ دنیاها ←</a></div>
   <div class="hv-worlds">{others}</div>
 </div></section>'''
+
+
+
+# ───────────────────────────── هیوارو: صفحهٔ بازی
+def build_hivaro_play():
+    body = """
+<section class="page-hero hv-hero" style="--hv:#6b5aa8">
+  <div class="container">
+    <nav class="crumbs"><a href="../../index.html">خانه</a> ← <a href="../">هیوارو</a> ← <span>مأموریت</span></nav>
+    <p class="hv-kicker">HIVARO · PLAY</p>
+    <h1>یک مأموریت کوتاه</h1>
+    <p class="lead">چند دقیقه بازی کن؛ در پایان، شواهد همین اجرا را با زبان توصیفی می‌بینی. نه نمره، نه رتبه، نه حکم استعداد.</p>
+    <div class="hero__badges"><span class="chip">بدون مقایسه با دیگران</span><span class="chip">قابل حذف</span></div>
+  </div>
+</section>
+<section class="section"><div class="container">
+  <div id="hivaro-play" class="hv-play"></div>
+  <noscript><p class="hv-soon"><strong>برای بازی، جاوااسکریپت لازم است</strong><span>مأموریت‌ها در مرورگر اجرا می‌شوند.</span></p></noscript>
+</div></section>
+<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">پیش از شروع</span><h2>سه چیز را بدان</h2></div></div>
+  <div class="hv-grid">
+    <div class="hv-principle"><h3>رضایت لازم است</h3><p>بدون رضایت «پردازش داده» هیچ رویدادی ثبت نمی‌شود.</p></div>
+    <div class="hv-principle"><h3>یک اجرا کافی نیست</h3><p>گزارش فقط همین اجرا را توصیف می‌کند؛ چند تجربهٔ متفاوت تصویر بهتری می‌دهد.</p></div>
+    <div class="hv-principle"><h3>حذف همیشه ممکن است</h3><p>هر زمان بخواهی، همهٔ دادهٔ هیوارو از حساب پاک می‌شود.</p></div>
+  </div>
+</div></section>"""
+    page("hivaro/play/index.html", "مأموریت هیوارو | HIVANU",
+         "مأموریت‌های کوتاه هیوارو برای دیدن شواهد رفتاری، بدون نمره و رتبه.",
+         body, "../../", "hivaro/", scripts='<script src="/assets/js/hivaro-missions.js" defer></script>')
 
 
 # ───────────────────────────── همکاری
@@ -755,6 +879,7 @@ def main():
     build_sections()
     build_programs()
     build_worlds()
+    build_hivaro_play()
     build_collab()
     build_shop()
     build_support()

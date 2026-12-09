@@ -228,3 +228,36 @@ test("اسکریپت پنل به سه فایل زیر سقف تقسیم شده �
     assert.ok(shell.includes(`/panel/${name}`), `${name} در shell بارگذاری نمی‌شود`);
   }
 });
+
+test("صفحهٔ هیوارو مدل شواهد را دارد و ادعای حکم نمی‌کند", () => {
+  const html = readFileSync(path.join(SITE, "hivaro", "index.html"), "utf8");
+  for (const needle of [
+    "یک آینه، نه یک برچسب",
+    "پایداری در دشواری",
+    "برنامه‌ریزی",
+    "انطباق‌پذیری",
+    "انعطاف شناختی",
+    "پل گمشده",
+    "چراغ‌های شهر",
+    "قانون عوض می‌شود",
+    "بدون رضایت، بدون داده",
+  ]) assert.ok(html.includes(needle), `نبود: ${needle}`);
+
+  // ادعاهای ممنوع
+  for (const bad of ["استعداد تو", "شغل مناسب تو", "رشتهٔ مناسب تو", "هوش تو"]) {
+    assert.ok(!html.includes(bad), `ادعای ممنوع: ${bad}`);
+  }
+  assert.ok(html.includes("تعیین نمی‌کند"));
+});
+
+test("صفحهٔ بازی، موتور مأموریت‌ها را بار می‌کند", () => {
+  const html = readFileSync(path.join(SITE, "hivaro", "play", "index.html"), "utf8");
+  assert.ok(html.includes('id="hivaro-play"'));
+  assert.ok(html.includes("hivaro-missions.js"));
+  const js = readFileSync(path.join(SITE, "assets", "js", "hivaro-missions.js"), "utf8");
+  for (const needle of ["/api/v1/me/hivaro/start", "/events", "/finish", "consent", "رضایت پردازش داده"]) {
+    assert.ok(js.includes(needle), `نبود: ${needle}`);
+  }
+  // هیچ ذخیرهٔ محلی از دادهٔ بازی
+  assert.ok(!js.includes("localStorage.setItem"));
+});
