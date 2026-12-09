@@ -317,6 +317,7 @@
     var box = document.getElementById("panel-body");
     var secs = ["cms", "legal", "infra", "payment", "messaging", "entity"];
     box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">مدیر کل</span><h2>تنظیمات</h2></div></div>' +
+      '<p class="small muted">هر بخش را که ذخیره کنید، بلافاصله روی سایت منتشر می‌شود؛ نیازی به مرحلهٔ جداگانه نیست. تغییرات در پایگاه داده ذخیره و در بازدید بعدی صفحات اعمال می‌شوند.</p>' +
       secs.map(function (k) {
         var v = data[k] || {};
         if (k === "legal") return legalForm(v);
@@ -339,7 +340,7 @@
       });
       try {
         await api("/api/v1/settings", { method: "PUT", body: { section: k, value: val } });
-        toast("ذخیره شد");
+        toast("ذخیره شد و روی سایت منتشر شد");
       } catch (ex) { f.querySelector("[data-err]").textContent = ex.message; toast(ex.message, false); }
     });
   }

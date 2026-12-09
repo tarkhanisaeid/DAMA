@@ -396,12 +396,12 @@ def footer(prefix, up_site=False):
   <div class="container footer-bottom">
     <span>© ۱۴۰۴ DAMA GROUP — تمام حقوق محفوظ است.</span>
     <span>نسخهٔ پیش‌نمایش طراحی — محتوا و داده‌های نمونه در حال تکمیل است.</span>
-    <a href="{prefix}admin/index.html">کنسول مدیر کل</a>
+    <a href="/panel/">پنل مدیریت</a>
   </div>
 </footer>'''
 
 
-def page(path, title, desc, body, prefix, active="", extra_class="", robots="", jsonld=None, scripts="", eco=""):
+def page(path, title, desc, body, prefix, active="", extra_class="", robots="", jsonld=None, scripts="", eco="", refresh=""):
     up_prefix = "../" * path.count("/")
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
@@ -416,6 +416,7 @@ def page(path, title, desc, body, prefix, active="", extra_class="", robots="", 
 <meta property="og:type" content="website">
 <meta property="og:image" content="{prefix}assets/brand/og-default.png">
 {"" if not robots else "<meta name=\"robots\" content=\"noindex, nofollow\">"}
+{f'<meta http-equiv="refresh" content="0; url={refresh}">' if refresh else ""}
 <link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="{prefix}assets/brand/favicon.png" type="image/png">
 <link rel="stylesheet" href="{prefix}assets/css/main.css">

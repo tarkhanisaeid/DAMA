@@ -212,7 +212,17 @@ def build_admin(page, esc_, media_panel=None):
   </div>
 </section>'''
 
-    page(P + "index.html", f"کنسول مدیر کل | {esc_('DAMA GROUP')}",
-         "کنسول مدیر کل گروه داما: تنظیم تصمیم CMS، مسیر صفحات حقوقی، دامنه و سرور، بانک مهر، پیامک و ایمیل و هویت حقوقی.",
-         body, "../", "admin", extra_class="admin-console-page", robots="noindex",
-         scripts='<script src="../assets/js/admin-console.js" defer></script>')
+    # کنسول قبلی فقط در حافظهٔ مرورگر ذخیره می‌کرد و چیزی منتشر نمی‌شد؛
+    # این صفحه حالا به پنل واقعی هدایت می‌شود تا تغییرات واقعاً ذخیره و منتشر شوند.
+    redirect_body = '''<section class="section"><div class="container">
+  <div class="card" style="max-width:620px;margin:40px auto">
+    <span class="eyebrow">پنل مدیریت</span>
+    <h1>در حال انتقال به پنل مدیریت…</h1>
+    <p>تنظیمات و محتوا از پنل واقعی مدیریت می‌شوند و تغییرات بلافاصله روی سایت اعمال می‌شوند.</p>
+    <p><a class="btn btn--primary" href="/panel/">ورود به پنل مدیریت</a></p>
+    <p class="small muted">اگر پنل باز نشد، ابتدا <a href="/login">وارد شوید</a>. این کنسول قدیمی دیگر تغییری ذخیره نمی‌کند.</p>
+  </div>
+</div></section>'''
+    page(P + "index.html", f"پنل مدیریت | {esc_('DAMA GROUP')}",
+         "انتقال به پنل مدیریت داما.",
+         redirect_body, "../", "", robots="noindex", refresh="/panel/")

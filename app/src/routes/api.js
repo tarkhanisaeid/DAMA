@@ -386,6 +386,34 @@ export async function paymentCallback(env, request) {
   return ok({ status });
 }
 
+
+/** تنظیمات عمومی برای اعمال روی سایت — بدون هیچ مقدار محرمانه. */
+export async function publicSettings(env) {
+  const { results } = await env.DB.prepare("SELECT key, value FROM settings").all();
+  const raw = {};
+  for (const r of results) {
+    try { raw[r.key] = JSON.parse(r.value); } catch { raw[r.key] = {}; }
+  }
+  const legal = raw.legal || {};
+  const entity = raw.entity || {};
+  const infra = raw.infra || {};
+  const messaging = raw.messaging || {};
+  return ok({
+    legal: { paths: legal.paths || {}, redirects: legal.redirects || {} },
+    entity: {
+      legal_name: entity.legal_name || "",
+      email: entity.email || "",
+      phone: entity.phone || "",
+      address: entity.address || "",
+      website: entity.website || "",
+      reg_number: entity.reg_number || "",
+    },
+    infra: { dama_domain: infra.dama_domain || "", up_domain: infra.up_domain || "" },
+    messaging: { email_from: messaging.email_from || "", sms_sender: messaging.sms_sender || "" },
+    updated_at: new Date().toISOString(),
+  });
+}
+
 /* ─────────────────────────────── تنظیمات ─────────────────────────────── */
 const SETTINGS_KEYS = ["cms", "legal", "infra", "payment", "messaging", "entity"];
 

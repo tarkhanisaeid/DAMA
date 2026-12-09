@@ -53,6 +53,7 @@ r.post("/api/v1/admin/events", (env, req) => api.createEvent(env, req));
 r.get("/api/v1/registrations", (env, req) => api.listRegistrations(env, req));
 r.patch("/api/v1/registrations/:id", (env, req, p) => api.updateRegistration(env, req, p));
 r.post("/api/v1/registrations/:id/pay", (env, req, p) => api.createPayment(env, req, p));
+r.get("/api/v1/settings/public", (env) => api.publicSettings(env));
 r.get("/api/v1/settings", (env, req) => api.getSettings(env, req));
 r.put("/api/v1/settings", (env, req) => api.putSettings(env, req));
 r.get("/api/v1/admin/faq", (env, req) => api.listFaq(env, req));

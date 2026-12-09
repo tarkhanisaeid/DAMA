@@ -266,5 +266,28 @@
     reload: function () { current = load(); return current; }
   };
 
-  document.addEventListener("DOMContentLoaded", function () { apply(current); });
+  /* نسخهٔ عملیاتی: تنظیمات ذخیره‌شده در پایگاه داده بر تنظیمات محلی مقدم است. */
+  function hydrate() {
+    var base = (document.body && document.body.getAttribute("data-prefix")) || "";
+    fetch(base + "api/v1/settings/public", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.data) return;
+        var live = merge(current, {
+          legal: { paths: j.data.legal.paths, redirects: j.data.legal.redirects },
+          entity: j.data.entity,
+          infra: j.data.infra,
+          messaging: j.data.messaging,
+        });
+        current = live;
+        apply(live);
+        document.documentElement.setAttribute("data-settings-source", "server");
+      })
+      .catch(function () { /* نسخهٔ استاتیک: همان تنظیمات محلی */ });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    apply(current);
+    hydrate();
+  });
 })(window);
