@@ -93,3 +93,30 @@ test("مسیرهای حساب هیوانو بدون ورود بسته‌اند",
   });
   assert.equal(invite.status, 401);
 });
+
+test("خروجی سایت برای صفحات عمومی بدون ورود خوانده می‌شود", async () => {
+  const res = await call("/api/v1/site");
+  assert.equal(res.status, 200);
+  const j = await res.json();
+  assert.deepEqual(j.data.media, {});
+  assert.deepEqual(j.data.texts, {});
+});
+
+test("مسیرهای مدیریت سایت و کتابخانه بدون ورود بسته‌اند", async () => {
+  for (const [method, path] of [
+    ["GET", "/api/v1/admin/site"],
+    ["POST", "/api/v1/admin/site"],
+    ["POST", "/api/v1/admin/site/publish"],
+    ["POST", "/api/v1/admin/site/discard"],
+    ["GET", "/api/v1/admin/library"],
+    ["POST", "/api/v1/admin/library"],
+  ]) {
+    const res = await call(path, { method, headers: { "content-type": "application/json" }, body: method === "GET" ? undefined : "{}" });
+    assert.equal(res.status, 401, `${method} ${path}`);
+  }
+});
+
+test("فایل کتابخانهٔ ناموجود ۴۰۴ است", async () => {
+  const res = await call("/api/v1/media/library/missing");
+  assert.equal(res.status, 404);
+});

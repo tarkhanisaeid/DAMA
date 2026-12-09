@@ -147,3 +147,29 @@ test("هر کلاس استفاده‌شده در صفحات عمومی در CSS 
   const missing = [...used].filter((c) => !defined.has(c)).sort();
   assert.deepEqual(missing, [], "این کلاس‌ها استایل ندارند");
 });
+
+test("هر جایگاه محتوا در پنل، قلاب متناظر در HTML دارد و برعکس", async () => {
+  const { SITE_SLOTS } = await import("../src/routes/api.js");
+  const hooks = { media: new Set(), text: new Set() };
+  for (const file of walk(SITE).filter((f) => f.endsWith(".html"))) {
+    const html = readFileSync(file, "utf8");
+    for (const m of html.matchAll(/data-media="([^"]+)"/g)) hooks.media.add(m[1]);
+    for (const m of html.matchAll(/data-text="([^"]+)"/g)) hooks.text.add(m[1]);
+  }
+  const orphans = [];
+  for (const [key, def] of Object.entries(SITE_SLOTS)) {
+    if (!hooks[def.kind].has(key)) orphans.push(`${key} (${def.kind})`);
+  }
+  assert.deepEqual(orphans, [], "این جایگاه‌ها در صفحه‌ها قلاب ندارند");
+  const unknown = [];
+  for (const k of hooks.media) if (!SITE_SLOTS[k] || SITE_SLOTS[k].kind !== "media") unknown.push(`media:${k}`);
+  for (const k of hooks.text) if (!SITE_SLOTS[k] || SITE_SLOTS[k].kind !== "text") unknown.push(`text:${k}`);
+  assert.deepEqual(unknown, [], "این قلاب‌ها در پنل تعریف نشده‌اند");
+});
+
+test("صفحه‌های عمومی اسکریپت اتصال محتوا را بار می‌کنند", () => {
+  const html = readFileSync(path.join(SITE, "index.html"), "utf8");
+  assert.ok(html.includes("assets/js/hivanu-live.js"));
+  const js = readFileSync(path.join(SITE, "assets", "js", "hivanu-live.js"), "utf8");
+  assert.ok(js.includes("api/v1/site"));
+});

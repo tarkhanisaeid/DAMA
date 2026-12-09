@@ -19,7 +19,7 @@
 <header class="site-header">
   <div class="container site-header__bar">
     <a class="brand" href="index.html" aria-label="HIVANU — صفحهٔ اصلی">
-      <img class="brand__logo logo-on-light" src="assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="46">
+      <img class="brand__logo logo-on-light" data-media="logo_header" src="assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="46">
       <img class="brand__logo logo-on-dark" src="assets/brand/hivanu/logo-horizontal-white.png" alt="" height="46" aria-hidden="true">
     </a>
     <nav class="nav" aria-label="منوی اصلی"><a class="" href="hivanu/">هیوانو</a><a class="" href="hivanma/">هیوانما</a><a class="" href="hivazi/">هیوازی</a><a class="" href="hivabazaar/">هیوابازار</a><a class="" href="hivaro/">هیوارو</a><a class="" href="hivamooz/">هیواموز</a><a class="" href="worlds/">دنیاها</a><a class="" href="hivava/">هیواوا</a></nav>
@@ -38,10 +38,11 @@
 <main id="main">
 <section class="hv-gate">
   <div class="hv-gate__bg" aria-hidden="true"></div>
+  <div class="hv-gate__media" data-media="home_hero" aria-hidden="true"></div>
   <div class="container hv-gate__inner">
     <p class="hv-kicker">HIVANU · هیوانو</p>
-    <h1 class="hv-gate__title">دنیایت را انتخاب کن، داستانت را بساز</h1>
-    <p class="hv-gate__lead">برای ۱۰ تا ۱۸ ساله‌ها و خانواده‌شان. اول بگو از کدام در وارد می‌شوی.</p>
+    <h1 class="hv-gate__title" data-text="home_title">دنیایت را انتخاب کن، داستانت را بساز</h1>
+    <p class="hv-gate__lead" data-text="home_lead">برای ۱۰ تا ۱۸ ساله‌ها و خانواده‌شان. اول بگو از کدام در وارد می‌شوی.</p>
     <div class="hv-gate__roles" role="group" aria-label="انتخاب نقش">
       <button type="button" class="hv-role" data-role="teen">
         <strong>نوجوانم</strong><span>تماشا، بازی، یادگیری و کشف مسیر</span>
@@ -62,31 +63,37 @@
   <div class="sec-head"><div><span class="eyebrow">بخش‌ها</span><h2>از کدام بخش شروع می‌کنی؟</h2></div>
     <a class="link-arrow" href="hivanu/">هیوانو چیست</a></div>
   <div class="hv-grid"><a class="hv-card" style="--hv:#2aa1a2" href="hivanma/">
+  <span class="hv-card__media" data-media="section_hivanma" aria-hidden="true"></span>
   <span class="hv-card__en">HIVANMA</span>
   <h3>هیوانما</h3>
   <p>فیلم، انیمیشن و سریال</p>
   <div class="hv-card__foot"><span class="tag tag--warn">به‌زودی</span><span class="hv-arrow" aria-hidden="true">←</span></div>
 </a><a class="hv-card" style="--hv:#1f8a72" href="hivazi/">
+  <span class="hv-card__media" data-media="section_hivazi" aria-hidden="true"></span>
   <span class="hv-card__en">HIVAZI</span>
   <h3>هیوازی</h3>
   <p>بازی و تعامل</p>
   <div class="hv-card__foot"><span class="tag tag--warn">به‌زودی</span><span class="hv-arrow" aria-hidden="true">←</span></div>
 </a><a class="hv-card" style="--hv:#c8892f" href="hivabazaar/">
+  <span class="hv-card__media" data-media="section_hivabazaar" aria-hidden="true"></span>
   <span class="hv-card__en">HIVA BAZAAR</span>
   <h3>هیوابازار</h3>
   <p>محصولات جانبی</p>
   <div class="hv-card__foot"><span class="hv-arrow" aria-hidden="true">←</span></div>
 </a><a class="hv-card" style="--hv:#6b5aa8" href="hivaro/">
+  <span class="hv-card__media" data-media="section_hivaro" aria-hidden="true"></span>
   <span class="hv-card__en">HIVARO</span>
   <h3>هیوارو</h3>
   <p>کشف علاقه و مسیر</p>
   <div class="hv-card__foot"><span class="tag tag--warn">به‌زودی</span><span class="hv-arrow" aria-hidden="true">←</span></div>
 </a><a class="hv-card" style="--hv:#2f6f9e" href="hivamooz/">
+  <span class="hv-card__media" data-media="section_hivamooz" aria-hidden="true"></span>
   <span class="hv-card__en">HIVAMOOZ</span>
   <h3>هیواموز</h3>
   <p>کارگاه‌ها، کلاس‌ها و رویدادها</p>
   <div class="hv-card__foot"><span class="hv-arrow" aria-hidden="true">←</span></div>
 </a><a class="hv-card" style="--hv:#25425f" href="hivava/">
+  <span class="hv-card__media" data-media="section_hivava" aria-hidden="true"></span>
   <span class="hv-card__en">HIVAVA</span>
   <h3>هیواوا</h3>
   <p>بخش والدین</p>
@@ -97,16 +104,19 @@
   <div class="sec-head"><div><span class="eyebrow">دنیاها</span><h2>دروازهٔ دنیاهای داستانی</h2></div>
     <a class="link-arrow" href="worlds/">همهٔ دنیاها</a></div>
   <div class="hv-worlds"><a class="hv-world" style="--hv:#0d5c66" href="worlds/zero.html">
+  <span class="hv-world__media" data-media="world_zero" aria-hidden="true"></span>
   <span class="hv-world__badge">داخلی و پرچم‌دار</span>
   <h3>زیرو</h3>
   <p>شهر زباله‌ها، پایداری و دشمن BIGMO</p>
   <span class="hv-world__age">۷–۱۲</span>
 </a><a class="hv-world" style="--hv:#4b2260" href="worlds/gorgaran.html">
+  <span class="hv-world__media" data-media="world_gorgaran" aria-hidden="true"></span>
   <span class="hv-world__badge">با عنوان همکاری یا لایسنس</span>
   <h3>گرگران</h3>
   <p>فولکلور ایرانی، گرگ‌ها و بزها</p>
   <span class="hv-world__age">به‌زودی</span>
 </a><a class="hv-world" style="--hv:#6a430c" href="worlds/ghazgolang.html">
+  <span class="hv-world__media" data-media="world_ghazgolang" aria-hidden="true"></span>
   <span class="hv-world__badge">در حال آماده‌سازی</span>
   <h3>غازگُلَنگ</h3>
   <p>غاز سرآشپز و آیتم‌های کوتاه طنز</p>
@@ -116,8 +126,8 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand"><img class="brand__logo" src="assets/brand/hivanu/logo-horizontal-white.png" alt="HIVANU" width="196" height="52"></div>
-      <p style="font-size:.88rem;max-width:34ch;color:#aab4bf">هیوانو یک اکوسیستم تجربه‌محور برای نوجوان ۱۰ تا ۱۸ سال و خانواده است. از راه بازی، دنیای داستانی، کارگاه واقعی و شاهد رفتاری، نوجوان خودش، علاقه‌اش و مسیر آینده‌اش را بهتر می‌شناسد.</p>
+      <div class="footer-brand"><img class="brand__logo" data-media="logo_footer" src="assets/brand/hivanu/logo-horizontal-white.png" alt="HIVANU" width="196" height="52"></div>
+      <p class="footer-note" data-text="footer_note" style="font-size:.88rem;max-width:34ch;color:#aab4bf">هیوانو یک اکوسیستم تجربه‌محور برای نوجوان ۱۰ تا ۱۸ سال و خانواده است. از راه بازی، دنیای داستانی، کارگاه واقعی و شاهد رفتاری، نوجوان خودش، علاقه‌اش و مسیر آینده‌اش را بهتر می‌شناسد.</p>
       <p class="footer-social__label">ارتباط با هیوانو</p>
       <div class="footer-social">
         <a class="social-chip" href="tel:+989109043627" dir="ltr">۰۹۱۰۹۰۴۳۶۲۷</a>
@@ -149,6 +159,7 @@
 </footer>
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/hivanu.js" defer></script>
+<script src="assets/js/hivanu-live.js" defer></script>
 
 </body>
 </html>

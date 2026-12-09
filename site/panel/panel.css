@@ -99,3 +99,26 @@ body.panel-admin, body.panel-login { background: var(--bg-alt); }
   .consent-row { flex-direction: column; align-items: stretch; }
   .consent-row .btn { width: 100%; }
 }
+
+/* ── رسانه و صفحه‌ها: کتابخانه و انتخاب‌گر ── */
+.media-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.media-slot textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: .86rem; resize: vertical; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.lib-item { display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--bg); }
+.lib-item img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; background: var(--bg-alt); }
+.lib-item input { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: .8rem; }
+.lib-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lib-row label { display: flex; align-items: center; gap: 5px; font-size: .75rem; color: var(--muted); }
+.lib-row input[type=number] { width: 62px; padding: 5px 7px; }
+
+.lib-picker { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center;
+  padding: 20px; background: rgba(7, 18, 26, .55); backdrop-filter: blur(3px); }
+.lib-picker__panel { width: min(880px, 100%); max-height: 84vh; overflow: auto; padding: 22px;
+  border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
+.lib-pick { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; font-size: .8rem; cursor: pointer; text-align: start; }
+.lib-pick:hover { border-color: var(--brand); }
+.lib-pick img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 7px; }

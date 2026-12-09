@@ -546,3 +546,44 @@ textarea { min-height: 96px; resize: vertical; }
 /* قلاب‌های ساختاری */
 .hv-hero { position: relative; }
 .theme-toggle { flex: none; }
+
+/* ============================================================================
+   لایه‌های تصویری — پیش‌فرض خالی، با تصویر منتشرشده از پنل پر می‌شوند
+   ========================================================================== */
+.hv-gate__media {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center;
+  opacity: 0; transition: opacity .4s ease;
+}
+.hv-gate__media.has-media { opacity: .22; }
+.hv-gate__media.has-media::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 45%, var(--bg) 100%);
+}
+.hv-gate.has-media .hv-gate__inner { position: relative; z-index: 1; }
+
+.hv-card__media {
+  position: absolute; inset: 0; z-index: 0;
+  background-size: cover; background-position: center;
+  opacity: 0; transition: opacity .35s ease;
+}
+.hv-card__media.has-media { opacity: .14; }
+.hv-card > *:not(.hv-card__media) { position: relative; z-index: 1; }
+
+.hv-world__media {
+  position: absolute; inset: 0; z-index: -1;
+  background-size: cover; background-position: center;
+  opacity: 0; transition: opacity .35s ease;
+}
+.hv-world__media.has-media { opacity: 1; }
+.hv-world.has-media::after { opacity: .18; }
+.hv-world.has-media { background-color: #0b141b; }
+.hv-world.has-media::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(7, 18, 26, .18) 0%, rgba(7, 18, 26, .62) 58%, rgba(7, 18, 26, .88) 100%);
+}
+
+.world-art.has-media { background-image: var(--art); background-size: cover; background-position: center; }
+.world-art.has-media .world-art__note { display: none; }
+
+.footer-note { color: var(--on-dark-muted); }

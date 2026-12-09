@@ -59,7 +59,7 @@ def nav(prefix, active=""):
 <header class="site-header">
   <div class="container site-header__bar">
     <a class="brand" href="{prefix}index.html" aria-label="HIVANU — صفحهٔ اصلی">
-      <img class="brand__logo logo-on-light" src="{prefix}assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="46">
+      <img class="brand__logo logo-on-light" data-media="logo_header" src="{prefix}assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="46">
       <img class="brand__logo logo-on-dark" src="{prefix}assets/brand/hivanu/logo-horizontal-white.png" alt="" height="46" aria-hidden="true">
     </a>
     <nav class="nav" aria-label="منوی اصلی">{links}</nav>
@@ -83,8 +83,8 @@ def footer(prefix):
     return f'''<footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand"><img class="brand__logo" src="{prefix}assets/brand/hivanu/logo-horizontal-white.png" alt="HIVANU" width="196" height="52"></div>
-      <p style="font-size:.88rem;max-width:34ch;color:#aab4bf">{esc(BRAND["intro"])}</p>
+      <div class="footer-brand"><img class="brand__logo" data-media="logo_footer" src="{prefix}assets/brand/hivanu/logo-horizontal-white.png" alt="HIVANU" width="196" height="52"></div>
+      <p class="footer-note" data-text="footer_note" style="font-size:.88rem;max-width:34ch;color:#aab4bf">{esc(BRAND["intro"])}</p>
       <p class="footer-social__label">ارتباط با هیوانو</p>
       <div class="footer-social">
         <a class="social-chip" href="tel:{esc(CONTACT["phone_tel"])}" dir="ltr">{esc(CONTACT["phone"])}</a>
@@ -140,6 +140,7 @@ def page(path, title, desc, body, prefix="", active="", extra_class="", scripts=
 {footer(prefix)}
 <script src="{prefix}assets/js/app.js" defer></script>
 <script src="{prefix}assets/js/hivanu.js" defer></script>
+<script src="{prefix}assets/js/hivanu-live.js" defer></script>
 {scripts}
 </body>
 </html>
@@ -152,6 +153,7 @@ def page(path, title, desc, body, prefix="", active="", extra_class="", scripts=
 def section_card(s, prefix=""):
     soon = "" if s["cta"] else '<span class="tag tag--warn">به‌زودی</span>'
     return f'''<a class="hv-card" style="--hv:{s["color"]}" href="{prefix}{s["slug"]}/">
+  <span class="hv-card__media" data-media="section_{s["slug"]}" aria-hidden="true"></span>
   <span class="hv-card__en">{esc(s["en"])}</span>
   <h3>{esc(s["fa"])}</h3>
   <p>{esc(s["tag"])}</p>
@@ -161,6 +163,7 @@ def section_card(s, prefix=""):
 
 def world_card(w, prefix=""):
     return f'''<a class="hv-world" style="--hv:{w["color"]}" href="{prefix}worlds/{w["slug"]}.html">
+  <span class="hv-world__media" data-media="world_{w["slug"]}" aria-hidden="true"></span>
   <span class="hv-world__badge">{esc(w["status"])}</span>
   <h3>{esc(w["fa"])}</h3>
   <p>{esc(w["tag"])}</p>
@@ -175,10 +178,11 @@ def build_gateway():
     body = f'''
 <section class="hv-gate">
   <div class="hv-gate__bg" aria-hidden="true"></div>
+  <div class="hv-gate__media" data-media="home_hero" aria-hidden="true"></div>
   <div class="container hv-gate__inner">
     <p class="hv-kicker">HIVANU · هیوانو</p>
-    <h1 class="hv-gate__title">{esc(BRAND["tagline"])}</h1>
-    <p class="hv-gate__lead">برای ۱۰ تا ۱۸ ساله‌ها و خانواده‌شان. اول بگو از کدام در وارد می‌شوی.</p>
+    <h1 class="hv-gate__title" data-text="home_title">{esc(BRAND["tagline"])}</h1>
+    <p class="hv-gate__lead" data-text="home_lead">برای ۱۰ تا ۱۸ ساله‌ها و خانواده‌شان. اول بگو از کدام در وارد می‌شوی.</p>
     <div class="hv-gate__roles" role="group" aria-label="انتخاب نقش">
       <button type="button" class="hv-role" data-role="teen">
         <strong>نوجوانم</strong><span>تماشا، بازی، یادگیری و کشف مسیر</span>
@@ -371,7 +375,7 @@ def world_page(w):
         <div class="hero__badges"><span class="chip">{esc(w["status"])}</span><span class="chip">گروه سنی {esc(w["age"])}</span></div>
         <div class="hero__actions">{links}</div>
       </div>
-      <div class="world-art" role="img" aria-label="جای تصویر رسمی دنیای {esc(w["fa"])}">
+      <div class="world-art" data-media="world_{w["slug"]}" role="img" aria-label="تصویر دنیای {esc(w["fa"])}">
         <span class="world-art__note">تصویر رسمی این دنیا به‌زودی</span>
       </div>
     </div>

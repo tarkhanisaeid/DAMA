@@ -61,7 +61,7 @@
     { key: "shop", title: "فروشگاه و سفارش‌ها", res: "shop", act: "read" },
     { key: "calls", title: "فراخوان و داوری", res: "call", act: "read" },
     { key: "orgs", title: "نمایندگان سازمان", res: "org", act: "read" },
-    { key: "media", title: "تصاویر و رسانه", res: "media", act: "read" },
+    { key: "media", title: "رسانه و صفحه‌ها", res: "media", act: "read" },
     { key: "branding", title: "رنگ زیست‌بوم‌ها", res: "brand", act: "read" },
     { key: "brands", title: "برندها و زبان", res: "brand", act: "read" },
     { key: "settings", title: "تنظیمات مدیر کل", res: "settings", act: "read" },
@@ -1135,102 +1135,212 @@
 
 
   /* ═══════════════════════ تصاویر و رسانه ═══════════════════════ */
-  async function mediaAdmin() {
-    var list = await api("/api/v1/admin/media");
-    var slots = await api("/api/v1/admin/media/slots");
-    var byKey = {};
-    list.forEach(function (x) { byKey[x.key] = x; });
-    var box = document.getElementById("panel-body");
-    var keys = Object.keys(slots);
-    box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">رسانه</span><h2>تصاویر سایت</h2></div></div>' +
-      '<p class="small muted">هر جایگاه را می‌توانید با آپلود فایل (تا ۷۰۰ کیلوبایت) یا با نشانی تصویر تغییر دهید. تغییر بلافاصله روی سایت اعمال می‌شود و با «بازنشانی» به تصویر پیش‌فرض برمی‌گردد.</p>' +
-      '<div class="media-grid">' + keys.map(function (k) {
-        var cur = byKey[k];
-        var src = cur ? cur.src : "";
-        return '<div class="panel-card media-slot" data-slot="' + k + '">' +
-          '<div class="media-slot__preview">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(slots[k]) + '" loading="lazy">' : '<span class="small muted">تصویر پیش‌فرض</span>') + "</div>" +
-          '<h3>' + esc(slots[k]) + "</h3>" +
-          '<p class="small muted ltr">' + esc(k) + (cur ? " · " + FA(cur.size ? Math.round(cur.size / 1024) : 0) + " KB" : "") + "</p>" +
-          (can("media", "write") ?
-            '<label class="btn btn--ghost btn--sm">انتخاب فایل<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" data-media-file hidden></label> ' +
-            '<button class="btn btn--ghost btn--sm" data-media-url="' + k + '">نشانی تصویر</button> ' +
-            (cur ? '<button class="btn btn--ghost btn--sm" data-media-reset="' + k + '">بازنشانی</button>' : "") : "") +
-          "</div>";
-      }).join("") + "</div>";
+  /* ═══════════════ رسانه و صفحه‌ها (مرحلهٔ ۳) ═══════════════ */
+  var SITE_STATE = { slots: [], library: [], dirty: [], last: null };
 
-    box.addEventListener("change", async function (e) {
-      var input = e.target.closest("input[data-media-file]");
-      if (!input || !input.files || !input.files[0]) return;
-      var slot = input.closest("[data-slot]").getAttribute("data-slot");
-      var file = input.files[0];
-      if (file.size > 700 * 1024) { toast("حجم فایل باید کمتر از ۷۰۰ کیلوبایت باشد", false); return; }
-      var reader = new FileReader();
-      reader.onload = async function () {
-        try {
-          await api("/api/v1/admin/media", { method: "POST", body: { key: slot, mime: file.type, data: reader.result } });
-          toast("تصویر به‌روز شد"); render();
-        } catch (ex) { toast(ex.message, false); }
-      };
-      reader.readAsDataURL(file);
+  function mediaCard(slot) {
+    var src = slot.draft_src || "";
+    var isText = slot.kind === "text";
+    if (isText) {
+      return '<div class="panel-card media-slot" data-slot="' + esc(slot.key) + '">' +
+        '<h3>' + esc(slot.fa) + '</h3>' +
+        '<label class="small">متن<textarea data-text-input rows="2" data-key="' + esc(slot.key) + '">' + esc(slot.draft) + '</textarea></label>' +
+        '<p class="small muted ltr">' + esc(slot.key) + '</p></div>';
+    }
+    return '<div class="panel-card media-slot" data-slot="' + esc(slot.key) + '">' +
+      '<div class="media-slot__preview">' +
+      (src ? '<img src="' + esc(src) + '" alt="' + esc(slot.fa) + '" loading="lazy">' : '<span class="small muted">بدون تصویر</span>') +
+      '</div>' +
+      '<h3>' + esc(slot.fa) + '</h3>' +
+      '<p class="small muted">' + esc(slot.hint || "") + ' <span class="ltr">' + esc(slot.key) + '</span></p>' +
+      '<div class="media-actions">' +
+      '<label class="btn btn--ghost btn--sm">آپلود<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" data-upload="' + esc(slot.key) + '" hidden></label>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-pick="' + esc(slot.key) + '">از کتابخانه</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-url="' + esc(slot.key) + '">نشانی</button>' +
+      (slot.draft ? '<button type="button" class="btn btn--ghost btn--sm" data-clear="' + esc(slot.key) + '">پاک‌کردن</button>' : "") +
+      '</div></div>';
+  }
+
+  function libCard(m) {
+    return '<div class="lib-item" data-lib="' + esc(m.id) + '">' +
+      '<img src="' + esc(m.src) + '" alt="' + esc(m.alt || m.title || "") + '" loading="lazy">' +
+      '<input data-lib-title value="' + esc(m.title || "") + '" placeholder="نام تصویر">' +
+      '<input data-lib-alt value="' + esc(m.alt || "") + '" placeholder="متن جایگزین (alt)">' +
+      '<div class="lib-row">' +
+      '<label>کانون X<input data-lib-fx type="number" min="0" max="1" step="0.05" value="' + esc(String(m.focal_x)) + '"></label>' +
+      '<label>کانون Y<input data-lib-fy type="number" min="0" max="1" step="0.05" value="' + esc(String(m.focal_y)) + '"></label>' +
+      '</div>' +
+      '<div class="lib-row">' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-lib-save>ذخیره</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-lib-del>حذف</button>' +
+      '<span class="small muted ltr">' + FA(Math.round((m.size || 0) / 1024)) + ' KB</span>' +
+      '</div></div>';
+  }
+
+  async function siteAdmin() {
+    var data = await api("/api/v1/admin/site");
+    SITE_STATE.slots = data.slots || [];
+    SITE_STATE.dirty = data.dirty || [];
+    SITE_STATE.last = data.last_release;
+    var lib = await api("/api/v1/admin/library").catch(function () { return []; });
+    SITE_STATE.library = lib || [];
+
+    var box = document.getElementById("panel-body");
+    var mediaSlots = SITE_STATE.slots.filter(function (x) { return x.kind === "media"; });
+    var textSlots = SITE_STATE.slots.filter(function (x) { return x.kind === "text"; });
+    var dirty = SITE_STATE.dirty.length;
+
+    box.innerHTML =
+      '<div class="sec-head"><div><span class="eyebrow">مدیریت سایت</span><h2>رسانه، متن و انتشار</h2></div>' +
+      '<div class="panel-actions">' +
+      (dirty ? '<span class="tag tag--warn">' + FA(dirty) + ' تغییر منتشرنشده</span>' : '<span class="tag tag--ok">همه‌چیز منتشر شده</span>') +
+      '<button type="button" class="btn btn--primary btn--sm" data-publish' + (dirty && can("content", "publish") ? "" : " disabled") + '>انتشار تغییرات</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-discard' + (dirty ? "" : " disabled") + '>دور ریختن پیش‌نویس</button>' +
+      '</div></div>' +
+      '<p class="small muted">تغییرها اول در پیش‌نویس ذخیره می‌شوند و تا زدن «انتشار تغییرات» روی سایت دیده نمی‌شوند.' +
+      (SITE_STATE.last ? ' آخرین انتشار: ' + esc(String(SITE_STATE.last.published_at).slice(0, 16).replace("T", " ")) : "") + '</p>' +
+
+      '<h3 style="margin-top:22px">تصاویر سایت</h3>' +
+      '<div class="media-grid">' + mediaSlots.map(mediaCard).join("") + '</div>' +
+
+      '<h3 style="margin-top:28px">متن‌های صفحه</h3>' +
+      '<form id="text-form" class="panel-card"><div class="form-grid">' +
+      textSlots.map(function (t) {
+        return '<label class="field--full">' + esc(t.fa) + '<textarea name="' + esc(t.key) + '" rows="2">' + esc(t.draft) + '</textarea>' +
+          '<span class="small muted ltr">' + esc(t.key) + '</span></label>';
+      }).join("") +
+      '</div><div class="panel-actions"><button type="submit" class="btn btn--primary btn--sm">ذخیرهٔ پیش‌نویس متن‌ها</button></div></form>' +
+
+      '<div class="sec-head" style="margin-top:30px"><div><span class="eyebrow">کتابخانه</span><h3>تصاویر آپلودشده</h3></div>' +
+      '<label class="btn btn--ghost btn--sm">افزودن تصویر<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" data-lib-upload hidden></label></div>' +
+      (SITE_STATE.library.length
+        ? '<div class="lib-grid">' + SITE_STATE.library.map(libCard).join("") + '</div>'
+        : '<p class="small muted">هنوز تصویری آپلود نشده است.</p>');
+
+    bindSiteEvents(box);
+  }
+
+  async function saveDraft(blocks) {
+    await api("/api/v1/admin/site", { method: "POST", body: { blocks: blocks } });
+  }
+
+  function readFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (file.size > 700 * 1024) return reject(new Error("حجم فایل باید کمتر از ۷۰۰ کیلوبایت باشد."));
+      var r = new FileReader();
+      r.onload = function () { resolve(r.result); };
+      r.onerror = function () { reject(new Error("خواندن فایل ناموفق بود.")); };
+      r.readAsDataURL(file);
     });
-    box.addEventListener("click", async function (e) {
-      var u = e.target.closest("[data-media-url]");
-      var r = e.target.closest("[data-media-reset]");
+  }
+
+  function pickFromLibrary(slotKey) {
+    var wrap = document.createElement("div");
+    wrap.className = "lib-picker";
+    wrap.innerHTML = '<div class="lib-picker__panel"><div class="sec-head"><h3>انتخاب تصویر</h3>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-close>بستن</button></div>' +
+      (SITE_STATE.library.length
+        ? '<div class="lib-grid">' + SITE_STATE.library.map(function (m) {
+            return '<button type="button" class="lib-pick" data-use="' + esc(m.id) + '"><img src="' + esc(m.src) + '" alt="" loading="lazy">' +
+              '<span>' + esc(m.title || "بدون نام") + '</span></button>';
+          }).join("") + '</div>'
+        : '<p class="muted">کتابخانه خالی است؛ اول تصویری آپلود کن.</p>') +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener("click", async function (e) {
+      if (e.target === wrap || e.target.closest("[data-close]")) { wrap.remove(); return; }
+      var use = e.target.closest("[data-use]");
+      if (!use) return;
       try {
-        if (u) {
-          var key = u.getAttribute("data-media-url");
-          var url = prompt("نشانی کامل تصویر (https://…):");
-          if (!url) return;
-          await api("/api/v1/admin/media", { method: "POST", body: { key: key, url: url } });
-          toast("نشانی ذخیره شد"); render();
-        }
-        if (r) {
-          if (!confirm("این جایگاه به تصویر پیش‌فرض برگردد؟")) return;
-          await api("/api/v1/admin/media/" + encodeURIComponent(r.getAttribute("data-media-reset")), { method: "DELETE" });
-          toast("بازنشانی شد"); render();
-        }
+        await saveDraft({ [slotKey]: "lib:" + use.getAttribute("data-use") });
+        toast("پیش‌نویس ذخیره شد"); wrap.remove(); render();
       } catch (ex) { toast(ex.message, false); }
     });
   }
 
-  /* ═══════════════════════ رنگ زیست‌بوم‌ها ═══════════════════════ */
-  async function brandingAdmin() {
-    var map = await api("/api/v1/branding");
-    var box = document.getElementById("panel-body");
-    var eco = map.ecosystems || {};
-    box.innerHTML = '<div class="sec-head"><div><span class="eyebrow">هویت بصری</span><h2>رنگ اختصاصی زیست‌بوم‌ها</h2></div></div>' +
-      '<p class="small muted">هر زیست‌بوم رنگ تأکید خودش را دارد. این رنگ روی عنوان، دکمه‌ها، نشانه‌ها و پس‌زمینهٔ ملایم صفحهٔ همان زیست‌بوم اعمال می‌شود.</p>' +
-      '<form class="panel-card" id="branding-form"><div class="branding-grid">' +
-      Object.keys(eco).map(function (k) {
-        var v = eco[k] || {};
-        return '<div class="branding-row"><strong>' + esc(ECO_FA[k] || k) + "</strong>" +
-          '<label>رنگ اصلی<input type="color" name="accent_' + k + '" value="' + esc(v.accent || "#FCC026") + '"></label>' +
-          '<label>رنگ ملایم<input type="color" name="soft_' + k + '" value="' + esc(v.soft || "#FDE3C2") + '"></label>' +
-          '<span class="branding-swatch" style="background:' + esc(v.accent || "#FCC026") + '"></span></div>';
-      }).join("") + "</div>" +
-      (can("brand", "write") ? '<div style="margin-top:16px"><button class="btn btn--primary" type="submit">ذخیرهٔ رنگ‌ها</button></div>' : "") +
-      '<p class="error" data-err role="alert"></p></form>';
-    var f = document.getElementById("branding-form");
-    if (f) f.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      var payload = { ecosystems: {} };
-      Object.keys(eco).forEach(function (k) {
-        payload.ecosystems[k] = { accent: f["accent_" + k].value, soft: f["soft_" + k].value };
-      });
+  function bindSiteEvents(box) {
+    box.querySelector("[data-publish]")?.addEventListener("click", async function () {
       try {
-        await api("/api/v1/admin/branding", { method: "POST", body: payload });
-        toast("رنگ‌ها ذخیره شد"); render();
-      } catch (ex) { f.querySelector("[data-err]").textContent = ex.message; }
+        var out = await api("/api/v1/admin/site/publish", { method: "POST", body: {} });
+        toast(out.published ? FA(out.published) + " تغییر منتشر شد" : "تغییری نبود"); render();
+      } catch (ex) { toast(ex.message, false); }
     });
-    box.addEventListener("input", function (e) {
-      var c = e.target.closest("input[type=color]"); if (!c) return;
-      var sw = c.closest(".branding-row").querySelector(".branding-swatch");
-      var acc = c.closest(".branding-row").querySelector("input[name^=accent_]");
-      if (sw && acc) sw.style.background = acc.value;
+    box.querySelector("[data-discard]")?.addEventListener("click", async function () {
+      if (!confirm("پیش‌نویس دور ریخته شود و به نسخهٔ منتشرشده برگردد؟")) return;
+      try { await api("/api/v1/admin/site/discard", { method: "POST", body: {} }); toast("پیش‌نویس دور ریخته شد"); render(); }
+      catch (ex) { toast(ex.message, false); }
+    });
+
+    box.addEventListener("change", async function (e) {
+      var up = e.target.closest("input[data-upload]");
+      var libUp = e.target.closest("input[data-lib-upload]");
+      try {
+        if (up && up.files && up.files[0]) {
+          var slotKey = up.getAttribute("data-upload");
+          var dataUrl = await readFile(up.files[0]);
+          var made = await api("/api/v1/admin/library", { method: "POST", body: {
+            title: up.files[0].name.replace(/\.[^.]+$/, ""), mime: up.files[0].type, data: dataUrl } });
+          await saveDraft({ [slotKey]: "lib:" + made.id });
+          toast("تصویر آپلود و در پیش‌نویس نشست"); render();
+        }
+        if (libUp && libUp.files && libUp.files[0]) {
+          var d = await readFile(libUp.files[0]);
+          await api("/api/v1/admin/library", { method: "POST", body: {
+            title: libUp.files[0].name.replace(/\.[^.]+$/, ""), mime: libUp.files[0].type, data: d } });
+          toast("تصویر به کتابخانه اضافه شد"); render();
+        }
+      } catch (ex) { toast(ex.message, false); }
+    });
+
+    box.addEventListener("click", async function (e) {
+      var pick = e.target.closest("[data-pick]");
+      var urlBtn = e.target.closest("[data-url]");
+      var clear = e.target.closest("[data-clear]");
+      var libSave = e.target.closest("[data-lib-save]");
+      var libDel = e.target.closest("[data-lib-del]");
+      try {
+        if (pick) return pickFromLibrary(pick.getAttribute("data-pick"));
+        if (urlBtn) {
+          var u = prompt("نشانی کامل تصویر (https://…):");
+          if (!u) return;
+          await saveDraft({ [urlBtn.getAttribute("data-url")]: u.trim() });
+          toast("پیش‌نویس ذخیره شد"); return render();
+        }
+        if (clear) {
+          await saveDraft({ [clear.getAttribute("data-clear")]: "" });
+          toast("جایگاه خالی شد"); return render();
+        }
+        if (libSave) {
+          var card = libSave.closest("[data-lib]");
+          var id = card.getAttribute("data-lib");
+          await api("/api/v1/admin/library/" + encodeURIComponent(id), { method: "PATCH", body: {
+            title: card.querySelector("[data-lib-title]").value,
+            alt: card.querySelector("[data-lib-alt]").value,
+            focal_x: Number(card.querySelector("[data-lib-fx]").value),
+            focal_y: Number(card.querySelector("[data-lib-fy]").value),
+          } });
+          toast("ذخیره شد"); return render();
+        }
+        if (libDel) {
+          var id2 = libDel.closest("[data-lib]").getAttribute("data-lib");
+          if (!confirm("این تصویر از کتابخانه حذف شود؟")) return;
+          await api("/api/v1/admin/library/" + encodeURIComponent(id2), { method: "DELETE" });
+          toast("حذف شد"); return render();
+        }
+      } catch (ex) { toast(ex.message, false); }
+    });
+
+    var form = box.querySelector("#text-form");
+    if (form) form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var blocks = {};
+      form.querySelectorAll("textarea[name]").forEach(function (t) { blocks[t.name] = t.value; });
+      try { await saveDraft(blocks); toast("پیش‌نویس متن‌ها ذخیره شد"); render(); }
+      catch (ex) { toast(ex.message, false); }
     });
   }
 
-  var RENDER = { dashboard: dashboard, users: users, events: events, registrations: registrations, settings: settings, faq: faq, legal: legal, audit: audit, news: newsAdmin, crm: crm, campaigns: campaigns, tickets: tickets, certificates: certificates, automation: automation, loyalty: loyalty, assistant: assistant, analysis: analysis, reports: reports, shop: shop, calls: callsAdmin, orgs: orgs, brands: brands, media: mediaAdmin, branding: brandingAdmin };
+  var RENDER = { dashboard: dashboard, users: users, events: events, registrations: registrations, settings: settings, faq: faq, legal: legal, audit: audit, news: newsAdmin, crm: crm, campaigns: campaigns, tickets: tickets, certificates: certificates, automation: automation, loyalty: loyalty, assistant: assistant, analysis: analysis, reports: reports, shop: shop, calls: callsAdmin, orgs: orgs, brands: brands, media: siteAdmin, branding: brandingAdmin };
 
   async function render() {
     if (!document.getElementById("panel-body")) shell();

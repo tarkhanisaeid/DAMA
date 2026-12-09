@@ -2513,3 +2513,248 @@ export async function guardianChildOverview(env, request, params) {
     note: "پاسخ خام و یادداشت خصوصی نوجوان نمایش داده نمی‌شود.",
   });
 }
+
+/* ═══════════════════════════ هیوانو: مدیریت سایت (مرحلهٔ ۳) ═══════════════════════════ */
+
+/**
+ * جایگاه‌های محتوای سایت. کلید هر جایگاه در HTML با data-media یا data-text
+ * می‌آید؛ مقدار منتشرشده از /api/v1/site خوانده می‌شود.
+ */
+export const SITE_SLOTS = {
+  home_hero: { kind: "media", fa: "بنر صفحهٔ خانه", hint: "۱۶:۹ — عریض" },
+  home_title: { kind: "text", fa: "تیتر صفحهٔ خانه", hint: "" },
+  home_lead: { kind: "text", fa: "متن زیر تیتر خانه", hint: "" },
+
+  logo_header: { kind: "media", fa: "لوگوی سربرگ", hint: "PNG با پس‌زمینهٔ شفاف" },
+  logo_footer: { kind: "media", fa: "لوگوی فوتر", hint: "نسخهٔ روشن" },
+
+  world_zero: { kind: "media", fa: "تصویر دنیای زیرو", hint: "۴:۳" },
+  world_gorgaran: { kind: "media", fa: "تصویر دنیای گرگران", hint: "۴:۳" },
+  world_ghazgolang: { kind: "media", fa: "تصویر دنیای غازگُلَنگ", hint: "۴:۳" },
+
+  section_hivanma: { kind: "media", fa: "تصویر هیوانما", hint: "۱۶:۹" },
+  section_hivazi: { kind: "media", fa: "تصویر هیوازی", hint: "۱۶:۹" },
+  section_hivabazaar: { kind: "media", fa: "تصویر هیوابازار", hint: "۱۶:۹" },
+  section_hivaro: { kind: "media", fa: "تصویر هیوارو", hint: "۱۶:۹" },
+  section_hivamooz: { kind: "media", fa: "تصویر هیواموز", hint: "۱۶:۹" },
+  section_hivava: { kind: "media", fa: "تصویر هیواوا", hint: "۱۶:۹" },
+
+  footer_note: { kind: "text", fa: "متن پایین فوتر", hint: "" },
+};
+
+const LIB_PREFIX = "lib:";
+const MEDIA_MAX_BYTES = 700 * 1024;
+const MEDIA_MIME = /^image\/(png|jpeg|webp|gif|svg\+xml)$/;
+
+function slotOf(key) {
+  return Object.prototype.hasOwnProperty.call(SITE_SLOTS, key) ? SITE_SLOTS[key] : null;
+}
+
+export function mediaSrcOf(value) {
+  const v = String(value || "").trim();
+  if (!v) return "";
+  if (v.startsWith(LIB_PREFIX)) return `/api/v1/media/library/${encodeURIComponent(v.slice(LIB_PREFIX.length))}`;
+  return v;
+}
+
+/** عمومی: فقط مقدار منتشرشده. اگر چیزی منتشر نشده باشد، آرایه‌های خالی. */
+export async function getSitePublic(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT key, kind, published_value FROM site_blocks WHERE published_value <> ''"
+  ).all();
+  const media = {};
+  const texts = {};
+  for (const r of results) {
+    if (r.kind === "media") media[r.key] = mediaSrcOf(r.published_value);
+    else texts[r.key] = r.published_value;
+  }
+  return ok({ media, texts });
+}
+
+/** پنل: جایگاه‌ها + پیش‌نویس + منتشرشده + وضعیت تغییر. */
+export async function getSiteAdmin(env, request) {
+  await guard(env, request, "media", "read");
+  const { results } = await env.DB.prepare("SELECT * FROM site_blocks").all();
+  const byKey = {};
+  for (const r of results) byKey[r.key] = r;
+
+  const slots = Object.entries(SITE_SLOTS).map(([key, def]) => {
+    const row = byKey[key];
+    return {
+      key, kind: def.kind, fa: def.fa, hint: def.hint,
+      draft: row ? row.draft_value : "",
+      published: row ? row.published_value : "",
+      draft_src: def.kind === "media" ? mediaSrcOf(row ? row.draft_value : "") : "",
+      published_src: def.kind === "media" ? mediaSrcOf(row ? row.published_value : "") : "",
+      dirty: Boolean(row) && row.draft_value !== row.published_value,
+      updated_at: row ? row.updated_at : null,
+    };
+  });
+
+  const last = await env.DB.prepare(
+    "SELECT published_at, blocks FROM site_releases ORDER BY published_at DESC LIMIT 1"
+  ).first();
+
+  return ok({
+    slots,
+    dirty: slots.filter((s) => s.dirty).map((s) => s.key),
+    last_release: last || null,
+    limits: { max_bytes: MEDIA_MAX_BYTES, mime: "png, jpeg, webp, gif, svg" },
+  });
+}
+
+/** پنل: ذخیرهٔ پیش‌نویس. هیچ‌چیز تا انتشار روی سایت دیده نمی‌شود. */
+export async function saveSiteDraft(env, request) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 64 * 1024);
+  const blocks = b.blocks && typeof b.blocks === "object" ? b.blocks : null;
+  if (!blocks) failValidation([["blocks", "فهرست تغییرها خالی است."]]);
+
+  const errs = [];
+  const rows = [];
+  for (const [key, raw] of Object.entries(blocks)) {
+    const def = slotOf(key);
+    if (!def) { errs.push([key, "جایگاه ناشناخته است."]); continue; }
+    const value = String(raw == null ? "" : raw).trim();
+    if (def.kind === "media" && value) {
+      if (value.startsWith(LIB_PREFIX)) {
+        const id = value.slice(LIB_PREFIX.length);
+        const found = await env.DB.prepare("SELECT id FROM media_library WHERE id = ?").bind(id).first();
+        if (!found) { errs.push([key, "تصویر انتخاب‌شده در کتابخانه نیست."]); continue; }
+      } else if (!isUrl(value)) {
+        errs.push([key, "نشانی تصویر باید با http یا https شروع شود."]);
+        continue;
+      }
+    }
+    if (def.kind === "text" && value.length > 600) {
+      errs.push([key, "متن حداکثر ۶۰۰ نویسه است."]);
+      continue;
+    }
+    rows.push([key, def.kind, value, now(), session.user.id]);
+  }
+  if (errs.length) failValidation(errs);
+
+  for (const r of rows) {
+    await env.DB.prepare(
+      `INSERT INTO site_blocks (key, kind, draft_value, published_value, updated_at, updated_by)
+       VALUES (?, ?, ?, '', ?, ?)
+       ON CONFLICT(key) DO UPDATE SET draft_value = excluded.draft_value,
+         updated_at = excluded.updated_at, updated_by = excluded.updated_by`
+    ).bind(...r).run();
+  }
+  await audit(env, session.user, "site.draft", "site_blocks", null, { keys: rows.map((r) => r[0]) });
+  return ok({ saved: rows.length });
+}
+
+/** پنل: انتشار پیش‌نویس روی سایت. */
+export async function publishSite(env, request) {
+  const session = await guard(env, request, "content", "publish");
+  requireCsrf(session, request);
+  const b = await readJson(request, 8 * 1024).catch(() => ({}));
+  const { results } = await env.DB.prepare(
+    "SELECT key FROM site_blocks WHERE draft_value <> published_value"
+  ).all();
+  if (!results.length) return ok({ published: 0, note: "تغییری برای انتشار نبود." });
+
+  await env.DB.prepare(
+    "UPDATE site_blocks SET published_value = draft_value, updated_at = ? WHERE draft_value <> published_value"
+  ).bind(now()).run();
+  await env.DB.prepare(
+    "INSERT INTO site_releases (id, blocks, published_by, published_at, note) VALUES (?, ?, ?, ?, ?)"
+  ).bind(randomToken(12), results.length, session.user.id, now(), String(b.note || "")).run();
+  await audit(env, session.user, "site.publish", "site_blocks", null, { count: results.length });
+  return ok({ published: results.length });
+}
+
+/** پنل: دور ریختن پیش‌نویس و بازگشت به نسخهٔ منتشرشده. */
+export async function discardSiteDraft(env, request) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  await env.DB.prepare(
+    "UPDATE site_blocks SET draft_value = published_value WHERE draft_value <> published_value"
+  ).run();
+  await audit(env, session.user, "site.discard", "site_blocks", null, null);
+  return ok({ discarded: true });
+}
+
+/* ─────────────── کتابخانهٔ رسانه ─────────────── */
+
+export async function listLibrary(env, request) {
+  await guard(env, request, "media", "read");
+  const { results } = await env.DB.prepare(
+    "SELECT id, title, alt, mime, url, size, focal_x, focal_y, tags, created_at, updated_at FROM media_library ORDER BY created_at DESC LIMIT 200"
+  ).all();
+  return ok(results.map((r) => ({ ...r, src: r.url || `/api/v1/media/library/${encodeURIComponent(r.id)}` })));
+}
+
+export async function uploadLibrary(env, request) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 1000 * 1024);
+  const mime = String(b.mime || "").toLowerCase();
+  if (!MEDIA_MIME.test(mime)) failValidation([["mime", "فقط تصویر PNG، JPEG، WebP، GIF یا SVG مجاز است."]]);
+  const data = String(b.data || "").replace(/^data:[^;]+;base64,/, "");
+  if (!data) failValidation([["data", "فایل تصویر خالی است."]]);
+  const bytes = Math.floor((data.length * 3) / 4);
+  if (bytes > MEDIA_MAX_BYTES) failValidation([["data", "حجم تصویر باید کمتر از ۷۰۰ کیلوبایت باشد."]]);
+
+  const id = randomToken(10);
+  await env.DB.prepare(
+    `INSERT INTO media_library (id, title, alt, mime, data, url, size, focal_x, focal_y, tags, created_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, '', ?, 0.5, 0.5, ?, ?, ?, ?)`
+  ).bind(id, String(b.title || "").trim().slice(0, 120), String(b.alt || "").trim().slice(0, 200),
+         mime, data, bytes, String(b.tags || "").trim().slice(0, 200), session.user.id, now(), now()).run();
+  await audit(env, session.user, "library.upload", id, null, { mime, size: bytes });
+  return ok({ id, src: `/api/v1/media/library/${encodeURIComponent(id)}`, size: bytes });
+}
+
+export async function updateLibrary(env, request, params) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  const row = await env.DB.prepare("SELECT * FROM media_library WHERE id = ?").bind(params.id).first();
+  if (!row) return fail("تصویر پیدا نشد.", 404, "not_found");
+  const b = await readJson(request, 16 * 1024);
+  const clamp = (v) => Math.min(1, Math.max(0, Number(v)));
+  await env.DB.prepare(
+    "UPDATE media_library SET title = ?, alt = ?, focal_x = ?, focal_y = ?, tags = ?, updated_at = ? WHERE id = ?"
+  ).bind(
+    b.title === undefined ? row.title : String(b.title).trim().slice(0, 120),
+    b.alt === undefined ? row.alt : String(b.alt).trim().slice(0, 200),
+    b.focal_x === undefined ? row.focal_x : clamp(b.focal_x),
+    b.focal_y === undefined ? row.focal_y : clamp(b.focal_y),
+    b.tags === undefined ? row.tags : String(b.tags).trim().slice(0, 200),
+    now(), params.id
+  ).run();
+  await audit(env, session.user, "library.update", params.id, null, null);
+  return ok({ updated: true });
+}
+
+export async function deleteLibrary(env, request, params) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  const used = await env.DB.prepare(
+    "SELECT key FROM site_blocks WHERE draft_value = ? OR published_value = ?"
+  ).bind(LIB_PREFIX + params.id, LIB_PREFIX + params.id).all();
+  if (used.results.length) {
+    return fail("این تصویر در جایگاه‌های سایت استفاده شده است؛ اول جایگاه را عوض کنید.", 409, "in_use");
+  }
+  await env.DB.prepare("DELETE FROM media_library WHERE id = ?").bind(params.id).run();
+  await audit(env, session.user, "library.delete", params.id, null, null);
+  return ok({ deleted: true });
+}
+
+/** عمومی: فایل تصویر کتابخانه. */
+export async function getLibraryFile(env, params) {
+  const row = await env.DB.prepare("SELECT mime, data, url FROM media_library WHERE id = ?").bind(params.id).first();
+  if (!row) return fail("تصویر پیدا نشد.", 404, "not_found");
+  if (row.url) return redirect(row.url);
+  const bin = Uint8Array.from(atob(row.data || ""), (c) => c.charCodeAt(0));
+  return new Response(bin, {
+    headers: {
+      "Content-Type": row.mime || "application/octet-stream",
+      "Cache-Control": "public, max-age=3600, must-revalidate",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
