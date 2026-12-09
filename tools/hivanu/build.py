@@ -208,9 +208,9 @@ def build_gateway():
     body = f'''
 <section class="home-hero" data-section="hero">
   <picture class="home-hero__bg">
-    <source media="(max-width: 640px)" srcset="assets/media/home-hero-900.webp" type="image/webp">
-    <source media="(max-width: 1280px)" srcset="assets/media/home-hero-1280.webp" type="image/webp">
-    <img data-media="home_hero" src="assets/media/home-hero-1920.webp" alt="" aria-hidden="true" loading="eager" fetchpriority="high">
+    <source media="(max-width: 640px)" srcset="assets/media/home-hero-760.webp" type="image/webp">
+    <source media="(max-width: 1200px)" srcset="assets/media/home-hero-1100.webp" type="image/webp">
+    <img data-media="home_hero" src="assets/media/home-hero-1400.webp" alt="" aria-hidden="true" loading="eager" fetchpriority="high">
   </picture>
   <div class="home-hero__veil" aria-hidden="true"></div>
   <div class="container home-hero__inner">
@@ -739,9 +739,11 @@ def annotate_site():
                 "key": e["key"], "page": e["page"], "tag": e["tag"],
                 "kind": e["kind"], "default": e["text"],
             })
+    # ساختار فشرده: [کلید, متن پیش‌فرض] — صفحه و تگ از خود کلید درمی‌آید.
+    rows = [[e["key"], e.get("default", "")] for e in
+            sorted(manifest.values(), key=lambda x: (x["page"], x["key"]))]
     (SITE / "content-manifest.json").write_text(
-        _json.dumps({"version": 1, "entries": sorted(manifest.values(), key=lambda x: (x["page"], x["key"]))},
-                    ensure_ascii=False, indent=1),
+        _json.dumps({"version": 2, "rows": rows}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
     return len(manifest)
 

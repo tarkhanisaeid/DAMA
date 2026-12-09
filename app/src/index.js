@@ -169,6 +169,8 @@ function shell(title, bodyClass, script = "/panel/app.js") {
 <body class="${bodyClass}" data-prefix="../">
 <main id="main"></main>
 <script src="${script}" defer></script>
+<script src="/panel/app-modules.js" defer></script>
+<script src="/panel/app-cms.js" defer></script>
 </body></html>`;
 }
 

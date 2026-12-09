@@ -60,9 +60,10 @@ class _Collector(HTMLParser):
         attr_names = {k for k, _ in attrs}
 
         existing_media = next((v for k, v in attrs if k == "data-media"), None)
-        if tag == "img" and existing_media:
+        # قلاب تصویر روی هر عنصری (img یا span پس‌زمینه) در manifest ثبت می‌شود.
+        if existing_media:
             self.entries.append({
-                "key": existing_media, "page": self._scope(), "tag": "img",
+                "key": existing_media, "page": self._scope(), "tag": tag,
                 "kind": "media", "text": dict(attrs).get("src") or "",
             })
 

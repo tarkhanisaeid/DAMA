@@ -150,7 +150,9 @@ test("هر کلاس استفاده‌شده در صفحات عمومی در CSS 
 
 test("هر قلاب متن در صفحه‌ها در manifest هست و هر کلید manifest قلاب دارد", () => {
   const manifest = JSON.parse(readFileSync(path.join(SITE, "content-manifest.json"), "utf8"));
-  const byKey = new Map(manifest.entries.map((e) => [e.key, e]));
+  // ساختار فشرده: rows = [[کلید, متن], ...]
+  const rows = manifest.rows.map(([key, text]) => ({ key, text }));
+  const byKey = new Map(rows.map((e) => [e.key, e]));
 
   const hooks = { text: new Set(), media: new Set() };
   for (const file of walk(SITE).filter((f) => f.endsWith(".html"))) {
@@ -159,21 +161,24 @@ test("هر قلاب متن در صفحه‌ها در manifest هست و هر ک�
     for (const m of html.matchAll(/data-media="([^"]+)"/g)) hooks.media.add(m[1]);
   }
 
-  const missingHook = manifest.entries.filter((e) => e.kind === "text" && !hooks.text.has(e.key)).map((e) => e.key);
+  // کلید یا قلاب متن دارد یا قلاب تصویر؛ یکی کافی است.
+  const missingHook = rows
+    .filter((e) => !hooks.text.has(e.key) && !hooks.media.has(e.key))
+    .map((e) => e.key);
   assert.deepEqual(missingHook, [], "این کلیدها در HTML قلاب ندارند");
 
-  const notInManifest = [...hooks.text].filter((k) => !byKey.has(k));
+  const notInManifest = [...hooks.text, ...hooks.media].filter((k) => !byKey.has(k));
   assert.deepEqual(notInManifest, [], "این قلاب‌ها در manifest نیستند");
 
-  assert.ok(manifest.entries.length > 500, "تعداد متن‌های قابل ویرایش کمتر از انتظار است");
-  assert.ok(manifest.entries.some((e) => e.page === "global"), "متن‌های مشترک سربرگ و فوتر علامت نخورده‌اند");
+  assert.ok(rows.length > 500, "تعداد متن‌های قابل ویرایش کمتر از انتظار است");
+  assert.ok(rows.some((e) => e.key.startsWith("global:")), "متن‌های مشترک سربرگ و فوتر علامت نخورده‌اند");
 });
 
 test("کلید هر متن از متن ساخته نمی‌شود تا ویرایش، کلید را نشکند", () => {
   const manifest = JSON.parse(readFileSync(path.join(SITE, "content-manifest.json"), "utf8"));
-  for (const e of manifest.entries) {
+  for (const [key] of manifest.rows) {
     // کلیدهای خودکار: مسیر:تگ:شماره — کلیدهای دستی قدیمی: نام ساده با زیرخط
-    assert.match(e.key, /^([a-z0-9/-]+:(global|h[1-4]|p|li|a|span|button|td|th|strong|small|label|img):\d+|[a-z0-9_]+)$/, e.key);
+    assert.match(key, /^([a-z0-9/-]+:(global|h[1-4]|p|li|a|span|button|td|th|strong|small|label|img):\d+|[a-z0-9_]+)$/, key);
   }
 });
 
@@ -199,4 +204,27 @@ test("اسکریپت اتصال، ترتیب بخش‌ها و حالت پیش‌
   assert.ok(js.includes("draft=1"));
   assert.ok(js.includes("api/v1/admin/site/draft"));
   assert.ok(js.includes("draft-bar"));
+});
+
+test("هیچ فایل عمومی از سقف حجم عبور نمی‌کند", () => {
+  // فایل‌های بزرگ‌تر از این حد در مسیرهای ضعیف ناقص منتقل می‌شوند و
+  // اسکریپت پنل یا تصویر صفحه را از کار می‌اندازند.
+  const LIMIT = 60 * 1024;
+  const big = [];
+  for (const f of walk(SITE)) {
+    const size = statSync(f).size;
+    if (size > LIMIT) big.push(`${path.relative(SITE, f)} — ${Math.round(size / 1024)}KB`);
+  }
+  assert.deepEqual(big, [], "این فایل‌ها از سقف حجم گذشته‌اند");
+});
+
+test("اسکریپت پنل به سه فایل زیر سقف تقسیم شده و هر سه بار می‌شوند", () => {
+  for (const name of ["app.js", "app-modules.js", "app-cms.js"]) {
+    const f = path.join(SITE, "panel", name);
+    assert.ok(statSync(f).size < 60 * 1024, `${name} بزرگ‌تر از سقف است`);
+  }
+  const shell = readFileSync(path.resolve("app/src/index.js"), "utf8");
+  for (const name of ["app.js", "app-modules.js", "app-cms.js"]) {
+    assert.ok(shell.includes(`/panel/${name}`), `${name} در shell بارگذاری نمی‌شود`);
+  }
 });

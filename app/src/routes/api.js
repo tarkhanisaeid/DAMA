@@ -2567,7 +2567,13 @@ async function loadManifest(env) {
     const res = await env.ASSETS.fetch(new Request("https://assets.local/content-manifest.json"));
     if (res.ok) {
       const json = await res.json();
-      for (const e of json.entries || []) map.set(e.key, e);
+      const rows = json.rows || [];
+      for (const [key, text] of rows) {
+        const parts = String(key).split(":");
+        const tag = parts.length >= 2 ? parts[parts.length - 2] : "";
+        const page = parts.length >= 3 ? parts.slice(0, -2).join(":") : "site";
+        map.set(key, { key, page, tag, kind: tag === "img" ? "media" : "text", default: text });
+      }
       loaded = map.size > 0;
     }
   } catch { /* بدون manifest: فقط جایگاه‌های ثابت */ }
