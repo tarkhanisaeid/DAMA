@@ -587,3 +587,103 @@ textarea { min-height: 96px; resize: vertical; }
 .world-art.has-media .world-art__note { display: none; }
 
 .footer-note { color: var(--on-dark-muted); }
+
+/* ============================================================================
+   صفحهٔ اصلی — تجربه، نه کاتالوگ
+   ========================================================================== */
+.home-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; align-items: end;
+  min-height: min(88vh, 760px);
+  color: #fff;
+  background: #0b2a33;
+}
+.home-hero__bg { position: absolute; inset: 0; z-index: -1; margin: 0; }
+.home-hero__bg img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 42%;
+}
+.home-hero__veil {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(6, 20, 27, .10) 0%, rgba(6, 20, 27, .24) 42%, rgba(6, 20, 27, .82) 82%, rgba(6, 20, 27, .94) 100%),
+    linear-gradient(90deg, rgba(6, 20, 27, .62) 0%, rgba(6, 20, 27, .12) 58%, transparent 100%);
+}
+.home-hero__inner { position: relative; padding-block: clamp(52px, 9vw, 104px) clamp(34px, 5vw, 58px); max-width: 760px; }
+.home-hero .hv-kicker { background: rgba(255, 255, 255, .18); color: #fff; backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); }
+.home-hero__title {
+  color: #fff; text-wrap: balance;
+  font-size: clamp(2.2rem, 5.6vw, 4.2rem);
+  line-height: 1.1; letter-spacing: -.025em;
+  text-shadow: 0 2px 26px rgba(0, 0, 0, .28);
+}
+.home-hero__lead {
+  color: rgba(255, 255, 255, .93); font-size: clamp(1rem, 1.6vw, 1.2rem);
+  max-width: 46ch; margin-top: 6px;
+}
+.home-hero__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.home-hero__note { margin-top: 20px; font-size: .82rem; color: rgba(255,255,255,.72); }
+.btn--lg { min-height: 52px; padding: 12px 26px; font-size: 1rem; }
+.home-hero .btn--ghost { color: #fff; border-color: rgba(255,255,255,.45); background: rgba(255,255,255,.06); }
+.home-hero .btn--ghost:hover { background: rgba(255,255,255,.16); border-color: #fff; color: #fff; }
+
+.section--tight { padding-block: clamp(34px, 4.6vw, 56px); }
+
+/* چهار در اصلی */
+.hv-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.hv-door {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  padding: 22px 20px; border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.hv-door::before {
+  content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px;
+  background: var(--hv, var(--brand));
+}
+.hv-door:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--hv, var(--brand)) 40%, var(--line)); }
+.hv-door__icon {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; flex: none;
+  border-radius: 14px; color: var(--hv, var(--brand));
+  background: color-mix(in srgb, var(--hv, var(--brand)) 12%, transparent);
+}
+.hv-door__title { font-weight: 700; font-size: 1.05rem; }
+.hv-door__sub { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+.hv-door__go { color: var(--hv, var(--brand)); font-size: 1.05rem; margin-top: 2px; }
+
+/* نوار والدین */
+.hv-parent-band {
+  display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(22px, 4vw, 46px);
+  align-items: center; padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--radius-xl); border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 130% at 100% 0%, color-mix(in srgb, var(--brand) 14%, transparent), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow);
+}
+.hv-parent-band h2 { margin-bottom: .5em; }
+.hv-parent-band p { color: var(--ink-soft); max-width: 52ch; }
+.hv-parent-band__art { display: grid; gap: 8px; }
+.hv-parent-band__art span {
+  padding: 11px 16px; border-radius: 999px; font-size: .86rem; font-weight: 600;
+  background: var(--brand-soft); color: var(--brand-deep);
+}
+.hv-parent-band__art span:nth-child(2) { background: var(--surface-2); color: var(--ink-soft); }
+.hv-parent-band__art span:nth-child(3) { background: var(--warn-bg); color: var(--warn); }
+.hv-parent-band__art span:nth-child(4) { background: var(--ok-bg); color: var(--ok); }
+
+/* دروازهٔ شخصی‌سازی در پایین خانه */
+.home-hero + .section .hv-gate { position: relative; }
+.section .hv-gate { padding-block: 4px; }
+.section .hv-gate .hv-gate__inner { max-width: 780px; }
+.section .hv-gate .hv-role { box-shadow: var(--shadow); }
+
+@media (max-width: 1080px) {
+  .hv-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hv-parent-band { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .home-hero { min-height: 78vh; }
+  .home-hero__bg img { object-position: center 38%; }
+  .hv-doors { grid-template-columns: 1fr; }
+  .home-hero__actions .btn { width: 100%; }
+}

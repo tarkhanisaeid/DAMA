@@ -36,32 +36,128 @@
   </nav>
 </header>
 <main id="main">
-<section class="hv-gate">
-  <div class="hv-gate__bg" aria-hidden="true"></div>
-  <div class="hv-gate__media" data-media="home_hero" aria-hidden="true"></div>
-  <div class="container hv-gate__inner">
+<section class="home-hero">
+  <picture class="home-hero__bg">
+    <source media="(max-width: 640px)" srcset="assets/media/home-hero-900.webp" type="image/webp">
+    <source media="(max-width: 1280px)" srcset="assets/media/home-hero-1280.webp" type="image/webp">
+    <img data-media="home_hero" src="assets/media/home-hero-1920.webp" alt="" aria-hidden="true" loading="eager" fetchpriority="high">
+  </picture>
+  <div class="home-hero__veil" aria-hidden="true"></div>
+  <div class="container home-hero__inner">
     <p class="hv-kicker">HIVANU · هیوانو</p>
-    <h1 class="hv-gate__title" data-text="home_title">دنیایت را انتخاب کن، داستانت را بساز</h1>
-    <p class="hv-gate__lead" data-text="home_lead">برای ۱۰ تا ۱۸ ساله‌ها و خانواده‌شان. اول بگو از کدام در وارد می‌شوی.</p>
-    <div class="hv-gate__roles" role="group" aria-label="انتخاب نقش">
-      <button type="button" class="hv-role" data-role="teen">
-        <strong>نوجوانم</strong><span>تماشا، بازی، یادگیری و کشف مسیر</span>
-      </button>
-      <button type="button" class="hv-role" data-role="parent">
-        <strong>والد هستم</strong><span>گزارش، اجازه‌ها و همراهی</span>
-      </button>
+    <h1 class="home-hero__title" data-text="home_title">دنیایت را انتخاب کن، داستانت را بساز</h1>
+    <p class="home-hero__lead" data-text="home_lead">دنیای کشف، بازی و ساختن برای ۱۰ تا ۱۸ ساله‌ها و خانواده‌شان.</p>
+    <div class="home-hero__actions">
+      <a class="btn btn--accent btn--lg" href="account/">شروع ماجراجویی</a>
+      <a class="btn btn--ghost btn--lg" href="hivava/">ورود والدین</a>
     </div>
-    <div class="hv-agebox" data-agebox hidden>
-      <p>چند سالته؟ <span class="small muted">(برای والد: سن فرزند)</span></p>
-      <div class="hv-agebox__list"><button type="button" class="hv-age" data-age="۱۰–۱۲">۱۰–۱۲</button><button type="button" class="hv-age" data-age="۱۳–۱۵">۱۳–۱۵</button><button type="button" class="hv-age" data-age="۱۶–۱۸">۱۶–۱۸</button></div>
-    </div>
-    <div class="hv-result" data-gate-result hidden></div>
-    <p class="hv-gate__note">یک حساب برای همهٔ بخش‌ها؛ بدون رتبه‌بندی و بدون حکم استعداد.</p>
+    <p class="home-hero__note">یک حساب برای همهٔ بخش‌ها · بدون رتبه‌بندی · بدون حکم استعداد</p>
   </div>
 </section>
+
+<section class="section section--tight"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">از کجا شروع کنیم</span><h2>دوست داری امروز چه کار کنی؟</h2></div></div>
+  <div class="hv-doors"><a class="hv-door" style="--hv:#2f6f9e" href="hivanma/">
+  <span class="hv-door__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="12" rx="2"/><path d="M2 8l3-4h14l3 4"/><path d="M7 8v12M12 8v12M17 8v12"/></svg></span>
+  <span class="hv-door__title">تماشا کن</span>
+  <span class="hv-door__sub">فیلم، انیمیشن و قصه</span>
+  <span class="hv-door__go" aria-hidden="true">←</span>
+</a><a class="hv-door" style="--hv:#6b5aa8" href="hivazi/">
+  <span class="hv-door__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="16" cy="10" r="1.4"/><circle cx="18.5" cy="12.5" r="1.4"/><path d="M7.5 6h9a4 4 0 0 1 0 8h-9a3 3 0 0 1-3-3V9a3 3 0 0 0 3-3z"/></svg></span>
+  <span class="hv-door__title">بازی کن</span>
+  <span class="hv-door__sub">بازی، چالش و مأموریت</span>
+  <span class="hv-door__go" aria-hidden="true">←</span>
+</a><a class="hv-door" style="--hv:#1f8a72" href="hivaro/">
+  <span class="hv-door__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 9 15.5l-2-2 6.5-7z"/></svg></span>
+  <span class="hv-door__title">خودت را کشف کن</span>
+  <span class="hv-door__sub">علاقه، توانایی و مسیر</span>
+  <span class="hv-door__go" aria-hidden="true">←</span>
+</a><a class="hv-door" style="--hv:#2aa1a2" href="hivamooz/">
+  <span class="hv-door__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M17.5 6.5 15 9M9 15l-2.5 2.5"/></svg></span>
+  <span class="hv-door__title">یاد بگیر</span>
+  <span class="hv-door__sub">کارگاه، کلاس و رویداد</span>
+  <span class="hv-door__go" aria-hidden="true">←</span>
+</a></div>
+</div></section>
+
 <section class="section"><div class="container">
-  <div class="sec-head"><div><span class="eyebrow">بخش‌ها</span><h2>از کدام بخش شروع می‌کنی؟</h2></div>
-    <a class="link-arrow" href="hivanu/">هیوانو چیست</a></div>
+  <div class="sec-head"><div><span class="eyebrow">دنیاها</span><h2>دنیاهای هیوانو</h2></div>
+    <a class="link-arrow" href="worlds/">همهٔ دنیاها</a></div>
+  <div class="hv-worlds"><a class="hv-world" style="--hv:#0d5c66" href="worlds/zero.html">
+  <span class="hv-world__media" data-media="world_zero" aria-hidden="true"></span>
+  <span class="hv-world__badge">داخلی و پرچم‌دار</span>
+  <h3>زیرو</h3>
+  <p>شهر زباله‌ها، پایداری و دشمن BIGMO</p>
+  <span class="hv-world__age">۷–۱۲</span>
+</a><a class="hv-world" style="--hv:#4b2260" href="worlds/gorgaran.html">
+  <span class="hv-world__media" data-media="world_gorgaran" aria-hidden="true"></span>
+  <span class="hv-world__badge">با عنوان همکاری یا لایسنس</span>
+  <h3>گرگران</h3>
+  <p>فولکلور ایرانی، گرگ‌ها و بزها</p>
+  <span class="hv-world__age">به‌زودی</span>
+</a><a class="hv-world" style="--hv:#6a430c" href="worlds/ghazgolang.html">
+  <span class="hv-world__media" data-media="world_ghazgolang" aria-hidden="true"></span>
+  <span class="hv-world__badge">در حال آماده‌سازی</span>
+  <h3>غازگُلَنگ</h3>
+  <p>غاز سرآشپز و آیتم‌های کوتاه طنز</p>
+  <span class="hv-world__age">به‌زودی</span>
+</a></div>
+</div></section>
+
+<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">هیواموز</span><h2>کارگاه‌های پیش‌رو</h2></div>
+    <a class="link-arrow" href="hivamooz/programs/">همهٔ برنامه‌ها</a></div>
+  <div class="hv-programs"><article class="hv-program">
+  <div class="hv-program__top"><span class="tag">مجسمه</span><span class="tag tag--warn">تاریخ جدید به‌زودی</span></div>
+  <h3>از خمیر تا شخصیت</h3>
+  <p>ساخت شخصیت با خمیر و متریال دست‌ساز؛ تمرین مشاهده، فرم و بیان.</p>
+  <dl class="hv-meta">
+    <div><dt>گروه سنی</dt><dd>۱۰–۱۵</dd></div>
+    <div><dt>مدت</dt><dd>۴ ساعت</dd></div>
+    <div><dt>برگزاری</dt><dd>حضوری — کافه فیکا</dd></div>
+  </dl>
+  <div class="hv-program__foot"><span class="small muted">قیمت و تاریخ پس از تأیید اعلام می‌شود.</span></div>
+</article><article class="hv-program">
+  <div class="hv-program__top"><span class="tag">عکاسی</span><span class="tag tag--warn">تاریخ جدید به‌زودی</span></div>
+  <h3>از قاب تا قصه</h3>
+  <p>از گرفتن قاب تا ساختن قصه با چند عکس؛ تمرین نگاه و روایت تصویری.</p>
+  <dl class="hv-meta">
+    <div><dt>گروه سنی</dt><dd>۱۰–۱۵</dd></div>
+    <div><dt>مدت</dt><dd>دو جلسهٔ ۳ ساعته</dd></div>
+    <div><dt>برگزاری</dt><dd>حضوری — کافه فیکا</dd></div>
+  </dl>
+  <div class="hv-program__foot"><span class="small muted">قیمت و تاریخ پس از تأیید اعلام می‌شود.</span></div>
+</article><article class="hv-program">
+  <div class="hv-program__top"><span class="tag">قصه‌گویی</span><span class="tag tag--warn">تاریخ جدید به‌زودی</span></div>
+  <h3>قصه در فیکا</h3>
+  <p>قصه‌گویی و بازی روایت برای گروه سنی کوچک‌تر.</p>
+  <dl class="hv-meta">
+    <div><dt>گروه سنی</dt><dd>۷–۱۰</dd></div>
+    <div><dt>مدت</dt><dd>۷۵–۹۰ دقیقه</dd></div>
+    <div><dt>برگزاری</dt><dd>حضوری — کافه فیکا</dd></div>
+  </dl>
+  <div class="hv-program__foot"><span class="small muted">قیمت و تاریخ پس از تأیید اعلام می‌شود.</span></div>
+</article></div>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="hv-parent-band">
+    <div>
+      <span class="eyebrow">هیواوا</span>
+      <h2>همراه فرزندت باش، نه ناظر پاسخ‌هایش</h2>
+      <p>والد گزارش فعالیت و رضایت‌ها را می‌بیند، نه پاسخ خام و یادداشت خصوصی نوجوان. سه رضایت جدا و هر کدام قابل لغو.</p>
+      <div class="hero__actions"><a class="btn btn--primary" href="hivava/">بخش والدین</a>
+        <a class="btn btn--ghost" href="hivanu/">هیوانو چیست</a></div>
+    </div>
+    <div class="hv-parent-band__art" aria-hidden="true">
+      <span>گزارش رشد</span><span>سه رضایت جدا</span><span>بدون رتبه‌بندی</span><span>ارتباط امن</span>
+    </div>
+  </div>
+</div></section>
+
+<section class="section section--alt"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">بخش‌ها</span><h2>یک اکوسیستم، چند در</h2></div>
+    <a class="link-arrow" href="hivanu/">قواعد هیوانو</a></div>
   <div class="hv-grid"><a class="hv-card" style="--hv:#2aa1a2" href="hivanma/">
   <span class="hv-card__media" data-media="section_hivanma" aria-hidden="true"></span>
   <span class="hv-card__en">HIVANMA</span>
@@ -100,28 +196,29 @@
   <div class="hv-card__foot"><span class="tag tag--warn">به‌زودی</span><span class="hv-arrow" aria-hidden="true">←</span></div>
 </a></div>
 </div></section>
-<section class="section section--alt"><div class="container">
-  <div class="sec-head"><div><span class="eyebrow">دنیاها</span><h2>دروازهٔ دنیاهای داستانی</h2></div>
-    <a class="link-arrow" href="worlds/">همهٔ دنیاها</a></div>
-  <div class="hv-worlds"><a class="hv-world" style="--hv:#0d5c66" href="worlds/zero.html">
-  <span class="hv-world__media" data-media="world_zero" aria-hidden="true"></span>
-  <span class="hv-world__badge">داخلی و پرچم‌دار</span>
-  <h3>زیرو</h3>
-  <p>شهر زباله‌ها، پایداری و دشمن BIGMO</p>
-  <span class="hv-world__age">۷–۱۲</span>
-</a><a class="hv-world" style="--hv:#4b2260" href="worlds/gorgaran.html">
-  <span class="hv-world__media" data-media="world_gorgaran" aria-hidden="true"></span>
-  <span class="hv-world__badge">با عنوان همکاری یا لایسنس</span>
-  <h3>گرگران</h3>
-  <p>فولکلور ایرانی، گرگ‌ها و بزها</p>
-  <span class="hv-world__age">به‌زودی</span>
-</a><a class="hv-world" style="--hv:#6a430c" href="worlds/ghazgolang.html">
-  <span class="hv-world__media" data-media="world_ghazgolang" aria-hidden="true"></span>
-  <span class="hv-world__badge">در حال آماده‌سازی</span>
-  <h3>غازگُلَنگ</h3>
-  <p>غاز سرآشپز و آیتم‌های کوتاه طنز</p>
-  <span class="hv-world__age">به‌زودی</span>
-</a></div>
+
+<section class="section"><div class="container">
+  <div class="hv-gate">
+    <div class="hv-gate__inner">
+      <p class="hv-kicker">شخصی‌سازی</p>
+      <h2 class="hv-gate__title">از کدام در وارد می‌شوی؟</h2>
+      <p class="hv-gate__lead">با یک انتخاب، سه پیشنهاد متناسب با نقش و سن می‌بینی. هیچ داده‌ای ذخیره نمی‌شود.</p>
+      <div class="hv-gate__roles" role="group" aria-label="انتخاب نقش">
+        <button type="button" class="hv-role" data-role="teen">
+          <strong>نوجوانم</strong><span>تماشا، بازی، یادگیری و کشف مسیر</span>
+        </button>
+        <button type="button" class="hv-role" data-role="parent">
+          <strong>والد هستم</strong><span>گزارش، اجازه‌ها و همراهی</span>
+        </button>
+      </div>
+      <div class="hv-agebox" data-agebox hidden>
+        <p>چند سالته؟ <span class="small muted">(برای والد: سن فرزند)</span></p>
+        <div class="hv-agebox__list"><button type="button" class="hv-age" data-age="۱۰–۱۲">۱۰–۱۲</button><button type="button" class="hv-age" data-age="۱۳–۱۵">۱۳–۱۵</button><button type="button" class="hv-age" data-age="۱۶–۱۸">۱۶–۱۸</button></div>
+      </div>
+      <div class="hv-result" data-gate-result hidden></div>
+      <p class="hv-gate__note">یک حساب برای همهٔ بخش‌ها؛ بدون رتبه‌بندی و بدون حکم استعداد.</p>
+    </div>
+  </div>
 </div></section></main>
 <footer class="site-footer">
   <div class="container footer-grid">
