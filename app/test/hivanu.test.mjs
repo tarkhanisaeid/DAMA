@@ -118,3 +118,32 @@ test("واژهٔ «جهان» در نمای عمومی به «دنیا» تبد�
   const worlds = readFileSync(path.join(SITE, "worlds", "index.html"), "utf8");
   assert.ok(worlds.includes("دنیاهای داستانی"));
 });
+
+test("صفحات عمومی یک سیستم طراحی واحد دارند و فونت‌ها WOFF2 هستند", () => {
+  const pages = walk(SITE).filter((f) => f.endsWith(".html"));
+  const bad = [];
+  for (const file of pages) {
+    const html = readFileSync(file, "utf8");
+    const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
+    if (css.length !== 1 || !css[0].endsWith("assets/css/hivanu.css")) {
+      bad.push(`${path.relative(SITE, file)}: ${css.join(", ")}`);
+    }
+    if (html.includes("main.css")) bad.push(`${path.relative(SITE, file)}: main.css`);
+    if (/\.(ttf|otf)"/.test(html)) bad.push(`${path.relative(SITE, file)}: font غیر WOFF2`);
+  }
+  assert.deepEqual(bad, [], "صفحه‌ها هنوز چند فایل CSS یا فونت قدیمی دارند");
+});
+
+test("هر کلاس استفاده‌شده در صفحات عمومی در CSS تعریف شده است", () => {
+  const css = readFileSync(path.join(SITE, "assets", "css", "hivanu.css"), "utf8");
+  const defined = new Set([...css.matchAll(/\.([a-zA-Z][a-zA-Z0-9_-]*)/g)].map((m) => m[1]));
+  const used = new Set();
+  for (const file of walk(SITE).filter((f) => f.endsWith(".html"))) {
+    const html = readFileSync(file, "utf8");
+    for (const m of html.matchAll(/class="([^"]+)"/g)) {
+      for (const c of m[1].split(/\s+/)) if (c) used.add(c);
+    }
+  }
+  const missing = [...used].filter((c) => !defined.has(c)).sort();
+  assert.deepEqual(missing, [], "این کلاس‌ها استایل ندارند");
+});

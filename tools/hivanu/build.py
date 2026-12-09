@@ -131,8 +131,7 @@ def page(path, title, desc, body, prefix="", active="", extra_class="", scripts=
 <meta property="og:type" content="website">
 <meta property="og:image" content="{prefix}assets/brand/hivanu/logo-horizontal.png">
 <link rel="icon" href="{prefix}assets/brand/hivanu/favicon.png" type="image/png">
-<link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="{prefix}assets/css/main.css">
+<link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{prefix}assets/css/hivanu.css">
 </head>
 <body class="{extra_class}" data-prefix="{depth}">
@@ -337,32 +336,68 @@ def build_worlds():
          "دروازهٔ دنیاهای داستانی هیوانو: زیرو، گرگران و غازگُلَنگ.", body, "../", "worlds/")
 
     for w in WORLDS:
-        links = "".join(f'<a class="chip" href="../{s["slug"]}/">{esc(s["fa"])}</a>' for s in SECTIONS[:3])
-        body = f'''
-<section class="page-hero hv-hero" style="--hv:{w["color"]}">
-  <div class="container">
+        body = world_page(w)
+        page(f'worlds/{w["slug"]}.html', f'دنیای {w["fa"]} | HIVANU',
+             f'دروازهٔ دنیای داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/")
+
+
+
+# ───────────────────────────── صفحهٔ یک دنیا (چیدمان نسخهٔ دوم)
+WORLD_FEATURES = [
+    ("انیمیشن", "قسمت‌های کوتاه و بلند این دنیا"),
+    ("بازی", "بازی‌های مرتبط با داستان"),
+    ("داستان", "کتاب و قصهٔ صوتی"),
+    ("مأموریت", "چالش‌های گروهی و فردی"),
+    ("باشگاه", "نشان پیشرفت شخصی"),
+    ("محصولات", "کتاب، پوشاک و بازی رومیزی"),
+]
+
+
+def world_page(w):
+    feats = "".join(
+        f'<div class="world-feature"><strong>{esc(n)}</strong><span>{esc(d)}</span></div>'
+        for n, d in WORLD_FEATURES)
+    links = "".join(f'<a class="btn btn--ghost btn--sm" href="../{s["slug"]}/">{esc(s["fa"])}</a>' for s in SECTIONS[:3])
+    others = "".join(world_card(x, "../") for x in WORLDS if x["slug"] != w["slug"])
+    return f'''
+<section class="world-hero" style="--hv:{w["color"]}">
+  <div class="container world-hero__inner">
     <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="./">دنیاها</a> ← <span>{esc(w["fa"])}</span></nav>
-    <p class="hv-kicker">{esc(w["en"])}</p>
-    <h1>{esc(w["fa"])}</h1>
-    <p class="lead">{esc(w["tag"])}</p>
-    <div class="hero__badges"><span class="chip">{esc(w["status"])}</span><span class="chip">گروه سنی {esc(w["age"])}</span></div>
+    <div class="world-hero__grid">
+      <div>
+        <p class="hv-kicker">{esc(w["en"])}</p>
+        <h1>{esc(w["fa"])}</h1>
+        <p class="lead">{esc(w["tag"])}</p>
+        <div class="hero__badges"><span class="chip">{esc(w["status"])}</span><span class="chip">گروه سنی {esc(w["age"])}</span></div>
+        <div class="hero__actions">{links}</div>
+      </div>
+      <div class="world-art" role="img" aria-label="جای تصویر رسمی دنیای {esc(w["fa"])}">
+        <span class="world-art__note">تصویر رسمی این دنیا به‌زودی</span>
+      </div>
+    </div>
   </div>
 </section>
-<section class="section"><div class="container split">
+
+<section class="section"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">در این دنیا</span><h2>چه چیزی هست؟</h2></div></div>
+  <div class="world-features">{feats}</div>
+</div></section>
+
+<section class="section section--alt"><div class="container split">
   <div>
     <h2>داستان این دنیا</h2>
     <p>{esc(w["note"])}</p>
     <div class="hv-soon"><strong>به‌زودی</strong><span>کتاب مرجع این دنیا در حال تدوین است.</span></div>
   </div>
   <div class="card"><h3>از اینجا ادامه بده</h3><p>تماشا، بازی و کارگاه‌های مرتبط با این دنیا.</p>
-    <div class="card__meta" style="margin-top:10px">{links}</div></div>
+    <div class="card__meta" style="margin-top:12px">{links}</div></div>
 </div></section>
-<section class="section section--alt"><div class="container">
-  <div class="sec-head"><div><span class="eyebrow">دنیاهای دیگر</span><h2>دروازهٔ دنیاها</h2></div></div>
-  <div class="hv-worlds">{"".join(world_card(x, "../") for x in WORLDS if x["slug"] != w["slug"])}</div>
+
+<section class="section"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">دنیاهای دیگر</span><h2>دروازهٔ دنیاها</h2></div>
+    <a class="link-arrow" href="./">همهٔ دنیاها ←</a></div>
+  <div class="hv-worlds">{others}</div>
 </div></section>'''
-        page(f'worlds/{w["slug"]}.html', f'دنیای {w["fa"]} | HIVANU',
-             f'دروازهٔ دنیای داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/")
 
 
 # ───────────────────────────── همکاری

@@ -84,3 +84,18 @@ body.panel-admin, body.panel-login { background: var(--bg-alt); }
 .branding-row label { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); }
 .branding-row input[type=color] { width: 44px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: transparent; padding: 0; }
 .branding-swatch { width: 26px; height: 26px; border-radius: 50%; margin-inline-start: auto; }
+
+/* حساب کاربری: رضایت‌ها و پروندهٔ تجربه */
+.consent-list { display: grid; gap: 10px; margin-top: 12px; }
+.consent-row { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-alt); }
+.consent-row p { margin: 2px 0 0; }
+.consent-row .btn { flex: none; }
+.hv-principle { padding: 18px 20px; border-radius: var(--radius); background: var(--bg);
+  border: 1px solid var(--line); border-inline-start: 4px solid var(--brand-gold); }
+.hv-principle h3 { margin: 0 0 6px; font-size: 1rem; }
+.hv-principle p { margin: 0; color: var(--muted); font-size: .9rem; }
+@media (max-width: 640px) {
+  .consent-row { flex-direction: column; align-items: stretch; }
+  .consent-row .btn { width: 100%; }
+}

@@ -150,7 +150,6 @@ function shell(title, bodyClass, script = "/panel/app.js") {
 <meta name="robots" content="noindex, nofollow">
 <title>${title}</title>
 <link rel="stylesheet" href="/assets/css/main.css">
-<link rel="stylesheet" href="/assets/css/hivanu.css">
 <link rel="stylesheet" href="/panel/panel.css">
 </head>
 <body class="${bodyClass}" data-prefix="../">
