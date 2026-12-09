@@ -106,3 +106,15 @@ test("صفحات عمومی قابل ایندکس‌اند و پنل و حساب
   assert.ok(map.includes("/hivanu/"));
   assert.ok(!map.includes("/panel/") && !map.includes("/legal/"));
 });
+
+test("واژهٔ «جهان» در نمای عمومی به «دنیا» تبدیل شده است", () => {
+  const pages = walk(SITE).filter((f) => f.endsWith(".html"));
+  const hits = [];
+  for (const file of pages) {
+    const text = readFileSync(file, "utf8");
+    if (text.includes("جهان")) hits.push(path.relative(SITE, file));
+  }
+  assert.deepEqual(hits, [], "این صفحه‌ها هنوز «جهان» دارند");
+  const worlds = readFileSync(path.join(SITE, "worlds", "index.html"), "utf8");
+  assert.ok(worlds.includes("دنیاهای داستانی"));
+});

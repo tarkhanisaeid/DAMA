@@ -48,7 +48,7 @@ def nav(prefix, active=""):
         ("hivabazaar/", "هیوابازار"),
         ("hivaro/", "هیوارو"),
         ("hivamooz/", "هیواموز"),
-        ("worlds/", "جهان‌ها"),
+        ("worlds/", "دنیاها"),
         ("hivava/", "هیواوا"),
     ]
     links = "".join(
@@ -93,7 +93,7 @@ def footer(prefix):
       <p class="small" style="color:#7d8894">اطلاعات تماس در حال تأیید نهایی است.</p>
     </div>
     <div><h4>بخش‌های هیوانو</h4><ul class="footer-list">{sec}</ul></div>
-    <div><h4>جهان‌های داستانی</h4><ul class="footer-list">{wld}</ul></div>
+    <div><h4>دنیاهای داستانی</h4><ul class="footer-list">{wld}</ul></div>
     <div>
       <h4>بیشتر</h4>
       <ul class="footer-list">
@@ -202,8 +202,8 @@ def build_gateway():
   <div class="hv-grid">{"".join(section_card(s) for s in SECTIONS)}</div>
 </div></section>
 <section class="section section--alt"><div class="container">
-  <div class="sec-head"><div><span class="eyebrow">جهان‌ها</span><h2>دروازهٔ جهان‌های داستانی</h2></div>
-    <a class="link-arrow" href="worlds/">همهٔ جهان‌ها</a></div>
+  <div class="sec-head"><div><span class="eyebrow">دنیاها</span><h2>دروازهٔ دنیاهای داستانی</h2></div>
+    <a class="link-arrow" href="worlds/">همهٔ دنیاها</a></div>
   <div class="hv-worlds">{"".join(world_card(w) for w in WORLDS)}</div>
 </div></section>'''
     page("index.html", "هیوانو | دنیای نوجوان‌ها", BRAND["intro"], body, "", "")
@@ -319,29 +319,29 @@ def build_programs():
          body, "../../", "hivamooz/")
 
 
-# ───────────────────────────── جهان‌ها
+# ───────────────────────────── دنیاها
 def build_worlds():
     body = f'''
 <section class="page-hero hv-hero">
   <div class="container">
-    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span>جهان‌ها</span></nav>
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <span>دنیاها</span></nav>
     <p class="hv-kicker">WORLDS</p>
-    <h1>جهان‌های داستانی</h1>
-    <p class="lead">هر جهان یک در است، نه یک دستهٔ شغلی. «هی» و «وا» میزبان کل پلتفرم‌اند، نه یک جهان جدا.</p>
+    <h1>دنیاهای داستانی</h1>
+    <p class="lead">هر دنیا یک در است، نه یک دستهٔ شغلی. «هی» و «وا» میزبان کل پلتفرم‌اند، نه یک دنیای جدا.</p>
   </div>
 </section>
 <section class="section"><div class="container">
   <div class="hv-worlds">{"".join(world_card(w, "../") for w in WORLDS)}</div>
 </div></section>'''
-    page("worlds/index.html", "جهان‌های هیوانو | HIVANU",
-         "دروازهٔ جهان‌های داستانی هیوانو: زیرو، گرگران و غازگُلَنگ.", body, "../", "worlds/")
+    page("worlds/index.html", "دنیاهای هیوانو | HIVANU",
+         "دروازهٔ دنیاهای داستانی هیوانو: زیرو، گرگران و غازگُلَنگ.", body, "../", "worlds/")
 
     for w in WORLDS:
         links = "".join(f'<a class="chip" href="../{s["slug"]}/">{esc(s["fa"])}</a>' for s in SECTIONS[:3])
         body = f'''
 <section class="page-hero hv-hero" style="--hv:{w["color"]}">
   <div class="container">
-    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="./">جهان‌ها</a> ← <span>{esc(w["fa"])}</span></nav>
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="./">دنیاها</a> ← <span>{esc(w["fa"])}</span></nav>
     <p class="hv-kicker">{esc(w["en"])}</p>
     <h1>{esc(w["fa"])}</h1>
     <p class="lead">{esc(w["tag"])}</p>
@@ -350,19 +350,19 @@ def build_worlds():
 </section>
 <section class="section"><div class="container split">
   <div>
-    <h2>داستان این جهان</h2>
+    <h2>داستان این دنیا</h2>
     <p>{esc(w["note"])}</p>
-    <div class="hv-soon"><strong>به‌زودی</strong><span>کتاب مرجع این جهان در حال تدوین است.</span></div>
+    <div class="hv-soon"><strong>به‌زودی</strong><span>کتاب مرجع این دنیا در حال تدوین است.</span></div>
   </div>
-  <div class="card"><h3>از اینجا ادامه بده</h3><p>تماشا، بازی و کارگاه‌های مرتبط با این جهان.</p>
+  <div class="card"><h3>از اینجا ادامه بده</h3><p>تماشا، بازی و کارگاه‌های مرتبط با این دنیا.</p>
     <div class="card__meta" style="margin-top:10px">{links}</div></div>
 </div></section>
 <section class="section section--alt"><div class="container">
-  <div class="sec-head"><div><span class="eyebrow">جهان‌های دیگر</span><h2>دروازهٔ جهان‌ها</h2></div></div>
+  <div class="sec-head"><div><span class="eyebrow">دنیاهای دیگر</span><h2>دروازهٔ دنیاها</h2></div></div>
   <div class="hv-worlds">{"".join(world_card(x, "../") for x in WORLDS if x["slug"] != w["slug"])}</div>
 </div></section>'''
-        page(f'worlds/{w["slug"]}.html', f'جهان {w["fa"]} | HIVANU',
-             f'دروازهٔ جهان داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/")
+        page(f'worlds/{w["slug"]}.html', f'دنیای {w["fa"]} | HIVANU',
+             f'دروازهٔ دنیای داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/")
 
 
 # ───────────────────────────── همکاری
@@ -380,7 +380,7 @@ def build_collab():
   <div class="hv-grid">
     <div class="hv-principle"><h3>کارگاه اختصاصی</h3><p>طراحی و اجرای کارگاه متناسب با گروه سنی و هدف سازمان.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
     <div class="hv-principle"><h3>همکاری با مدرسه</h3><p>اجرای برنامه‌های تجربه‌محور در فضای مدرسه یا کافه فیکا.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
-    <div class="hv-principle"><h3>همکاری جهان داستانی</h3><p>معرفی جهان با عنوان همکاری یا لایسنس؛ بدون انتقال مالکیت.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
+    <div class="hv-principle"><h3>همکاری دنیای داستانی</h3><p>معرفی دنیا با عنوان همکاری یا لایسنس؛ بدون انتقال مالکیت.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
   </div>
   <div class="card" style="margin-top:22px">
     <h3>ارتباط</h3>
@@ -393,7 +393,7 @@ def build_collab():
   </div>
 </div></section>'''
     page("collab/index.html", "همکاری با هیوانو | HIVANU",
-         "همکاری مدرسه، سازمان و برند با هیوانو: کارگاه اختصاصی و همکاری جهان داستانی.",
+         "همکاری مدرسه، سازمان و برند با هیوانو: کارگاه اختصاصی و همکاری دنیای داستانی.",
          body, "../", "collab/")
 
 
@@ -432,7 +432,7 @@ def build_404():
   <div class="hv-grid">
     <a class="hv-card" style="--hv:#2aa1a2" href="/"><span class="hv-card__en">HOME</span><h3>صفحهٔ اول</h3><p>انتخاب در ورود.</p><div class="hv-card__foot"><span class="hv-arrow">←</span></div></a>
     <a class="hv-card" style="--hv:#2f6f9e" href="/hivamooz/"><span class="hv-card__en">HIVAMOOZ</span><h3>برنامه‌ها</h3><p>کارگاه‌ها و کلاس‌ها.</p><div class="hv-card__foot"><span class="hv-arrow">←</span></div></a>
-    <a class="hv-card" style="--hv:#6b5aa8" href="/worlds/"><span class="hv-card__en">WORLDS</span><h3>جهان‌ها</h3><p>دروازهٔ جهان‌های داستانی.</p><div class="hv-card__foot"><span class="hv-arrow">←</span></div></a>
+    <a class="hv-card" style="--hv:#6b5aa8" href="/worlds/"><span class="hv-card__en">WORLDS</span><h3>دنیاها</h3><p>دروازهٔ دنیاهای داستانی.</p><div class="hv-card__foot"><span class="hv-arrow">←</span></div></a>
   </div>
 </div></section>'''
     page("404.html", "صفحه پیدا نشد | HIVANU", "نشانی موردنظر پیدا نشد.", body, "")
@@ -446,7 +446,7 @@ def build_shop():
     <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="../hivabazaar/">هیوابازار</a> ← <span>فروشگاه</span></nav>
     <p class="hv-kicker">HIVA BAZAAR</p>
     <h1>فروشگاه هیوابازار</h1>
-    <p class="lead">کتاب، کمیک، پوستر و محصولات جهان‌های داستانی. خرید زیر ۱۸ سال با تأیید والد انجام می‌شود.</p>
+    <p class="lead">کتاب، کمیک، پوستر و محصولات دنیاهای داستانی. خرید زیر ۱۸ سال با تأیید والد انجام می‌شود.</p>
   </div>
 </section>
 <section class="section"><div class="container shop-layout">
@@ -469,7 +469,7 @@ def build_shop():
 </div></section>
 <script src="../assets/js/shop.js" defer></script>'''
     page("shop/index.html", "فروشگاه هیوابازار | HIVANU",
-         "محصولات هیوابازار: کتاب، کمیک، پوستر و محصولات جهان‌های داستانی.",
+         "محصولات هیوابازار: کتاب، کمیک، پوستر و محصولات دنیاهای داستانی.",
          body, "../", "hivabazaar/")
 
 
