@@ -1,4 +1,13 @@
-# هیوانو — نسخهٔ پیش‌نمایش
-# تا تأیید کارفرما از ایندکس شدن جلوگیری می‌شود.
+# هیوانو
 User-agent: *
-Disallow: /
+Allow: /
+
+# پنل مدیریت، حساب کاربری، API و صفحات حقوقی در حال بازبینی
+Disallow: /panel
+Disallow: /account
+Disallow: /api/
+Disallow: /legal/
+Disallow: /setup
+Disallow: /login
+
+Sitemap: /sitemap.xml

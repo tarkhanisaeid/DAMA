@@ -89,3 +89,20 @@ test("صفحهٔ حساب سه رضایت، پروندهٔ تجربه و پیو�
   assert.ok(js.includes("name=\"birth_year\""));
   assert.ok(js.includes("name=\"consent_media\""));
 });
+
+test("صفحات عمومی قابل ایندکس‌اند و پنل و حساب نه", () => {
+  const headers = readFileSync(path.join(SITE, "_headers"), "utf8");
+  const globalBlock = headers.split("\n/panel/*")[0];
+  assert.ok(!globalBlock.includes("X-Robots-Tag: noindex"), "noindex هنوز سراسری است");
+  assert.ok(/\/panel\/\*[\s\S]*X-Robots-Tag: noindex/.test(headers));
+  assert.ok(/\/account\/\*[\s\S]*X-Robots-Tag: noindex/.test(headers));
+
+  const robots = readFileSync(path.join(SITE, "robots.txt"), "utf8");
+  assert.ok(robots.includes("Allow: /"));
+  assert.ok(robots.includes("Disallow: /panel"));
+
+  const map = readFileSync(path.join(SITE, "sitemap.xml"), "utf8");
+  assert.ok(map.includes("<urlset"));
+  assert.ok(map.includes("/hivanu/"));
+  assert.ok(!map.includes("/panel/") && !map.includes("/legal/"));
+});

@@ -8,6 +8,7 @@ import html
 import json
 import shutil
 import sys
+import os
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -15,6 +16,8 @@ from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
+# نشانی پایه برای نقشهٔ سایت؛ با متغیر SITE_URL در انتشار قابل تغییر است.
+SITE_URL = (os.environ.get("SITE_URL") or "https://hivanu.tarkhani-saeid.workers.dev").rstrip("/")
 P = "../"  # پیشوند نسبی برای صفحه‌های ریشه
 
 THEME_INIT = ('<script>(function(){try{var t=localStorage.getItem("dama-theme");'
@@ -562,6 +565,26 @@ def clean_legacy():
     return removed
 
 
+
+# ───────────────────────────── نقشهٔ سایت
+def build_sitemap():
+    """همهٔ صفحه‌های عمومی را در sitemap.xml می‌آورد؛ پنل، حساب و حقوقی نه."""
+    skip = {"panel", "account", "legal"}
+    urls = []
+    for f in sorted(SITE.rglob("*.html")):
+        rel = f.relative_to(SITE).as_posix()
+        if rel.split("/")[0] in skip or rel == "404.html":
+            continue
+        if rel.endswith("/index.html"):
+            rel = rel[: -len("index.html")]
+        urls.append(f"{SITE_URL}/{rel}")
+    body = "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           f"{body}</urlset>\n")
+    (SITE / "sitemap.xml").write_text(xml, encoding="utf-8")
+    return len(urls)
+
 def main():
     removed = clean_legacy()
     build_gateway()
@@ -576,9 +599,11 @@ def main():
     build_verify()
     build_legal()
     build_404()
+    n = build_sitemap()
     pages = len(list(SITE.rglob("*.html")))
     print(f"حذف‌شده: {len(removed)} مسیر قدیمی")
     print(f"ساخته شد: {pages} صفحهٔ هیوانو")
+    print(f"نقشهٔ سایت: {n} نشانی")
 
 
 if __name__ == "__main__":
