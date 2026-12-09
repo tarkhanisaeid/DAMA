@@ -6,12 +6,8 @@ name: Deploy to Cloudflare Workers
 # تا با تیک سبزِ بی‌خطر اشتباه گرفته نشود.
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - "uploads/**"
-      - "**/*.md"
+  # انتشار خودکار تا تأیید کارفرما خاموش است.
+  # برای انتشار، از تب Actions دکمهٔ Run workflow را بزنید.
   workflow_dispatch:
 
 concurrency:
