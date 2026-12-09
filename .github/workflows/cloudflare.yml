@@ -6,8 +6,10 @@ name: Deploy to Cloudflare Workers
 # تا با تیک سبزِ بی‌خطر اشتباه گرفته نشود.
 
 on:
-  # انتشار خودکار تا تأیید کارفرما خاموش است.
-  # برای انتشار، از تب Actions دکمهٔ Run workflow را بزنید.
+  # انتشار خودکار: هر push روی main مستقیم منتشر می‌شود.
+  # اجرای دستی هم از تب Actions با Run workflow ممکن است.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -93,6 +95,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build public site
+        run: python3 tools/hivanu/build.py
+
       - name: Run tests
         run: npm test
 
@@ -160,10 +165,10 @@ jobs:
         run: |
           echo "::notice title=Live URL::${{ steps.deploy.outputs.url }}"
           echo "::notice title=D1 database id::${{ steps.d1.outputs.id }}"
-          echo "### DAMA deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo "### HIVANU deployed" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "- Worker URL: ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- Account id: ${{ needs.preflight.outputs.account }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- D1 database id: ${{ steps.d1.outputs.id }}" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Open the site URL, then visit /setup once to create the first admin." >> "$GITHUB_STEP_SUMMARY"
+          echo "Open the site URL. If this is a fresh database, visit /setup once to create the first admin." >> "$GITHUB_STEP_SUMMARY"
