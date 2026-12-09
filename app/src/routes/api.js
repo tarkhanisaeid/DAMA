@@ -2343,6 +2343,13 @@ export async function guardianConsents(env, request, params) {
 
 /* ═══════════════════════════ هیوانو: پیوند والد و فرزند ═══════════════════════════ */
 
+/** کد پیوند ۸ نویسه‌ای، بدون حروف شبیه‌به‌هم (O/0، I/1). */
+function linkCode() {
+  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");
+}
+
 /** والد کد پیوند می‌سازد؛ فرزند با کد آن را می‌پذیرد. */
 export async function createGuardianLink(env, request) {
   const session = await requireAuth(env, request);
@@ -2359,7 +2366,7 @@ export async function createGuardianLink(env, request) {
   ).bind(session.user.id, child.id).first();
   if (existing && existing.status === "active") return ok({ link: existing, already: true });
 
-  const code = randomToken(4).replace(/[-_]/g, "").slice(0, 6).toUpperCase();
+  const code = linkCode();
   const id = randomToken(12);
   await env.DB.prepare(
     `INSERT INTO guardian_links (id, guardian_id, child_id, status, code, created_at)
