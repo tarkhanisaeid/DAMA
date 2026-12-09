@@ -183,3 +183,20 @@ test("صفحه‌های عمومی اسکریپت اتصال محتوا را ب�
   const js = readFileSync(path.join(SITE, "assets", "js", "hivanu-live.js"), "utf8");
   assert.ok(js.includes("api/v1/site"));
 });
+
+test("بخش‌های صفحهٔ اصلی قلاب data-section دارند و با فهرست پنل یکی‌اند", async () => {
+  const { SITE_SECTIONS } = await import("../src/routes/api.js");
+  const html = readFileSync(path.join(SITE, "index.html"), "utf8");
+  const hooks = [...html.matchAll(/data-section="([^"]+)"/g)].map((m) => m[1]);
+  const known = SITE_SECTIONS.map((s) => s.key);
+  assert.deepEqual(hooks, known, "ترتیب قلاب‌ها با فهرست بخش‌ها یکی نیست");
+});
+
+test("اسکریپت اتصال، ترتیب بخش‌ها و حالت پیش‌نمایش را می‌شناسد", () => {
+  const js = readFileSync(path.join(SITE, "assets", "js", "hivanu-live.js"), "utf8");
+  assert.ok(js.includes("applySections"));
+  assert.ok(js.includes('data-section'));
+  assert.ok(js.includes("draft=1"));
+  assert.ok(js.includes("api/v1/admin/site/draft"));
+  assert.ok(js.includes("draft-bar"));
+});

@@ -1136,7 +1136,7 @@
 
   /* ═══════════════════════ تصاویر و رسانه ═══════════════════════ */
   /* ═══════════════ رسانه و صفحه‌ها (مرحلهٔ ۳) ═══════════════ */
-  var SITE_STATE = { slots: [], library: [], dirty: [], last: null };
+  var SITE_STATE = { slots: [], library: [], dirty: [], last: null, sections: [] };
 
   function mediaCard(slot) {
     var src = slot.draft_src || "";
@@ -1172,6 +1172,7 @@
       '</div>' +
       '<div class="lib-row">' +
       '<button type="button" class="btn btn--ghost btn--sm" data-lib-save>ذخیره</button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-lib-crop>برش</button>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-lib-del>حذف</button>' +
       '<span class="small muted ltr">' + FA(Math.round((m.size || 0) / 1024)) + ' KB</span>' +
       '</div></div>';
@@ -1248,6 +1249,199 @@
     if (count) count.textContent = FA(list.length) + " مورد";
   }
 
+
+  /* ─────────── ترتیب و نمایش بخش‌های صفحهٔ اصلی ─────────── */
+  function sectionsPanel() {
+    var list = SITE_STATE.sections || [];
+    if (!list.length) return "";
+    return '<div class="panel-card sections-card">' +
+      '<div class="sec-head" style="margin-bottom:10px"><div><span class="eyebrow">صفحهٔ اصلی</span><h3>ترتیب و نمایش بخش‌ها</h3></div>' +
+      '<button type="button" class="btn btn--primary btn--sm" data-save-sections>ذخیرهٔ ترتیب</button></div>' +
+      '<p class="small muted">با دکمه‌های بالا و پایین جابه‌جا کن. بخش پنهان روی سایت دیده نمی‌شود ولی محتوایش می‌ماند.</p>' +
+      '<ol class="sec-list">' + list.map(function (x, i) {
+        return '<li class="sec-item" data-sec="' + esc(x.key) + '" data-visible="' + (x.draft_visible ? "1" : "0") + '">' +
+          '<span class="sec-item__name">' + esc(x.fa || x.key) +
+          (x.locked ? ' <span class="tag tag--info">همیشه اول</span>' : "") +
+          (x.dirty ? ' <span class="tag tag--warn">تغییر</span>' : "") + '</span>' +
+          '<span class="sec-item__actions">' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-move="up" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + ' aria-label="بالا">↑</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-move="down" data-i="' + i + '"' + (i === list.length - 1 ? " disabled" : "") + ' aria-label="پایین">↓</button>' +
+          (x.locked ? "" : '<button type="button" class="btn btn--ghost btn--sm" data-toggle-sec="' + esc(x.key) + '">' +
+            (x.draft_visible ? "پنهان کن" : "نمایش بده") + '</button>') +
+          '</span></li>';
+      }).join("") + '</ol></div>';
+  }
+
+  function bindSections(box) {
+    box.addEventListener("click", function (e) {
+      var mv = e.target.closest("[data-move]");
+      var tg = e.target.closest("[data-toggle-sec]");
+      var sv = e.target.closest("[data-save-sections]");
+      if (mv) {
+        var i = Number(mv.getAttribute("data-i"));
+        var dir = mv.getAttribute("data-move");
+        var arr = SITE_STATE.sections;
+        var j = dir === "up" ? i - 1 : i + 1;
+        if (j < 0 || j >= arr.length) return;
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        // بخش قفل‌شده همیشه اول می‌ماند
+        var lockedIdx = arr.findIndex(function (x) { return x.locked; });
+        if (lockedIdx > 0) { var l = arr.splice(lockedIdx, 1)[0]; arr.unshift(l); }
+        rerenderSections();
+      }
+      if (tg) {
+        var key = tg.getAttribute("data-toggle-sec");
+        var sec = SITE_STATE.sections.find(function (x) { return x.key === key; });
+        if (sec) sec.draft_visible = !sec.draft_visible;
+        rerenderSections();
+      }
+      if (sv) saveSections();
+    });
+  }
+
+  function rerenderSections() {
+    var card = document.querySelector(".sections-card");
+    if (!card) return;
+    var tmp = document.createElement("div");
+    tmp.innerHTML = sectionsPanel();
+    card.replaceWith(tmp.firstElementChild);
+  }
+
+  async function saveSections() {
+    try {
+      await api("/api/v1/admin/site/sections", { method: "POST", body: {
+        sections: SITE_STATE.sections.map(function (x) { return { key: x.key, visible: x.draft_visible }; }),
+      } });
+      toast("ترتیب در پیش‌نویس ذخیره شد");
+      await siteAdmin();
+    } catch (ex) { toast(ex.message, false); }
+  }
+
+  /* ─────────── پیش‌نمایش پیش‌نویس ─────────── */
+  function openPreview(page) {
+    var url = "/" + (page && page !== "index" ? page + "/" : "") + "?draft=1";
+    var wrap = document.createElement("div");
+    wrap.className = "preview-modal";
+    wrap.innerHTML = '<div class="preview-modal__bar">' +
+      '<strong>پیش‌نمایش پیش‌نویس</strong>' +
+      '<span class="small muted">آنچه مدیر می‌بیند، پیش از انتشار</span>' +
+      '<span class="preview-modal__spacer"></span>' +
+      '<a class="btn btn--ghost btn--sm" href="' + url + '" target="_blank" rel="noopener">باز کردن در تب تازه</a>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-close>بستن</button></div>' +
+      '<div class="preview-modal__frame"><iframe src="' + url + '" title="پیش‌نمایش پیش‌نویس"></iframe></div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener("click", function (e) {
+      if (e.target === wrap || e.target.closest("[data-close]")) wrap.remove();
+    });
+  }
+
+  /* ─────────── برش تصویر در پنل ─────────── */
+  var CROP_RATIOS = { "16:9": 16 / 9, "4:3": 4 / 3, "1:1": 1, "3:4": 3 / 4 };
+
+  function openCrop(media) {
+    if (!media || !media.src) { toast("اول تصویر را انتخاب کن", false); return; }
+    var state = { ratio: 16 / 9, zoom: 1, x: 0.5, y: 0.5 };
+    var wrap = document.createElement("div");
+    wrap.className = "crop-modal";
+    wrap.innerHTML = '<div class="crop-modal__panel">' +
+      '<div class="sec-head" style="margin-bottom:10px"><h3>برش تصویر</h3>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-close>بستن</button></div>' +
+      '<div class="crop-stage"><canvas width="640" height="360"></canvas>' +
+      '<div class="crop-box" tabindex="0" aria-label="کادر برش"></div></div>' +
+      '<div class="crop-controls">' +
+      '<label>نسبت<select data-ratio>' + Object.keys(CROP_RATIOS).map(function (k) {
+        return '<option value="' + k + '"' + (k === "16:9" ? " selected" : "") + '>' + k + '</option>';
+      }).join("") + '</select></label>' +
+      '<label>بزرگ‌نمایی<input type="range" data-zoom min="1" max="3" step="0.05" value="1"></label>' +
+      '<button type="button" class="btn btn--primary btn--sm" data-apply>ساخت تصویر برش‌خورده</button>' +
+      '</div><p class="small muted">کادر را با کشیدن جابه‌جا کن. خروجی یک تصویر تازه در کتابخانه است؛ اصل تصویر دست‌نخورده می‌ماند.</p>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    var canvas = wrap.querySelector("canvas");
+    var box = wrap.querySelector(".crop-box");
+    var img = new Image();
+    img.crossOrigin = "anonymous";
+    var ready = false;
+
+    function draw() {
+      if (!ready) return;
+      var ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight) * state.zoom;
+      var w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+      var dx = (canvas.width - w) * state.x;
+      var dy = (canvas.height - h) * state.y;
+      ctx.drawImage(img, dx, dy, w, h);
+      positionBox();
+    }
+
+    function positionBox() {
+      var r = CROP_RATIOS[state.ratio];
+      var cw = canvas.clientWidth, ch = canvas.clientHeight;
+      var bw, bh;
+      if (cw / ch > r) { bh = ch * 0.86; bw = bh * r; } else { bw = cw * 0.86; bh = bw / r; }
+      box.style.width = bw + "px"; box.style.height = bh + "px";
+      box.style.left = ((cw - bw) / 2) + "px"; box.style.top = ((ch - bh) / 2) + "px";
+    }
+
+    img.onload = function () { ready = true; draw(); };
+    img.src = media.src;
+
+    wrap.querySelector("[data-ratio]").addEventListener("change", function (e) {
+      state.ratio = e.target.value; positionBox();
+    });
+    wrap.querySelector("[data-zoom]").addEventListener("input", function (e) {
+      state.zoom = Number(e.target.value); draw();
+    });
+
+    var drag = null;
+    box.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY }; box.setPointerCapture(e.pointerId); });
+    box.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = (e.clientX - drag.x) / canvas.clientWidth;
+      var dy = (e.clientY - drag.y) / canvas.clientHeight;
+      drag = { x: e.clientX, y: e.clientY };
+      state.x = Math.min(1, Math.max(0, state.x - dx));
+      state.y = Math.min(1, Math.max(0, state.y - dy));
+      draw();
+    });
+    box.addEventListener("pointerup", function () { drag = null; });
+    box.addEventListener("pointercancel", function () { drag = null; });
+
+    wrap.addEventListener("click", function (e) {
+      if (e.target === wrap || e.target.closest("[data-close]")) wrap.remove();
+    });
+
+    wrap.querySelector("[data-apply]").addEventListener("click", async function () {
+      var r = CROP_RATIOS[state.ratio];
+      var cw = canvas.clientWidth, ch = canvas.clientHeight;
+      var bw, bh;
+      if (cw / ch > r) { bh = ch * 0.86; bw = bh * r; } else { bw = cw * 0.86; bh = bw / r; }
+      var left = (cw - bw) / 2, top = (ch - bh) / 2;
+      var sx = (left / cw) * canvas.width, sy = (top / ch) * canvas.height;
+      var sw = (bw / cw) * canvas.width, sh = (bh / ch) * canvas.height;
+      var outW = Math.min(1920, Math.round(sw));
+      var out = document.createElement("canvas");
+      out.width = outW; out.height = Math.round(outW / r);
+      out.getContext("2d").drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      try {
+        var dataUrl = out.toDataURL("image/webp", 0.85);
+        if (dataUrl.indexOf("image/webp") < 0) dataUrl = out.toDataURL("image/jpeg", 0.85);
+        var made = await api("/api/v1/admin/library/crop", { method: "POST", body: {
+          source_id: media.id, mime: "image/webp", data: dataUrl,
+          title: (media.title || "تصویر") + " — برش",
+          crop: { ratio: state.ratio, x: state.x, y: state.y, zoom: state.zoom },
+        } });
+        toast("تصویر برش‌خورده به کتابخانه اضافه شد");
+        wrap.remove();
+        SITE_STATE.library = await api("/api/v1/admin/library").catch(function () { return SITE_STATE.library; });
+        render();
+        return made;
+      } catch (ex) { toast(ex.message, false); }
+    });
+  }
+
   async function siteAdmin() {
     var data = await api("/api/v1/admin/site");
     SITE_STATE.slots = data.slots || [];
@@ -1255,6 +1449,8 @@
     SITE_STATE.last = data.last_release;
     var lib = await api("/api/v1/admin/library").catch(function () { return []; });
     SITE_STATE.library = lib || [];
+    var sec = await api("/api/v1/admin/site/sections").catch(function () { return { sections: [] }; });
+    SITE_STATE.sections = sec.sections || [];
 
     var box = document.getElementById("panel-body");
     var dirty = SITE_STATE.dirty.length;
@@ -1264,11 +1460,14 @@
       '<div class="sec-head"><div><span class="eyebrow">مدیریت سایت</span><h2>متن‌ها و تصاویر</h2></div>' +
       '<div class="panel-actions">' +
       (dirty ? '<span class="tag tag--warn">' + FA(dirty) + ' تغییر منتشرنشده</span>' : '<span class="tag tag--ok">همه‌چیز منتشر شده</span>') +
+      '<button type="button" class="btn btn--ghost btn--sm" data-preview>پیش‌نمایش پیش‌نویس</button>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-discard' + (dirty ? "" : " disabled") + '>دور ریختن</button>' +
       '<button type="button" class="btn btn--primary btn--sm" data-publish' + (dirty && can("content", "publish") ? "" : " disabled") + '>انتشار تغییرات</button>' +
       '</div></div>' +
       '<p class="small muted">هر متن و تصویر صفحه از همین‌جا قابل تغییر است. تغییرها اول در پیش‌نویس می‌نشینند و با «انتشار تغییرات» روی سایت دیده می‌شوند.' +
       (SITE_STATE.last ? ' آخرین انتشار: ' + esc(String(SITE_STATE.last.published_at).slice(0, 16).replace("T", " ")) : "") + '</p>' +
+
+      sectionsPanel() +
 
       '<div class="site-toolbar">' +
       '<input type="search" data-site-q placeholder="جست‌وجو در متن‌ها…" value="' + esc(SITE_FILTER.q) + '">' +
@@ -1291,6 +1490,8 @@
     renderSiteList();
     bindSiteEvents(box);
     bindToolbar(box);
+    bindSections(box);
+    box.querySelector("[data-preview]")?.addEventListener("click", function () { openPreview("index"); });
   }
 
   function bindToolbar(box) {
@@ -1391,6 +1592,7 @@
       var clear = e.target.closest("[data-clear]");
       var libSave = e.target.closest("[data-lib-save]");
       var libDel = e.target.closest("[data-lib-del]");
+      var libCrop = e.target.closest("[data-lib-crop]");
       var reset = e.target.closest("[data-reset]");
       try {
         if (reset) {
@@ -1422,6 +1624,11 @@
             focal_y: Number(card.querySelector("[data-lib-fy]").value),
           } });
           toast("ذخیره شد"); return render();
+        }
+        if (libCrop) {
+          var cid = libCrop.closest("[data-lib]").getAttribute("data-lib");
+          var cm = SITE_STATE.library.find(function (x) { return x.id === cid; });
+          return openCrop(cm);
         }
         if (libDel) {
           var id2 = libDel.closest("[data-lib]").getAttribute("data-lib");

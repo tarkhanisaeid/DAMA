@@ -6,7 +6,7 @@ import { getSitePublic, getSiteAdmin, saveSiteDraft, publishSite, discardSiteDra
 /* شبیه‌ساز کوچک D1 — فقط همان دستورهایی را می‌شناسد که مدیریت سایت استفاده می‌کند.
    هدف: آزمون جریان واقعی پیش‌نویس ← انتشار ← خواندن عمومی، بدون شبکه. */
 function makeEnv() {
-  const db = { blocks: new Map(), library: new Map(), releases: [], audits: [] };
+  const db = { blocks: new Map(), library: new Map(), releases: [], audits: [], sections: new Map() };
 
   function rowsFor(sql, args) {
     const s = sql.replace(/\s+/g, " ").trim();
@@ -15,10 +15,29 @@ function makeEnv() {
         id: "u1", name: "مدیر", phone: "09120000000", email: "", role: "super_admin", status: "active",
         age_group: "adult", account_kind: "adult" }];
     }
+    if (s.startsWith("SELECT key, published_order, published_visible FROM site_sections")) {
+      return [...db.sections.values()]
+        .sort((a, b) => a.published_order - b.published_order)
+        .map((x) => ({ key: x.key, published_order: x.published_order, published_visible: x.published_visible }));
+    }
+    if (s.startsWith("SELECT key, draft_order, draft_visible FROM site_sections")) {
+      return [...db.sections.values()]
+        .sort((a, b) => a.draft_order - b.draft_order)
+        .map((x) => ({ key: x.key, draft_order: x.draft_order, draft_visible: x.draft_visible }));
+    }
+    if (s.startsWith("SELECT * FROM site_sections")) return [...db.sections.values()].map((x) => ({ ...x }));
+    if (s.startsWith("SELECT key FROM site_sections WHERE draft_order <> published_order")) {
+      return [...db.sections.values()]
+        .filter((x) => x.draft_order !== x.published_order || x.draft_visible !== x.published_visible)
+        .map((x) => ({ key: x.key }));
+    }
     if (s.startsWith("SELECT key, kind, published_value FROM site_blocks")) {
       return [...db.blocks.values()].filter((b) => b.published_value !== "").map((b) => ({ ...b }));
     }
     if (s === "SELECT * FROM site_blocks") return [...db.blocks.values()].map((b) => ({ ...b }));
+    if (s.startsWith("SELECT key, kind, draft_value FROM site_blocks")) {
+      return [...db.blocks.values()].map((b) => ({ key: b.key, kind: b.kind, draft_value: b.draft_value }));
+    }
     if (s.startsWith("SELECT published_at, blocks FROM site_releases")) {
       const last = db.releases[db.releases.length - 1];
       return last ? [{ published_at: last.published_at, blocks: last.blocks }] : [];
@@ -61,6 +80,32 @@ function makeEnv() {
     if (s.startsWith("UPDATE site_blocks SET draft_value = published_value")) {
       let n = 0;
       for (const b of db.blocks.values()) if (b.draft_value !== b.published_value) { b.draft_value = b.published_value; n++; }
+      return { changes: n };
+    }
+    if (s.startsWith("INSERT INTO site_sections")) {
+      const [key, draft_order, draft_visible, pub_order, pub_visible, updated_at, updated_by] = args;
+      const prev = db.sections.get(key);
+      db.sections.set(key, { key, page: "index", draft_order, draft_visible,
+        published_order: prev ? prev.published_order : pub_order,
+        published_visible: prev ? prev.published_visible : pub_visible, updated_at, updated_by });
+      return { changes: 1 };
+    }
+    if (s.startsWith("UPDATE site_sections SET published_order = draft_order")) {
+      let n = 0;
+      for (const x of db.sections.values()) {
+        if (x.draft_order !== x.published_order || x.draft_visible !== x.published_visible) {
+          x.published_order = x.draft_order; x.published_visible = x.draft_visible; n++;
+        }
+      }
+      return { changes: n };
+    }
+    if (s.startsWith("UPDATE site_sections SET draft_order = published_order")) {
+      let n = 0;
+      for (const x of db.sections.values()) {
+        if (x.draft_order !== x.published_order || x.draft_visible !== x.published_visible) {
+          x.draft_order = x.published_order; x.draft_visible = x.published_visible; n++;
+        }
+      }
       return { changes: n };
     }
     if (s.startsWith("INSERT INTO site_releases")) {
@@ -256,4 +301,68 @@ test("با manifest واقعی، پنل همهٔ متن‌ها را فهرست �
   assert.ok(data.pages.some((p) => p.page === "global"));
   const lead = data.slots.find((s) => s.key === "index:p:0" || s.page === "index" && s.kind === "text");
   assert.ok(lead, "هیچ متن صفحهٔ اصلی پیدا نشد");
+});
+
+test("ترتیب و پنهان‌سازی بخش‌ها فقط با انتشار به سایت می‌رسد", async () => {
+  const { getSectionsAdmin, saveSectionsDraft } = await import("../src/routes/api.js");
+  const env = makeEnv();
+
+  const before = await (await getSectionsAdmin(env, req("/api/v1/admin/site/sections"))).json();
+  assert.equal(before.data.sections.length, 7);
+  assert.equal(before.data.sections[0].key, "hero");
+
+  await saveSectionsDraft(env, req("/api/v1/admin/site/sections", {
+    method: "POST",
+    body: { sections: [
+      { key: "hero", visible: true },
+      { key: "worlds", visible: true },
+      { key: "doors", visible: false },
+      { key: "programs", visible: true },
+      { key: "parents", visible: true },
+      { key: "sections", visible: true },
+      { key: "gate", visible: true },
+    ] },
+  }));
+
+  // پیش از انتشار، سایت همان ترتیب و نمایش پیش‌فرض را می‌بیند.
+  let pub = await (await getSitePublic(env)).json();
+  assert.equal(pub.data.sections[0].key, "hero");
+  assert.equal(pub.data.sections[1].key, "doors");
+
+  await publishSite(env, req("/api/v1/admin/site/publish", { method: "POST", body: {} }));
+  pub = await (await getSitePublic(env)).json();
+  assert.equal(pub.data.sections[0].key, "hero");
+  assert.equal(pub.data.sections[1].key, "worlds");
+  const doors = pub.data.sections.find((s) => s.key === "doors");
+  assert.equal(doors.visible, false);
+});
+
+test("بخش قفل‌شده پنهان نمی‌شود و بخش ناشناخته رد می‌شود", async () => {
+  const { saveSectionsDraft, getSectionsAdmin } = await import("../src/routes/api.js");
+  const env = makeEnv();
+  await saveSectionsDraft(env, req("/api/v1/admin/site/sections", {
+    method: "POST", body: { sections: [{ key: "hero", visible: false }] },
+  }));
+  const admin = await (await getSectionsAdmin(env, req("/api/v1/admin/site/sections"))).json();
+  const hero = admin.data.sections.find((s) => s.key === "hero");
+  assert.equal(hero.draft_visible, true, "بنر آغازین نباید پنهان شود");
+
+  await assert.rejects(
+    () => saveSectionsDraft(env, req("/api/v1/admin/site/sections", {
+      method: "POST", body: { sections: [{ key: "nope", visible: true }] },
+    })),
+    (e) => e.status === 400,
+  );
+});
+
+test("پیش‌نمایش پیش‌نویس فقط با نشست مدیر کار می‌کند", async () => {
+  const { getSiteDraftPreview } = await import("../src/routes/api.js");
+  const env = makeEnv();
+  const res = await getSiteDraftPreview(env, req("/api/v1/admin/site/draft"));
+  const data = (await res.json()).data;
+  assert.equal(data.draft, true);
+  assert.ok(data.media !== undefined && data.texts !== undefined);
+
+  const bad = new Request("https://hivanu.test/api/v1/admin/site/draft");
+  await assert.rejects(() => getSiteDraftPreview(env, bad), (e) => e.status === 401);
 });

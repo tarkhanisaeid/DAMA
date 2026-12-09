@@ -2589,7 +2589,13 @@ export async function getSitePublic(env) {
     if (r.kind === "media") media[r.key] = mediaSrcOf(r.published_value);
     else texts[r.key] = r.published_value;
   }
-  return ok({ media, texts });
+  const { results: secs } = await env.DB.prepare(
+    "SELECT key, published_order, published_visible FROM site_sections WHERE page = 'index' ORDER BY published_order"
+  ).all();
+  return ok({
+    media, texts,
+    sections: secs.map((r) => ({ key: r.key, order: r.published_order, visible: Boolean(r.published_visible) })),
+  });
 }
 
 /** پنل: همهٔ جایگاه‌ها با پیش‌نویس، منتشرشده و وضعیت تغییر. */
@@ -2688,16 +2694,18 @@ export async function publishSite(env, request) {
   const { results } = await env.DB.prepare(
     "SELECT key FROM site_blocks WHERE draft_value <> published_value"
   ).all();
-  if (!results.length) return ok({ published: 0, note: "تغییری برای انتشار نبود." });
+  const secCount = await publishSections(env);
+  if (!results.length && !secCount) return ok({ published: 0, note: "تغییری برای انتشار نبود." });
 
   await env.DB.prepare(
     "UPDATE site_blocks SET published_value = draft_value, updated_at = ? WHERE draft_value <> published_value"
   ).bind(now()).run();
+  const total = results.length + secCount;
   await env.DB.prepare(
     "INSERT INTO site_releases (id, blocks, published_by, published_at, note) VALUES (?, ?, ?, ?, ?)"
-  ).bind(randomToken(12), results.length, session.user.id, now(), String(b.note || "")).run();
-  await audit(env, session.user, "site.publish", "site_blocks", null, { count: results.length });
-  return ok({ published: results.length });
+  ).bind(randomToken(12), total, session.user.id, now(), String(b.note || "")).run();
+  await audit(env, session.user, "site.publish", "site_blocks", null, { count: results.length, sections: secCount });
+  return ok({ published: total, sections: secCount });
 }
 
 /** پنل: دور ریختن پیش‌نویس و بازگشت به نسخهٔ منتشرشده. */
@@ -2706,6 +2714,9 @@ export async function discardSiteDraft(env, request) {
   requireCsrf(session, request);
   await env.DB.prepare(
     "UPDATE site_blocks SET draft_value = published_value WHERE draft_value <> published_value"
+  ).run();
+  await env.DB.prepare(
+    "UPDATE site_sections SET draft_order = published_order, draft_visible = published_visible WHERE draft_order <> published_order OR draft_visible <> published_visible"
   ).run();
   await audit(env, session.user, "site.discard", "site_blocks", null, null);
   return ok({ discarded: true });
@@ -2790,4 +2801,148 @@ export async function getLibraryFile(env, params) {
       "X-Content-Type-Options": "nosniff",
     },
   });
+}
+
+/* ═══════════════════════════ هیوانو: ترتیب بخش‌ها و پیش‌نمایش ═══════════════════════════ */
+
+/** بخش‌های شناخته‌شدهٔ صفحهٔ اصلی؛ ترتیب پیش‌فرض همان ترتیب ساخت است. */
+export const SITE_SECTIONS = [
+  { key: "hero", fa: "بنر آغازین", locked: true },
+  { key: "doors", fa: "چهار در اصلی" },
+  { key: "worlds", fa: "دنیاها" },
+  { key: "programs", fa: "کارگاه‌های پیش‌رو" },
+  { key: "parents", fa: "نوار والدین" },
+  { key: "sections", fa: "شبکهٔ بخش‌ها" },
+  { key: "gate", fa: "انتخاب نقش و سن" },
+];
+
+function defaultSections() {
+  return SITE_SECTIONS.map((s, i) => ({
+    key: s.key, page: "index", order: i, visible: true, locked: Boolean(s.locked), fa: s.fa,
+  }));
+}
+
+export async function getSectionsAdmin(env, request) {
+  await guard(env, request, "media", "read");
+  const { results } = await env.DB.prepare("SELECT * FROM site_sections WHERE page = 'index'").all();
+  const byKey = {};
+  for (const r of results) byKey[r.key] = r;
+  const sections = defaultSections().map((d) => {
+    const row = byKey[d.key];
+    return {
+      ...d,
+      draft_order: row ? row.draft_order : d.order,
+      draft_visible: row ? Boolean(row.draft_visible) : true,
+      published_order: row ? row.published_order : d.order,
+      published_visible: row ? Boolean(row.published_visible) : true,
+      dirty: Boolean(row) && (row.draft_order !== row.published_order || row.draft_visible !== row.published_visible),
+    };
+  }).sort((a, b) => a.draft_order - b.draft_order);
+  return ok({ sections, dirty: sections.filter((s) => s.dirty).map((s) => s.key) });
+}
+
+export async function saveSectionsDraft(env, request) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 16 * 1024);
+  const list = Array.isArray(b.sections) ? b.sections : null;
+  if (!list) failValidation([["sections", "فهرست بخش‌ها خالی است."]]);
+
+  const known = new Map(SITE_SECTIONS.map((s) => [s.key, s]));
+  // ترتیب پیش‌فرض، مبنای نسخهٔ منتشرشدهٔ اولیه است تا ذخیرهٔ پیش‌نویس
+  // بدون انتشار، ترتیب سایت را عوض نکند.
+  const defaultOrder = new Map(SITE_SECTIONS.map((s, i) => [s.key, i]));
+  const errs = [];
+  const rows = [];
+  const seen = new Set();
+  list.forEach((item, i) => {
+    const def = known.get(String(item.key || ""));
+    if (!def) { errs.push([String(item.key || "?"), "بخش ناشناخته است."]); return; }
+    if (seen.has(def.key)) { errs.push([def.key, "بخش تکراری است."]); return; }
+    seen.add(def.key);
+    const visible = def.locked ? true : Boolean(item.visible);
+    rows.push([def.key, i, visible ? 1 : 0, now(), session.user.id]);
+  });
+  if (errs.length) failValidation(errs);
+
+  for (const r of rows) {
+    await env.DB.prepare(
+      `INSERT INTO site_sections (key, page, draft_order, draft_visible, published_order, published_visible, updated_at, updated_by)
+       VALUES (?, 'index', ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET draft_order = excluded.draft_order,
+         draft_visible = excluded.draft_visible, updated_at = excluded.updated_at, updated_by = excluded.updated_by`
+    ).bind(r[0], r[1], r[2], defaultOrder.get(r[0]), 1, r[3], r[4]).run();
+  }
+  await audit(env, session.user, "site.sections", "site_sections", null, { count: rows.length });
+  return ok({ saved: rows.length });
+}
+
+/** بخش‌ها را با انتشار سایت یک‌جا منتشر می‌کند. */
+async function publishSections(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT key FROM site_sections WHERE draft_order <> published_order OR draft_visible <> published_visible"
+  ).all();
+  if (!results.length) return 0;
+  await env.DB.prepare(
+    "UPDATE site_sections SET published_order = draft_order, published_visible = draft_visible WHERE draft_order <> published_order OR draft_visible <> published_visible"
+  ).run();
+  return results.length;
+}
+
+/** عمومی: ترتیب و نمایش بخش‌های منتشرشده. */
+export async function getSectionsPublic(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT key, published_order, published_visible FROM site_sections WHERE page = 'index' ORDER BY published_order"
+  ).all();
+  if (!results.length) return ok({ sections: [] });
+  return ok({
+    sections: results.map((r) => ({ key: r.key, order: r.published_order, visible: Boolean(r.published_visible) })),
+  });
+}
+
+/** پنل: پیش‌نویس کامل برای پیش‌نمایش زنده. فقط با نشست معتبر. */
+export async function getSiteDraftPreview(env, request) {
+  await guard(env, request, "media", "read");
+  const { results } = await env.DB.prepare("SELECT key, kind, draft_value FROM site_blocks").all();
+  const media = {};
+  const texts = {};
+  for (const r of results) {
+    if (!r.draft_value) continue;
+    if (r.kind === "media") media[r.key] = mediaSrcOf(r.draft_value);
+    else texts[r.key] = r.draft_value;
+  }
+  const { results: secs } = await env.DB.prepare(
+    "SELECT key, draft_order, draft_visible FROM site_sections WHERE page = 'index' ORDER BY draft_order"
+  ).all();
+  return ok({
+    media, texts,
+    sections: secs.map((r) => ({ key: r.key, order: r.draft_order, visible: Boolean(r.draft_visible) })),
+    draft: true,
+  });
+}
+
+/** پنل: ذخیرهٔ تصویر برش‌خورده به‌عنوان تصویر تازهٔ کتابخانه. */
+export async function cropLibrary(env, request) {
+  const session = await guard(env, request, "media", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 1000 * 1024);
+  const sourceId = String(b.source_id || "");
+  const src = await env.DB.prepare("SELECT * FROM media_library WHERE id = ?").bind(sourceId).first();
+  if (!src) return fail("تصویر مبدأ پیدا نشد.", 404, "not_found");
+  const mime = String(b.mime || src.mime || "").toLowerCase();
+  if (!MEDIA_MIME.test(mime)) failValidation([["mime", "فقط تصویر PNG، JPEG، WebP، GIF یا SVG مجاز است."]]);
+  const data = String(b.data || "").replace(/^data:[^;]+;base64,/, "");
+  if (!data) failValidation([["data", "خروجی برش خالی است."]]);
+  const bytes = Math.floor((data.length * 3) / 4);
+  if (bytes > MEDIA_MAX_BYTES) failValidation([["data", "حجم تصویر باید کمتر از ۷۰۰ کیلوبایت باشد."]]);
+
+  const id = randomToken(10);
+  await env.DB.prepare(
+    `INSERT INTO media_library (id, title, alt, mime, data, url, size, focal_x, focal_y, tags, created_by, created_at, updated_at, source_id, crop)
+     VALUES (?, ?, ?, ?, ?, '', ?, 0.5, 0.5, ?, ?, ?, ?, ?, ?)`
+  ).bind(id, String(b.title || src.title || "برش تصویر").slice(0, 120), String(b.alt || src.alt || "").slice(0, 200),
+         mime, data, bytes, String(src.tags || "").slice(0, 200), session.user.id, now(), now(),
+         sourceId, JSON.stringify(b.crop || {})).run();
+  await audit(env, session.user, "library.crop", id, null, { source: sourceId });
+  return ok({ id, src: `/api/v1/media/library/${encodeURIComponent(id)}`, size: bytes });
 }

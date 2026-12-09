@@ -120,3 +120,15 @@ test("فایل کتابخانهٔ ناموجود ۴۰۴ است", async () => {
   const res = await call("/api/v1/media/library/missing");
   assert.equal(res.status, 404);
 });
+
+test("مسیرهای بخش‌ها، پیش‌نمایش و برش بدون ورود بسته‌اند", async () => {
+  for (const [method, path] of [
+    ["GET", "/api/v1/admin/site/sections"],
+    ["POST", "/api/v1/admin/site/sections"],
+    ["GET", "/api/v1/admin/site/draft"],
+    ["POST", "/api/v1/admin/library/crop"],
+  ]) {
+    const res = await call(path, { method, headers: { "content-type": "application/json" }, body: method === "GET" ? undefined : "{}" });
+    assert.equal(res.status, 401, `${method} ${path}`);
+  }
+});

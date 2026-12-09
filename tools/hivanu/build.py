@@ -206,7 +206,7 @@ def build_gateway():
     doors = "".join(door_card(*d) for d in DOORS)
     programs = "".join(program_card(pr, "") for pr in PROGRAMS[:3])
     body = f'''
-<section class="home-hero">
+<section class="home-hero" data-section="hero">
   <picture class="home-hero__bg">
     <source media="(max-width: 640px)" srcset="assets/media/home-hero-900.webp" type="image/webp">
     <source media="(max-width: 1280px)" srcset="assets/media/home-hero-1280.webp" type="image/webp">
@@ -225,24 +225,24 @@ def build_gateway():
   </div>
 </section>
 
-<section class="section section--tight"><div class="container">
+<section class="section section--tight" data-section="doors"><div class="container">
   <div class="sec-head"><div><span class="eyebrow">از کجا شروع کنیم</span><h2>دوست داری امروز چه کار کنی؟</h2></div></div>
   <div class="hv-doors">{doors}</div>
 </div></section>
 
-<section class="section"><div class="container">
+<section class="section" data-section="worlds"><div class="container">
   <div class="sec-head"><div><span class="eyebrow">دنیاها</span><h2>دنیاهای هیوانو</h2></div>
     <a class="link-arrow" href="worlds/">همهٔ دنیاها</a></div>
   <div class="hv-worlds">{"".join(world_card(w) for w in WORLDS)}</div>
 </div></section>
 
-<section class="section section--alt"><div class="container">
+<section class="section section--alt" data-section="programs"><div class="container">
   <div class="sec-head"><div><span class="eyebrow">هیواموز</span><h2>کارگاه‌های پیش‌رو</h2></div>
     <a class="link-arrow" href="hivamooz/programs/">همهٔ برنامه‌ها</a></div>
   <div class="hv-programs">{programs}</div>
 </div></section>
 
-<section class="section"><div class="container">
+<section class="section" data-section="parents"><div class="container">
   <div class="hv-parent-band">
     <div>
       <span class="eyebrow">هیواوا</span>
@@ -257,13 +257,13 @@ def build_gateway():
   </div>
 </div></section>
 
-<section class="section section--alt"><div class="container">
+<section class="section section--alt" data-section="sections"><div class="container">
   <div class="sec-head"><div><span class="eyebrow">بخش‌ها</span><h2>یک اکوسیستم، چند در</h2></div>
     <a class="link-arrow" href="hivanu/">قواعد هیوانو</a></div>
   <div class="hv-grid">{"".join(section_card(s) for s in SECTIONS)}</div>
 </div></section>
 
-<section class="section"><div class="container">
+<section class="section" data-section="gate"><div class="container">
   <div class="hv-gate">
     <div class="hv-gate__inner">
       <p class="hv-kicker">شخصی‌سازی</p>
