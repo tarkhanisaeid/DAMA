@@ -1,4 +1,4 @@
-/* DAMA — رفتارهای مشترک: تم، منو، تب‌ها، فیلتر و اعتبارسنجی فرم‌ها.
+/* HIVANU — رفتارهای مشترک: تم، منو، تب‌ها، فیلتر و اعتبارسنجی فرم‌ها.
    فرم‌ها در نسخهٔ استاتیک فقط سمت کاربر پردازش می‌شوند؛
    ثبت در پایگاه داده، اعلان و شماره پیگیری واقعی در نسخهٔ متصل به سرور انجام می‌شود. */
 (function () {
@@ -8,7 +8,7 @@
   var root = document.documentElement;
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
-    try { localStorage.setItem("dama-theme", t); } catch (e) {}
+    try { localStorage.setItem("hivanu-theme", t); } catch (e) {}
     document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(t === "dark"));
       b.setAttribute("aria-label", t === "dark" ? "تغییر به حالت روشن" : "تغییر به حالت تیره");

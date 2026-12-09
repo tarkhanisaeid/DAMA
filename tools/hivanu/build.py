@@ -4,8 +4,11 @@
 اجرا: python3 tools/hivanu/build.py
 خروجی: صفحه‌های HTML در site/ — صفحه‌های عمومی داما پاک می‌شوند، دارایی‌ها می‌مانند.
 """
+import base64
+import hashlib
 import html
 import json
+import re
 import shutil
 import sys
 import os
@@ -20,7 +23,7 @@ SITE = ROOT / "site"
 SITE_URL = (os.environ.get("SITE_URL") or "https://hivanu.tarkhani-saeid.workers.dev").rstrip("/")
 P = "../"  # پیشوند نسبی برای صفحه‌های ریشه
 
-THEME_INIT = ('<script>(function(){try{var t=localStorage.getItem("dama-theme");'
+THEME_INIT = ('<script>(function(){try{var t=localStorage.getItem("hivanu-theme");'
               'if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}'
               'document.documentElement.setAttribute("data-theme",t);}'
               'catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>')
@@ -585,6 +588,21 @@ def build_sitemap():
     (SITE / "sitemap.xml").write_text(xml, encoding="utf-8")
     return len(urls)
 
+
+def sync_csp_hash():
+    """هش اسکریپت درون‌خطی تم را در site/_headers به‌روز می‌کند.
+
+    اگر اسکریپت تغییر کند و هش قدیمی بماند، مرورگر آن را مسدود می‌کند.
+    """
+    body = THEME_INIT.split(">", 1)[1].rsplit("</script>", 1)[0]
+    digest = base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode("ascii")
+    headers = SITE / "_headers"
+    text = headers.read_text(encoding="utf-8")
+    new, n = re.subn(r"sha256-[A-Za-z0-9+/=]+", f"sha256-{digest}", text, count=1)
+    if n and new != text:
+        headers.write_text(new, encoding="utf-8")
+    return f"sha256-{digest}"
+
 def main():
     removed = clean_legacy()
     build_gateway()
@@ -600,6 +618,7 @@ def main():
     build_legal()
     build_404()
     n = build_sitemap()
+    sync_csp_hash()
     pages = len(list(SITE.rglob("*.html")))
     print(f"حذف‌شده: {len(removed)} مسیر قدیمی")
     print(f"ساخته شد: {pages} صفحهٔ هیوانو")
