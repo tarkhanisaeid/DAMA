@@ -2562,17 +2562,19 @@ let MANIFEST_CACHE = null;
 async function loadManifest(env) {
   if (MANIFEST_CACHE) return MANIFEST_CACHE;
   const map = new Map();
+  let loaded = false;
   try {
     const res = await env.ASSETS.fetch(new Request("https://assets.local/content-manifest.json"));
     if (res.ok) {
       const json = await res.json();
       for (const e of json.entries || []) map.set(e.key, e);
+      loaded = map.size > 0;
     }
   } catch { /* بدون manifest: فقط جایگاه‌های ثابت */ }
   for (const [key, def] of Object.entries(SITE_SLOTS)) {
     if (!map.has(key)) map.set(key, { key, page: "site", tag: "", kind: def.kind, default: "", fa: def.fa });
   }
-  MANIFEST_CACHE = map;
+  if (loaded) MANIFEST_CACHE = map;
   return map;
 }
 

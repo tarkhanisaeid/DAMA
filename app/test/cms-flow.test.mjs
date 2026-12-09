@@ -242,3 +242,18 @@ test("متن بلندتر از حد مجاز رد می‌شود", async () => {
     (e) => e.status === 400,
   );
 });
+
+test("با manifest واقعی، پنل همهٔ متن‌ها را فهرست می‌کند", async () => {
+  const { readFileSync } = await import("node:fs");
+  const manifest = readFileSync("site/content-manifest.json", "utf8");
+  const env = makeEnv();
+  env.ASSETS = { fetch: async () => new Response(manifest, { headers: { "content-type": "application/json" } }) };
+
+  const res = await getSiteAdmin(env, req("/api/v1/admin/site"));
+  const data = (await res.json()).data;
+  assert.ok(data.total > 500, `تعداد جایگاه‌ها: ${data.total}`);
+  assert.ok(data.pages.some((p) => p.page === "index"));
+  assert.ok(data.pages.some((p) => p.page === "global"));
+  const lead = data.slots.find((s) => s.key === "index:p:0" || s.page === "index" && s.kind === "text");
+  assert.ok(lead, "هیچ متن صفحهٔ اصلی پیدا نشد");
+});
