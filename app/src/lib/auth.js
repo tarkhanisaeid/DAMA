@@ -9,7 +9,7 @@ export async function findSession(env, request) {
   if (!token) return null;
   const hash = await sha256(token);
   const row = await env.DB.prepare(
-    `SELECT s.id AS sid, s.csrf, s.expires_at, u.id, u.name, u.phone, u.email, u.role, u.status
+    `SELECT s.id AS sid, s.csrf, s.expires_at, u.id, u.name, u.phone, u.email, u.role, u.status, u.age_group, u.account_kind
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active'`
   ).bind(hash, new Date().toISOString()).first();
@@ -17,7 +17,7 @@ export async function findSession(env, request) {
   return {
     sid: row.sid,
     csrf: row.csrf,
-    user: { id: row.id, name: row.name, phone: row.phone, email: row.email, role: row.role, status: row.status },
+    user: { id: row.id, name: row.name, phone: row.phone, email: row.email, role: row.role, status: row.status, age_group: row.age_group, account_kind: row.account_kind },
   };
 }
 

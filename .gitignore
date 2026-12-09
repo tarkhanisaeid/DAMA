@@ -3,3 +3,5 @@ __pycache__/
 .wrangler/
 .dev.vars
 node_modules/
+# فایل‌های پیوست کاربر — وارد مخزن نشوند
+uploads/

@@ -51,6 +51,7 @@ function failValidation(errs) {
 const userView = (u) => ({
   id: u.id, name: u.name, phone: u.phone, email: u.email, role: u.role,
   role_fa: ROLES[u.role]?.fa || u.role, status: u.status, created_at: u.created_at, last_login_at: u.last_login_at,
+  age_group: u.age_group || "", account_kind: u.account_kind || "adult",
 });
 
 /* ─────────────────────────────── ورود و نشست ─────────────────────────────── */
@@ -2016,10 +2017,24 @@ export async function registerMember(env, request) {
   }
 
   const id = randomToken(12);
+  const ageGroup = b.birth_year ? ageGroupFromYear(b.birth_year) : (AGE_GROUPS.includes(String(b.age_group || "")) ? String(b.age_group) : "");
+  const accountKind = ["teen", "adult"].includes(String(b.account_kind || "")) ? String(b.account_kind) : (ageGroup && ageGroup !== "adult" ? "teen" : "adult");
   await env.DB.prepare(
-    "INSERT INTO users (id, name, phone, email, password_hash, role, status, created_at) VALUES (?, ?, ?, ?, ?, 'member', 'active', ?)"
+    "INSERT INTO users (id, name, phone, email, password_hash, role, status, created_at, age_group, account_kind) VALUES (?, ?, ?, ?, ?, 'member', 'active', ?, ?, ?)"
   ).bind(id, str(b.name, { label: "نام" }), phone, String(b.email || "").trim(),
-         await hashPassword(String(b.password)), now()).run();
+         await hashPassword(String(b.password)), now(), ageGroup, accountKind).run();
+
+  // سه رضایت جدا: شرکت در برنامه با ثبت‌نام، داده و تصویر فقط با تیک صریح.
+  const grants = [
+    ["program", b.consent_program === undefined ? true : bool(b.consent_program)],
+    ["data", bool(b.consent_data)],
+    ["media", bool(b.consent_media)],
+  ];
+  for (const [kind, granted] of grants) {
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO consents_v2 (id, user_id, kind, granted, granted_by, version, at, revoked_at) VALUES (?, ?, ?, ?, ?, '1.0', ?, ?)"
+    ).bind(randomToken(12), id, kind, granted ? 1 : 0, id, now(), granted ? null : now()).run();
+  }
 
   await env.DB.prepare("INSERT INTO consents (id, user_id, doc_key, version, at, ip) VALUES (?, ?, 'terms', '1.0', ?, ?)")
     .bind(randomToken(10), id, now(), clientIp(request)).run();
@@ -2265,4 +2280,229 @@ export async function saveBranding(env, request) {
 export async function listMediaSlots(env, request) {
   await guard(env, request, "media", "read");
   return ok(MEDIA_SLOTS);
+}
+
+/* ═══════════════════════════ هیوانو: گروه سنی و رضایت‌ها ═══════════════════════════ */
+
+const AGE_GROUPS = ["10-12", "13-15", "16-18", "adult"];
+const CONSENT_KINDS = ["program", "data", "media"];
+
+/** گروه سنی از سال تولد؛ برای والد «adult». */
+function ageGroupFromYear(year) {
+  const y = Number(year);
+  if (!Number.isInteger(y) || y < 1920 || y > new Date().getFullYear()) return "";
+  const age = new Date().getFullYear() - y;
+  if (age < 13) return "10-12";
+  if (age < 16) return "13-15";
+  if (age < 18) return "16-18";
+  return "adult";
+}
+
+export async function getConsents(env, request) {
+  const session = await requireAuth(env, request);
+  const { results } = await env.DB.prepare(
+    "SELECT kind, granted, version, at, revoked_at FROM consents_v2 WHERE user_id = ?"
+  ).bind(session.user.id).all();
+  const map = {};
+  for (const k of CONSENT_KINDS) map[k] = { granted: false, at: null };
+  for (const r of results) {
+    map[r.kind] = { granted: Boolean(r.granted) && !r.revoked_at, at: r.at, version: r.version };
+  }
+  return ok({ consents: map, kinds: CONSENT_KINDS });
+}
+
+export async function setConsent(env, request) {
+  const session = await requireAuth(env, request);
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const kind = oneOf(String(b.kind || ""), CONSENT_KINDS, "نوع رضایت");
+  const granted = bool(b.granted);
+  const at = now();
+  await env.DB.prepare(
+    `INSERT INTO consents_v2 (id, user_id, kind, granted, granted_by, version, at, revoked_at)
+     VALUES (?, ?, ?, ?, ?, '1.0', ?, ?)
+     ON CONFLICT(user_id, kind) DO UPDATE SET granted = excluded.granted, granted_by = excluded.granted_by,
+       at = excluded.at, revoked_at = excluded.revoked_at`
+  ).bind(randomToken(12), session.user.id, kind, granted ? 1 : 0, session.user.id, at, granted ? null : at).run();
+  await audit(env, session.user, granted ? "consent.grant" : "consent.revoke", session.user.id, null, { kind });
+  return ok({ kind, granted });
+}
+
+/** والد: رضایت فرزند را می‌بیند و در صورت نیاز تأیید یا لغو می‌کند. */
+export async function guardianConsents(env, request, params) {
+  const session = await requireAuth(env, request);
+  const link = await env.DB.prepare(
+    "SELECT * FROM guardian_links WHERE guardian_id = ? AND child_id = ? AND status = 'active'"
+  ).bind(session.user.id, params.id).first();
+  if (!link) return fail("این فرزند به حساب شما پیوند ندارد.", 403, "not_guardian");
+  const { results } = await env.DB.prepare(
+    "SELECT kind, granted, version, at, revoked_at FROM consents_v2 WHERE user_id = ?"
+  ).bind(params.id).all();
+  return ok(results);
+}
+
+/* ═══════════════════════════ هیوانو: پیوند والد و فرزند ═══════════════════════════ */
+
+/** والد کد پیوند می‌سازد؛ فرزند با کد آن را می‌پذیرد. */
+export async function createGuardianLink(env, request) {
+  const session = await requireAuth(env, request);
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const childPhone = normalizePhone(b.child_phone || "");
+  if (!isPhone(childPhone)) failValidation([["child_phone", "شمارهٔ موبایل فرزند معتبر نیست."]]);
+  if (childPhone === session.user.phone) return fail("نمی‌توانید به خودتان پیوند بزنید.", 400, "self");
+  const child = await env.DB.prepare("SELECT id, name, role FROM users WHERE phone = ?").bind(childPhone).first();
+  if (!child) return fail("حسابی با این شماره وجود ندارد. اول حساب فرزند ساخته شود.", 404, "no_child");
+  if (child.role !== "member") return fail("این شماره متعلق به حساب کارکنان است.", 409, "staff");
+  const existing = await env.DB.prepare(
+    "SELECT * FROM guardian_links WHERE guardian_id = ? AND child_id = ?"
+  ).bind(session.user.id, child.id).first();
+  if (existing && existing.status === "active") return ok({ link: existing, already: true });
+
+  const code = randomToken(4).replace(/[-_]/g, "").slice(0, 6).toUpperCase();
+  const id = randomToken(12);
+  await env.DB.prepare(
+    `INSERT INTO guardian_links (id, guardian_id, child_id, status, code, created_at)
+     VALUES (?, ?, ?, 'pending', ?, ?)
+     ON CONFLICT(guardian_id, child_id) DO UPDATE SET status = 'pending', code = excluded.code, created_at = excluded.created_at`
+  ).bind(id, session.user.id, child.id, code, now()).run();
+  await audit(env, session.user, "guardian.invite", child.id, null, null);
+  return ok({ link_id: id, code, child_name: child.name, status: "pending" });
+}
+
+export async function acceptGuardianLink(env, request) {
+  const session = await requireAuth(env, request);
+  requireCsrf(session, request);
+  const b = await readJson(request);
+  const code = String(b.code || "").trim().toUpperCase();
+  if (!code) failValidation([["code", "کد پیوند الزامی است."]]);
+  const link = await env.DB.prepare(
+    "SELECT * FROM guardian_links WHERE code = ? AND child_id = ? AND status = 'pending'"
+  ).bind(code, session.user.id).first();
+  if (!link) return fail("کد پیوند معتبر نیست یا قبلاً استفاده شده است.", 404, "bad_code");
+  await env.DB.prepare("UPDATE guardian_links SET status = 'active', accepted_at = ? WHERE id = ?").bind(now(), link.id).run();
+  await audit(env, session.user, "guardian.accept", session.user.id, null, { guardian: link.guardian_id });
+  return ok({ linked: true });
+}
+
+export async function listGuardianLinks(env, request) {
+  const session = await requireAuth(env, request);
+  const { results: asGuardian } = await env.DB.prepare(
+    `SELECT l.id, l.status, l.code, l.created_at, l.accepted_at, u.name, u.phone, u.age_group
+       FROM guardian_links l JOIN users u ON u.id = l.child_id
+      WHERE l.guardian_id = ? ORDER BY l.created_at DESC`
+  ).bind(session.user.id).all();
+  const { results: asChild } = await env.DB.prepare(
+    `SELECT l.id, l.status, l.created_at, u.name, u.phone
+       FROM guardian_links l JOIN users u ON u.id = l.guardian_id
+      WHERE l.child_id = ? ORDER BY l.created_at DESC`
+  ).bind(session.user.id).all();
+  return ok({ children: asGuardian, guardians: asChild });
+}
+
+export async function revokeGuardianLink(env, request, params) {
+  const session = await requireAuth(env, request);
+  requireCsrf(session, request);
+  const link = await env.DB.prepare(
+    "SELECT * FROM guardian_links WHERE id = ? AND (guardian_id = ? OR child_id = ?)"
+  ).bind(params.id, session.user.id, session.user.id).first();
+  if (!link) return fail("پیوند پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("UPDATE guardian_links SET status = 'revoked', revoked_at = ? WHERE id = ?").bind(now(), params.id).run();
+  await audit(env, session.user, "guardian.revoke", params.id, null, null);
+  return ok({ revoked: true });
+}
+
+/* ═══════════════════════════ هیوانو: پروندهٔ تجربه و پیشنهاد ═══════════════════════════ */
+
+export async function listExperience(env, request) {
+  const session = await requireAuth(env, request);
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM experience_entries WHERE user_id = ? ORDER BY at DESC LIMIT 100"
+  ).bind(session.user.id).all();
+  return ok(results);
+}
+
+export async function addExperience(env, request) {
+  const session = await requireAuth(env, request);
+  requireCsrf(session, request);
+  const b = await readJson(request, 16 * 1024);
+  const kind = oneOf(String(b.kind || "experience"), ["experience", "reflection", "evidence", "next_step"], "نوع");
+  const visibility = oneOf(String(b.visibility || "private"), ["private", "guardian", "shared"], "سطح اشتراک");
+  if (!String(b.title || "").trim()) failValidation([["title", "عنوان الزامی است."]]);
+  const id = randomToken(12);
+  await env.DB.prepare(
+    "INSERT INTO experience_entries (id, user_id, kind, title, body, source, visibility, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+  ).bind(id, session.user.id, kind, str(b.title, { label: "عنوان" }), String(b.body || ""),
+         String(b.source || ""), visibility, now()).run();
+  await audit(env, session.user, "experience.add", id, null, { kind });
+  return ok({ id, kind });
+}
+
+export async function deleteExperience(env, request, params) {
+  const session = await requireAuth(env, request);
+  requireCsrf(session, request);
+  const row = await env.DB.prepare("SELECT * FROM experience_entries WHERE id = ? AND user_id = ?")
+    .bind(params.id, session.user.id).first();
+  if (!row) return fail("مورد پیدا نشد.", 404, "not_found");
+  await env.DB.prepare("DELETE FROM experience_entries WHERE id = ?").bind(params.id).run();
+  await audit(env, session.user, "experience.delete", params.id, null, null);
+  return ok({ deleted: true });
+}
+
+/** پیشنهاد توضیح‌پذیر: چندگانه، احتمالی و همراه دلیل — بدون حکم استعداد. */
+export async function listSuggestions(env, request) {
+  const session = await requireAuth(env, request);
+  const { results: mine } = await env.DB.prepare(
+    "SELECT * FROM suggestions WHERE user_id = ? ORDER BY created_at DESC LIMIT 20"
+  ).bind(session.user.id).all();
+  if (mine.length) return ok(mine.map((s) => ({ ...s, alternatives: safeJson(s.alternatives) })));
+
+  // پیشنهاد اولیه از پروندهٔ تجربه؛ هیچ حکم قطعی صادر نمی‌شود.
+  const { results: exp } = await env.DB.prepare(
+    "SELECT kind, title FROM experience_entries WHERE user_id = ? ORDER BY at DESC LIMIT 20"
+  ).bind(session.user.id).all();
+  const kinds = new Set(exp.map((e) => e.kind));
+  const out = [];
+  if (kinds.has("reflection") || kinds.has("experience")) {
+    out.push({
+      id: "sug-1", title: "یک تجربهٔ دیگر را امتحان کن",
+      reason: "در پروندهٔ تو بازتاب و تجربه ثبت شده است؛ تجربهٔ دوم به شناخت بهتر علاقه کمک می‌کند.",
+      confidence: "medium", alternatives: ["کارگاه کوتاه", "تماشای یک اثر", "گفت‌وگو با مشاور"],
+    });
+  }
+  if (!out.length) {
+    out.push({
+      id: "sug-0", title: "اول یک تجربهٔ کوتاه",
+      reason: "با یک کارگاه یا بازی کوتاه شروع کن؛ بعد از آن بازتاب و شاهد ثبت می‌شود.",
+      confidence: "low", alternatives: ["کارگاه کوتاه", "بازی", "تماشا"],
+    });
+  }
+  return ok(out, { note: "پیشنهادها احتمالی‌اند و جای آزمون تشخیصی یا تعیین شغل را نمی‌گیرند." });
+}
+
+/** والد: خلاصهٔ فعالیت فرزند بدون پاسخ خام و یادداشت خصوصی. */
+export async function guardianChildOverview(env, request, params) {
+  const session = await requireAuth(env, request);
+  const link = await env.DB.prepare(
+    "SELECT * FROM guardian_links WHERE guardian_id = ? AND child_id = ? AND status = 'active'"
+  ).bind(session.user.id, params.id).first();
+  if (!link) return fail("این فرزند به حساب شما پیوند ندارد.", 403, "not_guardian");
+  const child = await env.DB.prepare("SELECT id, name, age_group FROM users WHERE id = ?").bind(params.id).first();
+  if (!child) return fail("حساب فرزند پیدا نشد.", 404, "not_found");
+  const { results: shared } = await env.DB.prepare(
+    "SELECT kind, title, at FROM experience_entries WHERE user_id = ? AND visibility IN ('guardian','shared') ORDER BY at DESC LIMIT 30"
+  ).bind(params.id).all();
+  const { results: consents } = await env.DB.prepare(
+    "SELECT kind, granted, at, revoked_at FROM consents_v2 WHERE user_id = ?"
+  ).bind(params.id).all();
+  const { results: regs } = await env.DB.prepare(
+    "SELECT status, created_at FROM registrations WHERE user_id = ? ORDER BY created_at DESC LIMIT 20"
+  ).bind(params.id).all();
+  return ok({
+    child: { id: child.id, name: child.name, age_group: child.age_group },
+    shared_entries: shared,
+    consents,
+    registrations: { total: regs.length, confirmed: regs.filter((r) => r.status === "confirmed").length },
+    note: "پاسخ خام و یادداشت خصوصی نوجوان نمایش داده نمی‌شود.",
+  });
 }

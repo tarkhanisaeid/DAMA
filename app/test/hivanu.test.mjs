@@ -77,3 +77,15 @@ test("صفحه‌های حقوقی تا بازبینی منتشر نشده‌ا�
     assert.ok(!html.includes("شرایط استفاده از خدمات داماپ"));
   }
 });
+
+test("صفحهٔ حساب سه رضایت، پروندهٔ تجربه و پیوند والد دارد", () => {
+  const js = readFileSync(path.join(SITE, "panel", "account.js"), "utf8");
+  assert.ok(js.includes('data-consent="'), "کلید رضایت نیست");
+  for (const k of ["program", "data", "media"]) assert.ok(js.includes(k));
+  assert.ok(js.includes("/api/v1/me/experience"));
+  assert.ok(js.includes("/api/v1/me/guardian/invite"));
+  assert.ok(js.includes("/api/v1/me/guardian/accept"));
+  assert.ok(js.includes("پاسخ خام و یادداشت خصوصی نوجوان نمایش داده نمی‌شود."));
+  assert.ok(js.includes("name=\"birth_year\""));
+  assert.ok(js.includes("name=\"consent_media\""));
+});

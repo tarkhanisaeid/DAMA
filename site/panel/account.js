@@ -3,7 +3,8 @@
   "use strict";
 
   var root = document.getElementById("main");
-  var state = { user: null, csrf: "", overview: null };
+  var globalBound = false;
+  var state = { user: null, csrf: "", overview: null, consents: null, experience: [], guardian: null, suggestions: [] };
 
   function esc(s) {
     return String(s === null || s === undefined ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -57,16 +58,21 @@
       '<div class="panel-brand"><img src="/assets/brand/hivanu/logo-horizontal.png" alt="HIVANU" height="38"></div>' +
       "<h1>" + (isSignup ? "ساخت حساب کاربری" : "ورود به حساب") + "</h1>" +
       '<p class="muted small">' + (isSignup
-        ? "با ساخت حساب، ثبت‌نام‌های خود را پیگیری کنید، گواهی‌ها را ببینید و امتیاز باشگاه مشتریان بگیرید."
-        : "برای دیدن ثبت‌نام‌ها، گواهی‌ها و امتیاز خود وارد شوید.") + "</p>" +
+        ? "یک حساب برای همهٔ بخش‌های هیوانو. با ساخت حساب، برنامه‌ها و مسیر علاقه‌ات را پیگیری می‌کنی."
+        : "برای دیدن برنامه‌ها، مسیر علاقه و رضایت‌هایت وارد شو.") + "</p>" +
       '<div class="login-modes"><button type="button" data-mode="login" aria-pressed="' + (!isSignup) + '">ورود</button>' +
       '<button type="button" data-mode="signup" aria-pressed="' + isSignup + '">ثبت‌نام</button></div>' +
       '<form id="account-form" class="panel-form">' +
       (isSignup ? '<label>نام و نام خانوادگی<input name="name" required autocomplete="name"></label>' : "") +
       '<label>شمارهٔ موبایل<input name="phone" required inputmode="numeric" placeholder="09xxxxxxxxx" dir="ltr" autocomplete="tel"></label>' +
       (isSignup ? '<label>ایمیل (اختیاری)<input name="email" type="email" dir="ltr" autocomplete="email"></label>' : "") +
+      (isSignup ? '<label>سال تولد (برای گروه سنی)<input name="birth_year" type="number" min="1920" max="2026" dir="ltr" placeholder="2012"></label>' : "") +
       '<label>رمز عبور<input name="password" type="password" required autocomplete="' + (isSignup ? "new-password" : "current-password") + '"></label>' +
       (isSignup ? '<label class="check-login"><input type="checkbox" name="consent" required><span>قوانین و سیاست حریم خصوصی هیوانو را خوانده‌ام و می‌پذیرم.</span></label>' : "") +
+      (isSignup ? '<div class="consent-block"><p class="small"><strong>سه رضایت جدا</strong> — هر کدام را می‌توانی بعداً لغو کنی.</p>' +
+        '<label class="check-login"><input type="checkbox" name="consent_program" checked><span>شرکت در برنامه‌ها و کارگاه‌ها</span></label>' +
+        '<label class="check-login"><input type="checkbox" name="consent_data" checked><span>پردازش داده برای پیشنهاد مسیر</span></label>' +
+        '<label class="check-login"><input type="checkbox" name="consent_media"><span>استفاده از تصویر و صدا (اختیاری)</span></label></div>' : "") +
       (isSignup ? '<label class="check-login"><input type="checkbox" name="marketing"><span>مایلم خبرها و پیشنهادهای هیوانو را دریافت کنم. (اختیاری)</span></label>' : "") +
       '<button class="btn btn--primary btn--block" type="submit">' + (isSignup ? "ساخت حساب" : "ورود") + "</button>" +
       '<p class="error" data-err role="alert"></p></form>' +
@@ -89,6 +95,9 @@
           var out = await api("/api/v1/auth/register", { method: "POST", body: {
             name: f.name.value, phone: f.phone.value, email: f.email.value,
             password: f.password.value, consent: f.consent.checked, marketing: f.marketing.checked,
+            birth_year: f.birth_year.value ? Number(f.birth_year.value) : null,
+            consent_program: f.consent_program.checked,
+            consent_data: f.consent_data.checked, consent_media: f.consent_media.checked,
           } });
           state.user = out.user; state.csrf = out.csrf;
         } else {
@@ -111,6 +120,7 @@
     var regs = o.registrations || [];
     var certs = o.certificates || [];
     var tickets = o.tickets || [];
+    var exp = state.experience || [];
 
     root.innerHTML =
       '<div class="panel-card account-card">' +
@@ -119,19 +129,23 @@
       '<button class="btn btn--ghost btn--sm" id="logout">خروج</button></div>' +
 
       '<div class="kpis">' +
-      '<div class="kpi"><span class="kpi__k">امتیاز باشگاه</span><strong class="kpi__v">' + fa(pts.total) + "</strong></div>" +
-      '<div class="kpi"><span class="kpi__k">سطح</span><strong class="kpi__v">' + esc(TIER[pts.tier.key] || pts.tier.key) + "</strong></div>" +
-      '<div class="kpi"><span class="kpi__k">ثبت‌نام‌ها</span><strong class="kpi__v">' + fa(regs.length) + "</strong></div>" +
+      '<div class="kpi"><span class="kpi__k">گروه سنی</span><strong class="kpi__v">' + esc(AGE_FA[u.age_group] || "—") + "</strong></div>" +
+      '<div class="kpi"><span class="kpi__k">برنامه‌ها</span><strong class="kpi__v">' + fa(regs.length) + "</strong></div>" +
+      '<div class="kpi"><span class="kpi__k">تجربه‌های ثبت‌شده</span><strong class="kpi__v">' + fa(exp.length) + "</strong></div>" +
       '<div class="kpi"><span class="kpi__k">گواهی‌ها</span><strong class="kpi__v">' + fa(certs.length) + "</strong></div></div>" +
-      (pts.tier.next ? '<p class="small muted">' + fa(pts.tier.next.remaining) + " امتیاز تا سطح " + esc(TIER[pts.tier.next.key] || pts.tier.next.key) + "</p>" : "") +
 
-      '<h2 style="margin-top:26px">ثبت‌نام‌های من</h2>' +
+      experienceBlock() +
+      consentsBlock() +
+      guardianBlock() +
+      suggestionsBlock() +
+
+      '<h2 style="margin-top:26px">برنامه‌های من</h2>' +
       '<div class="table-wrap"><table class="atable"><thead><tr><th>رویداد</th><th>کد</th><th>وضعیت</th><th>تاریخ</th></tr></thead><tbody>' +
       (regs.length ? regs.map(function (r) {
         var st = STATUS[r.status] || ["", r.status];
         return "<tr><td>" + esc(r.event) + "</td><td class='ltr small'>" + esc(r.code) + "</td><td><span class='tag tag--" + st[0] + "'>" + st[1] +
           "</span></td><td class='small'>" + faDate(r.created_at) + "</td></tr>";
-      }).join("") : '<tr><td colspan="4" class="muted">هنوز در رویدادی ثبت‌نام نکرده‌اید. <a href="/up/events.html">رویدادها</a></td></tr>') + "</tbody></table></div>" +
+      }).join("") : '<tr><td colspan="4" class="muted">هنوز در رویدادی ثبت‌نام نکرده‌اید. <a href="/hivamooz/programs/">برنامه‌ها</a></td></tr>') + "</tbody></table></div>" +
 
       '<h2 style="margin-top:26px">گواهی‌های من</h2>' +
       '<div class="table-wrap"><table class="atable"><thead><tr><th>عنوان</th><th>سریال</th><th>تاریخ</th><th>استعلام</th></tr></thead><tbody>' +
@@ -162,6 +176,7 @@
       '<p class="error" data-err role="alert"></p></form>' +
       "</div>";
 
+    bindAccountHandlers();
     document.getElementById("logout").addEventListener("click", async function () {
       try { await api("/api/v1/auth/logout", { method: "POST", body: {} }); } catch (e) {}
       state.user = null; state.overview = null; guest("login");
@@ -189,12 +204,159 @@
     });
   }
 
+
+  var AGE_FA = { "10-12": "۱۰–۱۲", "13-15": "۱۳–۱۵", "16-18": "۱۶–۱۸", adult: "بزرگ‌سال" };
+  var CONSENT_FA = {
+    program: ["شرکت در برنامه", "اجازهٔ حضور در کارگاه و رویداد"],
+    data: ["پردازش داده", "استفاده از داده برای پیشنهاد مسیر"],
+    media: ["تصویر و انتشار", "استفاده از تصویر و صدا"],
+  };
+
+  function experienceBlock() {
+    var exp = state.experience || [];
+    var rows = exp.length ? exp.map(function (x) {
+      var kindFa = { experience: "تجربه", reflection: "بازتاب", evidence: "شاهد", next_step: "قدم بعدی" }[x.kind] || x.kind;
+      return "<tr><td><span class='tag'>" + esc(kindFa) + "</span></td><td>" + esc(x.title) + "</td><td class='small'>" + faDate(x.at) + "</td></tr>";
+    }).join("") : '<tr><td colspan="3" class="muted">هنوز تجربه‌ای ثبت نکرده‌ای.</td></tr>';
+    return '<h2 style="margin-top:26px">پروندهٔ تجربه</h2>' +
+      '<p class="small muted">تجربه، بازتاب و شاهد را اینجا ثبت کن. هر مورد می‌تواند خصوصی بماند یا برای والد نمایش داده شود.</p>' +
+      '<form class="panel-form" id="exp-form" style="margin-top:10px"><div class="form-grid">' +
+      '<label>نوع<select name="kind"><option value="experience">تجربه</option><option value="reflection">بازتاب</option><option value="evidence">شاهد</option><option value="next_step">قدم بعدی</option></select></label>' +
+      '<label>عنوان<input name="title" required></label>' +
+      '<label>نمایش برای<select name="visibility"><option value="private">فقط خودم</option><option value="guardian">والد</option><option value="shared">اشتراک</option></select></label>' +
+      '<label class="field--full">توضیح<textarea name="body" rows="2"></textarea></label>' +
+      '<div class="field" style="justify-content:end"><button class="btn btn--primary btn--sm" type="submit">ثبت</button></div></div></form>' +
+      '<div class="table-wrap" style="margin-top:10px"><table class="atable"><thead><tr><th>نوع</th><th>عنوان</th><th>تاریخ</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+  }
+
+  function consentsBlock() {
+    var c = (state.consents && state.consents.consents) || {};
+    return '<h2 style="margin-top:26px">رضایت‌های من</h2>' +
+      '<p class="small muted">سه رضایت جدا و قابل لغو. لغو رضایت داده، پیشنهادها را متوقف می‌کند.</p>' +
+      '<div class="consent-list">' + Object.keys(CONSENT_FA).map(function (k) {
+        var on = c[k] && c[k].granted;
+        return '<div class="consent-row"><div><strong>' + esc(CONSENT_FA[k][0]) + "</strong><p class='small muted'>" + esc(CONSENT_FA[k][1]) + "</p></div>" +
+          '<button class="btn btn--' + (on ? "ghost" : "primary") + ' btn--sm" data-consent="' + k + '" data-on="' + (on ? "0" : "1") + '">' +
+          (on ? "لغو" : "می‌دهم") + "</button></div>";
+      }).join("") + "</div>";
+  }
+
+  function guardianBlock() {
+    var g = state.guardian || { children: [], guardians: [] };
+    var kids = (g.children || []).filter(function (x) { return x.status !== "revoked"; }).map(function (x) {
+      var st = x.status === "active" ? '<span class="tag tag--ok">فعال</span>' : '<span class="tag tag--warn">در انتظار</span>';
+      return "<tr><td>" + esc(x.name) + "</td><td>" + st + "</td><td class='ltr small'>" + (x.status === "pending" ? esc(x.code) : "—") + "</td>" +
+        "<td><button class='btn btn--ghost btn--sm' data-overview='" + x.id + "'" + (x.status === "active" ? "" : " disabled") + ">گزارش</button> " +
+        '<button class="btn btn--ghost btn--sm" data-unlink="' + x.id + '">قطع</button></td></tr>';
+    }).join("");
+    var parents = (g.guardians || []).filter(function (x) { return x.status !== "revoked"; }).map(function (x) {
+      return "<li>" + esc(x.name) + " — " + (x.status === "active" ? "فعال" : "در انتظار") + "</li>";
+    }).join("");
+    return '<h2 style="margin-top:26px">پیوند والد و فرزند</h2>' +
+      '<p class="small muted">والد گزارش و رضایت‌ها را می‌بیند، نه پاسخ خام و یادداشت خصوصی.</p>' +
+      '<div class="form-grid" style="margin-top:10px">' +
+      '<form class="panel-form" id="invite-form"><label>شمارهٔ موبایل فرزند<input name="child_phone" required dir="ltr" placeholder="09xxxxxxxxx"></label>' +
+      '<button class="btn btn--primary btn--sm" type="submit" style="margin-top:8px">ساخت کد پیوند</button></form>' +
+      '<form class="panel-form" id="accept-form"><label>کد پیوند (اگر فرزند هستی)<input name="code" dir="ltr" placeholder="XXXXXX"></label>' +
+      '<button class="btn btn--ghost btn--sm" type="submit" style="margin-top:8px">پذیرش پیوند</button></form></div>' +
+      (kids ? '<div class="table-wrap" style="margin-top:10px"><table class="atable"><thead><tr><th>فرزند</th><th>وضعیت</th><th>کد</th><th></th></tr></thead><tbody>' + kids + "</tbody></table></div>" : "") +
+      (parents ? '<p class="small" style="margin-top:10px"><strong>والد من:</strong></p><ul class="footer-list">' + parents + "</ul>" : "") +
+      '<div id="child-overview"></div>';
+  }
+
+  function childOverview(d) {
+    var c = d.child || {};
+    var cf = { program: "شرکت در برنامه", data: "پردازش داده", media: "تصویر و انتشار" };
+    var cs = (d.consents || []).map(function (x) {
+      var on = x.granted && !x.revoked_at;
+      return "<li>" + esc(cf[x.kind] || x.kind) + ": " + (on ? "داده شده" : "لغو شده") + "</li>";
+    }).join("");
+    var sh = (d.shared_entries || []).map(function (x) {
+      var kf = { experience: "تجربه", reflection: "بازتاب", evidence: "شاهد", next_step: "قدم بعدی" }[x.kind] || x.kind;
+      return "<tr><td>" + esc(kf) + "</td><td>" + esc(x.title) + "</td><td class='small'>" + faDate(x.at) + "</td></tr>";
+    }).join("");
+    var r = d.registrations || {};
+    return '<div class="hv-principle" style="margin-top:14px"><h3>گزارش ' + esc(c.name) + " · گروه " + esc(AGE_FA[c.age_group] || "—") + "</h3>" +
+      '<p class="small muted">پاسخ خام و یادداشت خصوصی نوجوان نمایش داده نمی‌شود.</p>' +
+      "<p>برنامه‌ها: " + fa(r.total || 0) + " ثبت‌نام · " + fa(r.confirmed || 0) + " تأییدشده</p>" +
+      (cs ? '<p class="small"><strong>رضایت‌ها:</strong></p><ul class="footer-list">' + cs + "</ul>" : "") +
+      (sh ? '<div class="table-wrap" style="margin-top:10px"><table class="atable"><thead><tr><th>نوع</th><th>عنوان</th><th>تاریخ</th></tr></thead><tbody>' + sh + "</tbody></table></div>"
+          : '<p class="small muted">هنوز موردی برای اشتراک با والد ثبت نشده است.</p>') + "</div>";
+  }
+
+  function suggestionsBlock() {
+    var list = state.suggestions || [];
+    if (!list.length) return "";
+    return '<h2 style="margin-top:26px">پیشنهاد بعدی</h2>' +
+      '<p class="small muted">پیشنهادها احتمالی‌اند و جای آزمون تشخیصی یا تعیین شغل را نمی‌گیرند.</p>' +
+      list.slice(0, 3).map(function (s) {
+        var alts = Array.isArray(s.alternatives) ? s.alternatives : [];
+        return '<div class="hv-principle" style="margin-top:10px"><h3>' + esc(s.title) + "</h3><p>" + esc(s.reason) + "</p>" +
+          '<p class="small muted">اطمینان: ' + esc({ low: "کم", medium: "متوسط", high: "بالا" }[s.confidence] || s.confidence) +
+          (alts.length ? " · گزینه‌های دیگر: " + esc(alts.join("، ")) : "") + "</p></div>";
+      }).join("");
+  }
+
+  function bindAccountHandlers() {
+    var expForm = document.getElementById("exp-form");
+    if (expForm) expForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      try {
+        await api("/api/v1/me/experience", { method: "POST", body: {
+          kind: expForm.kind.value, title: expForm.title.value, body: expForm.body.value, visibility: expForm.visibility.value,
+        } });
+        toast("ثبت شد"); await load();
+      } catch (ex) { toast(ex.message, false); }
+    });
+    var inv = document.getElementById("invite-form");
+    if (inv) inv.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      try {
+        var out = await api("/api/v1/me/guardian/invite", { method: "POST", body: { child_phone: inv.child_phone.value } });
+        toast("کد پیوند: " + (out.code || "—")); await load();
+      } catch (ex) { toast(ex.message, false); }
+    });
+    var acc = document.getElementById("accept-form");
+    if (acc) acc.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      try {
+        await api("/api/v1/me/guardian/accept", { method: "POST", body: { code: acc.code.value } });
+        toast("پیوند برقرار شد"); await load();
+      } catch (ex) { toast(ex.message, false); }
+    });
+    if (globalBound) return;
+    globalBound = true;
+    root.addEventListener("click", async function (e) {
+      var c = e.target.closest("[data-consent]");
+      var u = e.target.closest("[data-unlink]");
+      var ov = e.target.closest("[data-overview]");
+      try {
+        if (c) {
+          await api("/api/v1/me/consents", { method: "POST", body: { kind: c.getAttribute("data-consent"), granted: c.getAttribute("data-on") === "1" } });
+          toast("رضایت به‌روز شد"); await load();
+        }
+        if (u) {
+          await api("/api/v1/me/guardian/" + u.getAttribute("data-unlink"), { method: "DELETE" });
+          toast("پیوند قطع شد"); await load();
+        }
+        if (ov) {
+          var d = await api("/api/v1/me/guardian/" + ov.getAttribute("data-overview") + "/overview");
+          document.getElementById("child-overview").innerHTML = childOverview(d);
+        }
+      } catch (ex) { toast(ex.message, false); }
+    });
+  }
+
   async function load() {
     try {
       var me = await api("/api/v1/me");
       if (me.user.role !== "member") { location.href = "/panel/"; return; }
       state.user = me.user; state.csrf = me.csrf;
       state.overview = await api("/api/v1/me/overview");
+      state.consents = await api("/api/v1/me/consents").catch(function () { return null; });
+      state.experience = await api("/api/v1/me/experience").catch(function () { return []; });
+      state.guardian = await api("/api/v1/me/guardian").catch(function () { return { children: [], guardians: [] }; });
+      state.suggestions = await api("/api/v1/me/suggestions").catch(function () { return []; });
       profile();
     } catch (ex) {
       if (ex.status === 401) { guest("login"); return; }

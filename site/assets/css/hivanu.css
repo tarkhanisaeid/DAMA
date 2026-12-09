@@ -129,3 +129,16 @@
   .nav { display: none; }
   .hv-gate__roles { grid-template-columns: 1fr; }
 }
+
+/* ——— حساب نوجوان: رضایت، پروندهٔ تجربه، پیوند والد ——— */
+.consent-list { display: grid; gap: 10px; margin-top: 12px; }
+.consent-row { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-alt); }
+.consent-row p { margin: 2px 0 0; }
+.consent-row .btn { flex: none; }
+.hv-principle h3 { margin: 0 0 6px; font-size: 1rem; }
+.hv-principle p { margin: 0; }
+@media (max-width: 640px) {
+  .consent-row { flex-direction: column; align-items: stretch; }
+  .consent-row .btn { width: 100%; }
+}

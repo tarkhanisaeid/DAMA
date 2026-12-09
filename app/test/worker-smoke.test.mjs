@@ -75,3 +75,21 @@ test("مسیرهای مدیریتی فاز ۳ بدون ورود بسته‌ان�
     assert.equal(res.status, 401, path);
   }
 });
+
+test("مسیرهای حساب هیوانو بدون ورود بسته‌اند", async () => {
+  for (const path of [
+    "/api/v1/me/consents",
+    "/api/v1/me/experience",
+    "/api/v1/me/suggestions",
+    "/api/v1/me/guardian",
+  ]) {
+    const res = await call(path);
+    assert.equal(res.status, 401, path);
+  }
+  const invite = await call("/api/v1/me/guardian/invite", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ child_phone: "09120000002" }),
+  });
+  assert.equal(invite.status, 401);
+});
