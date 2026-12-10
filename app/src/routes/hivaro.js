@@ -55,6 +55,12 @@ const MISSION_MAP = {
     { indicator: "post_fail_actions", dimension: "perseverance" },
     { indicator: "switch_recovery", dimension: "flexibility" },
   ],
+  // GR-01 — دویدن گُرگُر: واکنش سریع و پیگیری هدف
+  runner: [
+    { indicator: "first_action_ms", dimension: "planning" },
+    { indicator: "post_fail_actions", dimension: "perseverance" },
+    { indicator: "accuracy", dimension: "adaptability" },
+  ],
   // GR-02 — تونل‌های موش کور: مسیریابی و تجسم فضایی
   tunnels: [
     { indicator: "first_action_ms", dimension: "planning" },
@@ -103,6 +109,13 @@ export function computeIndicators(events, missionKey) {
   };
 
   // مأموریت مسیریابی: نسبت مرحله‌های کامل‌شده به مرحله‌های رهاشده
+  if (missionKey === "runner") {
+    // دونده: نسبت مرحله‌های رسیده به کل برخوردهای تله و پایان‌ها
+    const cleared = list.filter((e) => e.kind === "success").length;
+    const lost = list.filter((e) => e.kind === "fail").length;
+    out.accuracy = cleared + lost ? cleared / (cleared + lost) : 0;
+  }
+
   if (missionKey === "tunnels") {
     const solved = list.filter((e) => e.kind === "success").length;
     const dropped = list.filter((e) => e.kind === "fail").length;

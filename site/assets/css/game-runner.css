@@ -1,0 +1,125 @@
+/* GR-01 — دویدن گُرگُر · استایل بازی
+   همان زبان گرگران: کاغذ کرم، جوهر، و رنگ‌های پالت دنیا. */
+
+.rg {
+  --rg-ink: #122436;
+  --rg-paper: #f0e6dc;
+  --rg-paper-2: #e8dccb;
+  --rg-gold: #c79a3c;
+  --rg-red: #e60a0a;
+  --rg-green: #7c8f2a;
+}
+
+[data-theme="dark"] .rg {
+  --rg-paper: #16211f;
+  --rg-paper-2: #1d2a28;
+  --rg-ink: #f0e6dc;
+}
+
+.rg .hv-game__body { gap: 12px; position: relative; }
+
+.rg-avatar {
+  display: inline-grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 50%;
+  overflow: hidden; background: var(--rg-paper); flex: none;
+}
+.rg-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+
+/* ────────── نوار وضعیت ────────── */
+.rg-hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rg-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--rg-paper); color: var(--rg-ink);
+  border: 1.5px solid color-mix(in srgb, var(--rg-ink) 16%, transparent);
+  font-size: .8rem; font-weight: 600;
+}
+.rg-chip--lives { color: var(--rg-red); letter-spacing: .12em; font-size: .95rem; }
+.rg-chip--soft { font-weight: 500; opacity: .82; }
+
+.rg-progress {
+  height: 7px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--rg-ink) 12%, transparent);
+}
+.rg-progress__fill {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--rg-gold), var(--rg-green));
+  border-radius: 999px; transition: width .12s linear;
+}
+
+/* ────────── صحنه ────────── */
+.rg-stage {
+  position: relative; margin-inline: auto;
+  width: 100%; max-width: 960px;
+  border-radius: 18px; overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--rg-ink) 18%, transparent);
+  background: var(--rg-paper);
+}
+.rg-canvas {
+  display: block; width: 100%; height: auto;
+  touch-action: manipulation; cursor: pointer;
+}
+.rg-tip {
+  margin: 0; padding: 8px 12px;
+  font-size: .8rem; color: var(--ink-soft);
+  background: var(--surface); border-top: 1.5px solid var(--line);
+  text-align: center;
+}
+
+.rg-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.rg-jump {
+  min-width: 148px; min-height: 46px;
+  font-weight: 700; letter-spacing: .02em;
+}
+
+/* ────────── آموزش ────────── */
+.rg-tut {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; padding: 18px;
+  background: rgba(10, 18, 24, .62); backdrop-filter: blur(4px);
+}
+.rg-tut__card {
+  display: grid; grid-template-columns: 118px 1fr; gap: 18px;
+  width: min(100%, 560px); padding: 20px;
+  border-radius: 22px; background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid var(--line);
+}
+.rg-tut__pic {
+  width: 118px; height: 156px; object-fit: contain;
+  border-radius: 14px; background: #f0e6dc;
+  border: 1.5px solid var(--line);
+}
+.rg-tut__text h2 { margin: 0 0 8px; font-size: 1.25rem; color: var(--ink); }
+.rg-tut__steps {
+  margin: 0 0 16px; padding-inline-start: 18px;
+  display: grid; gap: 6px; font-size: .9rem; line-height: 1.7; color: var(--ink-soft);
+}
+.rg-tut__text .btn { width: 100%; }
+
+/* ────────── پایان مرحله ────────── */
+.rg-over {
+  position: absolute; inset: 0; z-index: 5;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(18, 36, 54, .58); backdrop-filter: blur(3px);
+}
+.rg-stage .rg-over { border-radius: 18px; }
+.rg-over__card {
+  width: min(100%, 380px); padding: 20px;
+  border-radius: 18px; background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--line); box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.rg-over__card h3 { margin: 0 0 6px; font-size: 1.15rem; color: var(--ink); }
+.rg-over__card p { margin: 0 0 14px; }
+.rg-over__card .hero__actions { justify-content: center; }
+
+@media (max-width: 560px) {
+  .rg-tut__card { grid-template-columns: 1fr; text-align: center; }
+  .rg-tut__pic { width: 88px; height: 116px; margin-inline: auto; }
+  .rg-jump { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-progress__fill { transition: none; }
+}

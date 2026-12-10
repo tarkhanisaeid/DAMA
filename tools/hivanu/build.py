@@ -705,11 +705,13 @@ def build_hivaro_play():
          "بازی‌های کوتاه هیوارو برای کشف علاقه و دیدن شیوهٔ مواجهه با مسئله.",
          body, "../../", "hivaro/",
          extra_class="hv-playpage",
-         head_extra='<link rel="stylesheet" href="../../assets/css/game-tunnels.css">',
+         head_extra=('<link rel="stylesheet" href="../../assets/css/game-tunnels.css">'
+                       '<link rel="stylesheet" href="../../assets/css/game-runner.css">'),
          scripts=(
              '<script src="../../assets/js/hivaro-sdk.js" defer></script>'
              '<script src="../../assets/js/hivaro-games.js" defer></script>'
-             '<script src="../../assets/js/game-tunnels.js" defer></script>'
+             '<script src="../../assets/js/game-tunnels.js" defer></script>',
+        '<script src="../../assets/js/game-runner.js" defer></script>'
              '<script src="../../assets/js/hivaro-play.js" defer></script>'
              '<script src="../../assets/js/hivaro-criterion.js" defer></script>'
          ))
