@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import path from "node:path";
 
 const SITE = path.resolve("site");
@@ -109,6 +109,49 @@ test("صفحات عمومی قابل ایندکس‌اند و پنل و حساب
   assert.ok(!map.includes("/panel/") && !map.includes("/legal/"));
 });
 
+test("هر صفحهٔ عمومی کارت اشتراک‌گذاری و نشانی یکتا دارد", () => {
+  // نشانی نسبی در og:image را شبکه‌های اجتماعی و پیام‌رسان‌ها نمی‌خوانند و
+  // پیش‌نمایش پیوند بدون تصویر می‌ماند؛ نشانی باید مطلق و فایل موجود باشد.
+  const bad = [];
+  for (const file of walk(SITE).filter((f) => f.endsWith(".html"))) {
+    const rel = path.relative(SITE, file);
+    const text = readFileSync(file, "utf8");
+    if (rel === "404.html") {
+      assert.ok(text.includes('name="robots" content="noindex'), "صفحهٔ ۴۰۴ نباید ایندکس شود");
+      continue;
+    }
+    const og = text.match(/<meta property="og:image" content="([^"]+)"/);
+    if (!og) { bad.push(`${rel}: og:image ندارد`); continue; }
+    if (!og[1].startsWith("https://")) { bad.push(`${rel}: og:image نسبی است`); continue; }
+    const local = path.join(SITE, og[1].replace(/^https:\/\/[^/]+\//, ""));
+    if (!existsSync(local)) bad.push(`${rel}: ${og[1]} وجود ندارد`);
+    if (!text.includes('<link rel="canonical" href="https://')) bad.push(`${rel}: canonical ندارد`);
+    if (!text.includes('<meta property="og:url" content="https://')) bad.push(`${rel}: og:url ندارد`);
+    if (!text.includes('<meta name="twitter:card" content="summary_large_image">')) {
+      bad.push(`${rel}: twitter:card ندارد`);
+    }
+  }
+  assert.deepEqual(bad, []);
+
+  const home = readFileSync(path.join(SITE, "index.html"), "utf8");
+  assert.ok(home.includes('<link rel="canonical" href="https://hivanu.tarkhani-saeid.workers.dev/">'),
+    "نشانی ریشه باید پایان با اسلش باشد");
+
+  const map = readFileSync(path.join(SITE, "sitemap.xml"), "utf8");
+  assert.ok(!map.includes("/index.html"), "نقشهٔ سایت نباید /index.html بسازد");
+});
+
+test("صفحهٔ ۴۰۴ در هر عمقی درست بار می‌شود", () => {
+  // 404.html برای هر نشانی ناشناسی سرو می‌شود؛ اگر مسیرهایش نسبی باشند،
+  // روی «/a/b/c» استایل و لوگو از مسیر غلط خوانده می‌شوند.
+  const html = readFileSync(path.join(SITE, "404.html"), "utf8");
+  const relative = [...html.matchAll(/(?:href|src)="(?!\/|https?:|#|tel:|mailto:)([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((u) => !u.startsWith("/"));
+  assert.deepEqual(relative, [], "این مسیرهای ۴۰۴ نسبی‌اند");
+  assert.ok(html.includes('data-prefix="/"'), "اسکریپت‌های ۴۰۴ باید از ریشه نشانی بسازند");
+});
+
 test("واژهٔ «جهان» در نمای عمومی به «دنیا» تبدیل شده است", () => {
   const pages = walk(SITE).filter((f) => f.endsWith(".html"));
   const hits = [];
@@ -155,6 +198,48 @@ test("هر کلاس استفاده‌شده در صفحات عمومی در CSS 
   }
   const missing = [...used].filter((c) => !defined.has(c)).sort();
   assert.deepEqual(missing, [], "این کلاس‌ها استایل ندارند");
+});
+
+/* کنتراست WCAG: متن معمولی حداقل ۴٫۵:۱. رنگ‌های تزئینی و پرکردن معاف‌اند،
+   ولی هر رنگی که color می‌شود باید روی زمینهٔ خودش خوانا باشد. */
+function luminance(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test("رنگ متن صفحات عمومی کنتراست کافی دارد", () => {
+  const read = (f) => readFileSync(path.join(SITE, "assets", "css", f), "utf8");
+  const main = read("hivanu.css");
+  const ghaz = read("world-ghaz.css");
+
+  // توکن‌های پایه از بلوک :root
+  const token = (css, name) => {
+    const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+    assert.ok(m, `توکن --${name} پیدا نشد`);
+    return m[1].toLowerCase();
+  };
+
+  const checks = [
+    ["متن اصلی", token(main, "ink"), token(main, "bg")],
+    ["متن ملایم", token(main, "ink-soft"), token(main, "bg")],
+    ["متن کم‌رنگ", token(main, "muted"), token(main, "bg")],
+    ["متن دکمهٔ پر", token(main, "on-brand"), token(main, "brand-fill")],
+    ["متن روی نوار تیره", token(main, "on-dark-muted"), token(main, "bg-deep")],
+    ["نقش کاراکتر غازگُلَنگ", token(ghaz, "gh-beak-text"), token(ghaz, "gh-paper")],
+    ["قدرت ویژه در غازگُلَنگ", token(ghaz, "gh-green-text"), token(ghaz, "gh-paper")],
+    ["متن ملایم غازگُلَنگ", token(ghaz, "gh-soft"), token(ghaz, "gh-cream")],
+  ];
+  const bad = [];
+  for (const [name, fg, bg] of checks) {
+    const r = contrast(fg, bg);
+    if (r < 4.5) bad.push(`${name}: ${fg} روی ${bg} = ${r.toFixed(2)}:۱`);
+  }
+  assert.deepEqual(bad, [], "این ترکیب‌های رنگی خوانا نیستند");
 });
 
 test("هر قلاب متن در صفحه‌ها در manifest هست و هر کلید manifest قلاب دارد", () => {

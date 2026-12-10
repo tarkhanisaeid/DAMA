@@ -117,8 +117,38 @@ def footer(prefix):
 </footer>'''
 
 
-def page(path, title, desc, body, prefix="", active="", extra_class="", scripts="", head_extra=""):
-    depth = "../" * path.count("/")
+# کارت پیش‌نمایش اشتراک‌گذاری: ۱۲۰۰×۶۳۰، JPEG، زیر سقف حجم. شبکه‌های اجتماعی
+# لوگوی کوچک را خوب نشان نمی‌دهند؛ این تصویر همان هنر خود دنیاهاست.
+SHARE_CARD = "assets/brand/hivanu/share-default.jpg"
+SHARE_CARDS = {"ghazgolang": "assets/brand/hivanu/share-ghaz.jpg"}
+
+
+def page_url(path):
+    """نشانی یکتای صفحه برای canonical و og:url.
+
+    «index.html» به «/» تبدیل می‌شود تا هر صفحه یک نشانی رسمی داشته باشد و
+    صفحهٔ اول و صفحه‌های بخش‌ها با و بدون index.html دو نسخه حساب نشوند.
+    """
+    if path.endswith("index.html"):
+        path = path[: -len("index.html")]
+    return f"{SITE_URL}/{path}" if path else f"{SITE_URL}/"
+
+
+def page(path, title, desc, body, prefix="", active="", extra_class="", scripts="",
+         head_extra="", og_image=None, noindex=False, root=False):
+    # صفحهٔ ۴۰۴ در هر نشانی ناشناسی سرو می‌شود، پس مسیر نسبی در آن می‌شکند
+    # («/a/b/c» یعنی CSS از «/a/b/assets/...» خوانده می‌شود). همهٔ مسیرهای
+    # این صفحه مطلق‌اند تا در هر عمقی درست بار شود.
+    if root:
+        prefix, depth = "/", "/"
+    else:
+        depth = "../" * path.count("/")
+    url = page_url(path)
+    # پیش‌نمایش اشتراک‌گذاری باید نشانی مطلق باشد؛ مسیر نسبی در شبکه‌های
+    # اجتماعی و پیام‌رسان‌ها تصویر نمی‌دهد.
+    og_img = f"{SITE_URL}/{og_image or SHARE_CARD}"
+    robots = '<meta name="robots" content="noindex, nofollow">\n' if noindex else ""
+    canonical = "" if noindex else f'<link rel="canonical" href="{url}">\n'
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
@@ -127,10 +157,20 @@ def page(path, title, desc, body, prefix="", active="", extra_class="", scripts=
 {THEME_INIT}
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta property="og:title" content="{esc(title)}">
+{robots}{canonical}<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{prefix}assets/brand/hivanu/logo-horizontal.png">
+<meta property="og:site_name" content="HIVANU">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{og_img}">
+<meta property="og:image:alt" content="{esc(title)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{og_img}">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b141b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{prefix}assets/brand/hivanu/favicon.png" type="image/png">
 <link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{prefix}assets/css/hivanu.css">
@@ -621,7 +661,7 @@ def build_worlds():
                 if w["slug"] == "ghazgolang" else "")
         page(f'worlds/{w["slug"]}.html', f'دنیای {w["fa"]} | HIVANU',
              f'دروازهٔ دنیای داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/",
-             head_extra=head)
+             head_extra=head, og_image=SHARE_CARDS.get(w["slug"]))
 
 
 
@@ -1048,6 +1088,7 @@ def build_hivaro_play():
 <section class="hv-gamepage">
   <div class="container">
     <nav class="crumbs"><a href="../../index.html">خانه</a> ← <a href="../">هیوارو</a> ← <span>بازی‌ها</span></nav>
+    <h1 class="sr-only">بازی‌های هیوارو</h1>
     <div id="hivaro-play" class="hv-play"></div>
     <noscript><p class="hv-soon"><strong>برای بازی، جاوااسکریپت لازم است</strong><span>بازی‌ها در مرورگر اجرا می‌شوند.</span></p></noscript>
     <p class="hv-gamepage__foot">
@@ -1144,7 +1185,8 @@ def build_404():
     <a class="hv-card" style="--hv:#6b5aa8" href="/worlds/"><span class="hv-card__en">WORLDS</span><h3>دنیاها</h3><p>دروازهٔ دنیاهای داستانی.</p><div class="hv-card__foot"><span class="hv-arrow">←</span></div></a>
   </div>
 </div></section>'''
-    page("404.html", "صفحه پیدا نشد | HIVANU", "نشانی موردنظر پیدا نشد.", body, "")
+    page("404.html", "صفحه پیدا نشد | HIVANU", "نشانی موردنظر پیدا نشد.", body, "",
+         noindex=True, root=True)
 
 
 
@@ -1292,9 +1334,8 @@ def build_sitemap():
         rel = f.relative_to(SITE).as_posix()
         if rel.split("/")[0] in skip or rel == "404.html":
             continue
-        if rel.endswith("/index.html"):
-            rel = rel[: -len("index.html")]
-        urls.append(f"{SITE_URL}/{rel}")
+        # صفحهٔ اول با نشانی ریشه می‌آید، نه /index.html
+        urls.append(page_url(rel))
     body = "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

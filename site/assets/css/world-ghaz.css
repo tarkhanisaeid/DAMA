@@ -14,6 +14,10 @@
   --gh-soft: #6b5e52;
   --gh-line: #e3d7be;
   --gh-card-bg: #ffffff;
+  /* نسخهٔ تیره‌ترِ منقار و چمن برای متن روی کاغذ روشن.
+     رنگ اصلی برای پرکردن و نقش‌ها می‌ماند؛ برای متن کنتراست کافی ندارد. */
+  --gh-beak-text: #b04a12;
+  --gh-green-text: #367a29;
 }
 
 [data-theme="dark"] .gh-hero, [data-theme="dark"] .gh-band {
@@ -23,6 +27,9 @@
   --gh-soft: #cbbda9;
   --gh-line: #3a2f24;
   --gh-ink: #fbf5e6;
+  /* روی زمینهٔ تیره خود رنگ‌های روشن پالت کنتراست کافی دارند. */
+  --gh-beak-text: #e8752a;
+  --gh-green-text: #4fa83c;
 }
 
 /* ── هیرو */
@@ -170,10 +177,10 @@
   font: 700 .68rem/1 system-ui; letter-spacing: .14em; color: var(--gh-soft); order: -1;
 }
 .gh-cast__body h3 { margin: 0; font-size: 1.24rem; color: var(--gh-ink); }
-.gh-cast__role { margin: 0; font-size: .84rem; font-weight: 600; color: var(--gh-beak); }
+.gh-cast__role { margin: 0; font-size: .84rem; font-weight: 600; color: var(--gh-beak-text); }
 .gh-cast--villain .gh-cast__role { color: var(--gh-red); }
 .gh-cast__power { margin: 4px 0 0; font-size: .84rem; line-height: 1.8; color: var(--gh-ink); }
-.gh-cast__power strong { color: var(--gh-green); }
+.gh-cast__power strong { color: var(--gh-green-text); }
 .gh-cast__line { margin: 0; font-size: .82rem; line-height: 1.8; color: var(--gh-soft); }
 
 .gh-subhead {
@@ -264,7 +271,7 @@
 .gh-game__en { font: 700 .7rem/1 system-ui; letter-spacing: .12em; color: var(--gh-soft); }
 .gh-game strong { font-size: 1.1rem; }
 .gh-game__desc { font-size: .86rem; line-height: 1.75; color: var(--gh-soft); }
-.gh-game__tag { font-size: .74rem; font-weight: 600; color: var(--gh-green); }
+.gh-game__tag { font-size: .74rem; font-weight: 600; color: var(--gh-green-text); }
 .gh-game__go { margin-top: 4px; font-weight: 700; font-size: .86rem; color: var(--gh-red); }
 .gh-empty {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
