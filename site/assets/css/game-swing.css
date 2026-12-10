@@ -1,0 +1,139 @@
+/* ZERO-01 — تابِ چوبی · استایل بازی
+   همان زبان زیرو: جوهر سبزتیره، کاغذ آفتابی، سرخِ شنل و ارغوانی زی. */
+
+.sw {
+  --sw-ink: #1d3b3f;
+  --sw-paper: #f2f6de;
+  --sw-paper-2: #e3ecd6;
+  --sw-teal: #2c8c8f;
+  --sw-red: #b23a30;
+  --sw-plum: #c4457e;
+  --sw-gold: #f2c23a;
+}
+
+[data-theme="dark"] .sw {
+  --sw-paper: #16252a;
+  --sw-paper-2: #1e3136;
+  --sw-ink: #eef4e4;
+}
+
+.sw .hv-game__body { gap: 12px; position: relative; }
+
+.sw-avatar {
+  display: inline-grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 50%;
+  overflow: hidden; background: var(--sw-paper); flex: none;
+}
+.sw-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+
+/* ────────── نوار وضعیت ────────── */
+.sw-hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sw-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--sw-paper); color: var(--sw-ink);
+  border: 1.5px solid color-mix(in srgb, var(--sw-ink) 16%, transparent);
+  font-size: .8rem; font-weight: 600;
+}
+.sw-chip--lives { color: var(--sw-plum); letter-spacing: .12em; font-size: .95rem; }
+.sw-chip--soft { font-weight: 500; opacity: .82; }
+
+.sw-progress {
+  height: 7px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--sw-ink) 12%, transparent);
+}
+.sw-progress__fill {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--sw-teal), var(--sw-plum));
+  border-radius: 999px; transition: width .12s linear;
+}
+
+/* ────────── صحنه ────────── */
+.sw-stage {
+  position: relative; margin-inline: auto;
+  width: 100%; max-width: 960px;
+  border-radius: 18px; overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--sw-ink) 18%, transparent);
+  background: var(--sw-paper);
+  touch-action: none;
+}
+.sw-canvas {
+  display: block; width: 100%; height: auto;
+  touch-action: none; cursor: grab;
+}
+.sw-canvas:active { cursor: grabbing; }
+.sw-tip {
+  margin: 0; padding: 8px 12px;
+  font-size: .8rem; color: var(--ink-soft);
+  background: var(--surface); border-top: 1.5px solid var(--line);
+  text-align: center;
+}
+
+.sw-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.sw-hold {
+  min-width: 168px; min-height: 46px;
+  font-weight: 700; letter-spacing: .02em;
+  touch-action: none;
+}
+
+/* ────────── آموزش ────────── */
+.sw-tut {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; padding: 18px;
+  background: rgba(12, 26, 28, .64); backdrop-filter: blur(4px);
+}
+.sw-tut__card {
+  display: grid; grid-template-columns: 118px 1fr; gap: 18px;
+  width: min(100%, 560px); padding: 20px;
+  border-radius: 22px; background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid var(--line);
+}
+.sw-tut__pic {
+  width: 118px; height: 156px; object-fit: contain;
+  border-radius: 14px; background: #e3ecd6;
+  border: 1.5px solid var(--line);
+}
+.sw-tut__text h2 { margin: 0 0 8px; font-size: 1.25rem; color: var(--ink); }
+.sw-tut__steps {
+  margin: 0 0 16px; padding-inline-start: 18px;
+  display: grid; gap: 6px; font-size: .9rem; line-height: 1.7; color: var(--ink-soft);
+}
+.sw-tut__text .btn { width: 100%; }
+
+/* ────────── پایان مرحله ────────── */
+.sw-over {
+  position: absolute; inset: 0; z-index: 5;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(29, 59, 63, .6); backdrop-filter: blur(3px);
+}
+.sw-over__card {
+  width: min(100%, 380px); padding: 20px;
+  border-radius: 18px; background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--line); box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.sw-over__card h3 { margin: 0 0 6px; font-size: 1.15rem; color: var(--ink); }
+.sw-over__card p { margin: 0 0 14px; }
+.sw-over__card .hero__actions { justify-content: center; }
+
+@media (max-width: 560px) {
+  .sw-tut__card { grid-template-columns: 1fr; text-align: center; }
+  .sw-tut__pic { width: 88px; height: 116px; margin-inline: auto; }
+  .sw-hold { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-progress__fill { transition: none; }
+}
+
+/* ────────── انتخاب نقطهٔ شروع ────────── */
+.sw-start {
+  width: min(100%, 460px); margin: 6px auto; padding: 20px;
+  border-radius: 18px; text-align: center;
+  background: var(--sw-paper); color: var(--sw-ink);
+  border: 1.5px solid color-mix(in srgb, var(--sw-ink) 14%, transparent);
+}
+.sw-start h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.sw-start__text { margin: 0 0 16px; font-size: .9rem; line-height: 1.8; opacity: .8; }
+.sw-start__row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }

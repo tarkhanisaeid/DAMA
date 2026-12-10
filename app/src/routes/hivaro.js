@@ -61,6 +61,12 @@ const MISSION_MAP = {
     { indicator: "post_fail_actions", dimension: "perseverance" },
     { indicator: "accuracy", dimension: "adaptability" },
   ],
+  // ZERO-01 — تابِ چوبی: هماهنگی، زمان‌بندی و پیگیری هدف
+  swing: [
+    { indicator: "first_action_ms", dimension: "planning" },
+    { indicator: "post_fail_actions", dimension: "perseverance" },
+    { indicator: "accuracy", dimension: "adaptability" },
+  ],
   // GR-02 — تونل‌های موش کور: مسیریابی و تجسم فضایی
   tunnels: [
     { indicator: "first_action_ms", dimension: "planning" },
@@ -116,7 +122,8 @@ export function computeIndicators(events, missionKey) {
     out.accuracy = cleared + lost ? cleared / (cleared + lost) : 0;
   }
 
-  if (missionKey === "tunnels") {
+  if (missionKey === "tunnels" || missionKey === "swing") {
+    // مسیریابی و تاب: نسبت مرحله‌های رسیده به مجموع موفقیت و افتادن
     const solved = list.filter((e) => e.kind === "success").length;
     const dropped = list.filter((e) => e.kind === "fail").length;
     out.accuracy = solved + dropped ? solved / (solved + dropped) : 0;

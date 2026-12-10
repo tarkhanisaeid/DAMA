@@ -276,6 +276,15 @@ def build_gateway():
   <div class="sec-head"><div><span class="eyebrow">همین حالا</span><h2>بازی کن، بدون نصب</h2></div>
     <a class="link-arrow" href="hivazi/">کتابخانهٔ بازی‌ها</a></div>
   <div class="hz-grid hz-grid--home">
+    <a class="hz-card" href="hivaro/play/?m=swing" aria-label="بازی تابِ چوبی">
+      <span class="hz-card__media"><img class="hz-card__img" src="assets/img/games/zero01-swing-poster.webp" alt="" loading="lazy" decoding="async"></span>
+      <span class="hz-card__body">
+        <span class="hz-card__top"><span class="hz-card__cat">هماهنگی و زمان‌بندی</span><span class="hz-card__cat hz-card__cat--soft">۵ دقیقه</span></span>
+        <h3 class="hz-card__title">تابِ چوبی</h3>
+        <span class="hz-card__desc">رو به اشیای چوبی شهر می‌چسبد و تاب می‌خورد؛ تا درِ موزه پرواز کن.</span>
+        <span class="hz-card__go">بازی کن ←</span>
+      </span>
+    </a>
     <a class="hz-card" href="hivaro/play/?m=runner" aria-label="بازی دویدن گُرگُر">
       <span class="hz-card__media"><img class="hz-card__img" src="assets/img/games/gr01-gorgy-poster.webp" alt="" loading="lazy" decoding="async"></span>
       <span class="hz-card__body">
@@ -395,6 +404,11 @@ HIVARO_BODY = """
   <div class="sec-head"><div><span class="eyebrow">بازی‌ها</span><h2>همین حالا بازی کن</h2></div>
     <a class="link-arrow" href="play/">همهٔ بازی‌ها</a></div>
   <div class="hv-programs">
+    <a class="hv-program" href="play/?m=swing">
+      <div class="hv-program__top"><h3>تابِ چوبی</h3><span class="tag">۵ دقیقه</span></div>
+      <p>رو با نگه‌داشتن دکمه به اشیای چوبی می‌چسبد، تاب می‌خورد و به درِ موزه می‌رسد.</p>
+      <div class="hv-program__foot"><span class="small muted">دنیای زیرو · هماهنگی و زمان‌بندی · ۴ مرحله</span></div>
+    </a>
     <a class="hv-program" href="play/?m=runner">
       <div class="hv-program__top"><h3>دویدن گُرگُر</h3><span class="tag">۵ دقیقه</span></div>
       <p>گُرگُر می‌دود؛ سکه جمع کن، از بمب و تله و مرداب رد شو و به درِ خروج برس.</p>
@@ -462,7 +476,7 @@ HIVARO_BODY = """
 
 # وضعیت واقعی هر بخش — از ادعای «آماده» برای چیزی که نیست پرهیز می‌کند.
 STATUS_NOTE = {
-    "hivaro": "شش مأموریت کوتاه فعال است، از جمله دو بازی دنیای گرگران. گزارش توصیفی و پیشنهاد قدم بعدی ساخته شده. "
+    "hivaro": "هفت مأموریت کوتاه فعال است، از جمله دو بازی دنیای گرگران و یک بازی دنیای زیرو. گزارش توصیفی و پیشنهاد قدم بعدی ساخته شده. "
               "اعتبارسنجی روان‌سنجی هنوز انجام نشده و ادعا نمی‌شود.",
     "hivamooz": "برنامه‌ها فهرست شده‌اند؛ تاریخ و ثبت‌نام هر دوره پس از تأیید اعلام می‌شود.",
     "hivabazaar": "فروشگاه باز است؛ محصولات پس از تأیید عرضه اضافه می‌شوند.",
@@ -899,12 +913,14 @@ def build_hivaro_play():
          body, "../../", "hivaro/",
          extra_class="hv-playpage",
          head_extra=('<link rel="stylesheet" href="../../assets/css/game-tunnels.css">'
-                       '<link rel="stylesheet" href="../../assets/css/game-runner.css">'),
+                       '<link rel="stylesheet" href="../../assets/css/game-runner.css">'
+                       '<link rel="stylesheet" href="../../assets/css/game-swing.css">'),
          scripts=(
              '<script src="../../assets/js/hivaro-sdk.js" defer></script>'
              '<script src="../../assets/js/hivaro-games.js" defer></script>'
              '<script src="../../assets/js/game-tunnels.js" defer></script>',
         '<script src="../../assets/js/game-runner.js" defer></script>'
+             '<script src="../../assets/js/game-swing.js" defer></script>'
              '<script src="../../assets/js/hivaro-play.js" defer></script>'
              '<script src="../../assets/js/hivaro-criterion.js" defer></script>'
          ))
