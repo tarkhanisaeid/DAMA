@@ -91,6 +91,14 @@ test("هر تله از فهرست شناخته‌شده است و دو تلهٔ 
   }
 });
 
+test("کارت پایان مرحله به پوشش خودش وصل می‌شود، نه به متغیری از تابع دیگر", () => {
+  // رگرسیون: complete() به over ارجاع می‌داد که فقط داخل gameOver() تعریف شده بود.
+  const body = SRC.match(/function complete\(\)[\s\S]*?\n        \}/);
+  assert.ok(body, "تابع complete پیدا نشد");
+  assert.ok(body[0].includes("body.appendChild(next)"));
+  assert.ok(!body[0].includes("body.appendChild(over)"));
+});
+
 test("هر تله سکهٔ همراه دارد و سکه‌ها بالای زمین‌اند", () => {
   for (let i = 0; i < dbg.RUNNER_STAGES; i++) {
     const st = dbg.runnerStage(i);

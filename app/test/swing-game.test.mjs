@@ -90,6 +90,15 @@ test("ارتفاع اشیا در باند قابل‌گرفتن است و همه
   }
 });
 
+test("کارت پایان مرحله به پوشش خودش وصل می‌شود، نه به متغیری از تابع دیگر", () => {
+  // رگرسیون: در نسخهٔ اول، complete() به over ارجاع می‌داد که فقط داخل
+  // gameOver() تعریف شده بود و پس از پایان مرحله خطا می‌داد.
+  const body = SRC.match(/function complete\(\)[\s\S]*?\n        \}/);
+  assert.ok(body, "تابع complete پیدا نشد");
+  assert.ok(body[0].includes("body.appendChild(next)"));
+  assert.ok(!body[0].includes("body.appendChild(over)"));
+});
+
 test("هر شیء از فهرست همان مرحله است و دوتای هم‌نوع پشت‌سرهم نمی‌آید", () => {
   for (let i = 0; i < dbg.SWING_STAGES; i++) {
     const kinds = dbg.swingStageKinds(i);

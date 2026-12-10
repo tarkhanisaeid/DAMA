@@ -360,8 +360,8 @@
           });
           row.appendChild(go);
           card.appendChild(row);
-          over.appendChild(card);
-          body.appendChild(over);
+          next.appendChild(card);
+          body.appendChild(next);
         }
 
         function finishAll() {
