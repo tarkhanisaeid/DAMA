@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotate import annotate
-from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP, GORGARAN  # noqa: E402
+from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP, GORGARAN, ZERO  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
@@ -596,9 +596,15 @@ def build_worlds():
          "دروازهٔ دنیاهای داستانی هیوانو: زیرو، گرگران و غازگُلَنگ.", body, "../", "worlds/")
 
     for w in WORLDS:
-        body = story_world_page(w) if w.get("story") else world_page(w)
+        if w.get("story"):
+            body = zero_world_page(w) if w["slug"] == "zero" else story_world_page(w)
+        else:
+            body = world_page(w)
+        head = ('<link rel="stylesheet" href="../assets/css/world-zero.css">'
+                if w["slug"] == "zero" else "")
         page(f'worlds/{w["slug"]}.html', f'دنیای {w["fa"]} | HIVANU',
-             f'دروازهٔ دنیای داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/")
+             f'دروازهٔ دنیای داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/",
+             head_extra=head)
 
 
 
@@ -659,6 +665,133 @@ def world_page(w):
   <div class="hv-worlds">{others}</div>
 </div></section>'''
 
+
+
+# ───────────────────────────── دنیای زیرو
+def zero_world_page(w):
+    z = ZERO
+    links = "".join(f'<a class="btn btn--ghost btn--sm" href="../{s["slug"]}/">{esc(s["fa"])}</a>' for s in SECTIONS[:3])
+    others = "".join(world_card(x, "../") for x in WORLDS if x["slug"] != w["slug"])
+    swatches = "".join(
+        f'<li class="zw-swatch"><span class="zw-swatch__chip" style="--c:{c}"></span>'
+        f'<strong>{esc(n)}</strong><span class="zw-swatch__hex" dir="ltr">{c}</span>'
+        f'<span class="zw-swatch__use">{esc(u)}</span></li>' for c, n, u in z["palette"])
+    rules = "".join(
+        f'<div class="zw-rule"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t, d in z["language"])
+    cast = "".join(
+        f'<article class="zw-cast zw-cast--{esc(c["side"])}">'
+        f'<div class="zw-cast__art"><img src="../{esc(c["img"])}" alt="{esc(c["name"])}" loading="lazy" decoding="async"></div>'
+        f'<div class="zw-cast__body">'
+        f'<span class="zw-cast__en" dir="ltr">{esc(c["en"])}</span>'
+        f'<h3>{esc(c["name"])}</h3>'
+        f'<p class="zw-cast__role">{esc(c["role"])}</p>'
+        f'<p class="zw-cast__power"><strong>قدرت ویژه:</strong> {esc(c["power"])}</p>'
+        f'<p class="zw-cast__line">{esc(c["line"])}</p>'
+        f'</div></article>' for c in z["cast"])
+    side = "".join(
+        f'<li class="zw-neighbor"><strong>{esc(n)}</strong><span>{esc(d)}</span></li>'
+        for n, d in z["side_cast"])
+    places = "".join(
+        f'<div class="zw-place"><strong>{esc(t)}</strong><span>{esc(d)}</span></div>'
+        for t, d in z["places"])
+    facts = "".join(
+        f'<li><span>{esc(k)}</span><strong>{esc(v)}</strong></li>' for k, v in z["format"])
+    lineup = "".join(
+        f'<li class="zw-line"><strong>{esc(t)}</strong><span>{esc(d)}</span></li>' for t, d in z["lineup"])
+    games = "".join(
+        f'<a class="zw-game" href="../hivaro/play/?m={esc(g["key"])}">'
+        f'<span class="zw-game__en" dir="ltr">{esc(g["en"])}</span>'
+        f'<strong>{esc(g["fa"])}</strong>'
+        f'<span class="zw-game__desc">{esc(g["desc"])}</span>'
+        f'<span class="zw-game__tag">{esc(g["tag"])}</span>'
+        f'<span class="zw-game__go">بازی کن ←</span></a>' for g in z["games"])
+    if games:
+        games_block = f'''
+<section class="zw-band"><div class="container">
+  <div class="zw-head"><span class="zw-eyebrow">بازی‌های این دنیا</span><h2>حالا بازی کن</h2>
+    <p>بازی‌های کوتاه دنیای زیرو، با همان شخصیت‌ها و همان شهر. بدون نصب، در همان مرورگر.</p></div>
+  <div class="zw-games">{games}</div>
+</div></section>'''
+    else:
+        games_block = f'''
+<section class="zw-band"><div class="container">
+  <div class="zw-head"><span class="zw-eyebrow">بازی‌های این دنیا</span><h2>بازی در ساخت است</h2>
+    <p>نخستین بازی دنیای زیرو در حال ساخت است. تا آن موقع، بازی‌های بقیهٔ دنیاها را از هیوازی اجرا کن.</p></div>
+  <a class="btn btn--ghost btn--sm" href="../hivazi/">رفتن به هیوازی</a>
+</div></section>'''
+    return f'''
+<section class="zw-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="./">دنیاها</a> ← <span>{esc(w["fa"])}</span></nav>
+    <div class="zw-hero__grid">
+      <div class="zw-hero__text">
+        <p class="zw-kicker" dir="ltr">XERO · THINK OUT OF THE BOX</p>
+        <h1 class="zw-title">{esc(w["fa"])}</h1>
+        <p class="zw-lede">{esc(w["tag"])}</p>
+        <div class="hero__badges zw-badges"><span class="zw-chip">{esc(w["status"])}</span><span class="zw-chip">گروه سنی {esc(w["age"])}</span></div>
+        <ul class="zw-facts">{facts}</ul>
+        <div class="hero__actions">{links}</div>
+      </div>
+      <figure class="zw-hero__art">
+        <img src="../{esc(w["art"])}" alt="خیابان شهر زیرو: زی، رو و دهان گنده میان اشیای دورریخته" loading="eager" decoding="async" fetchpriority="high">
+        <figcaption>شهر زیرو — از تصویرهای رسمی دنیا</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="zw-band"><div class="container zw-origin">
+  <p class="zw-eyebrow">قصه از کجا می‌آید</p>
+  <p class="zw-origin__text">{esc(z["origin"])}</p>
+  <p class="zw-motto">«{esc(z["motto"])}»</p>
+  <p class="zw-theme">{esc(z["theme"])}</p>
+</div></section>
+
+<section class="zw-band zw-band--cream"><div class="container">
+  <div class="zw-head"><span class="zw-eyebrow">شخصیت‌ها</span><h2>دو ابرقهرمان و یک دشمن</h2>
+    <p>زی و رو در این شهر قهرمان‌اند، ولی هیچ‌کس جدی‌شان نمی‌گیرد؛ دهان گنده و نوچه‌هایش هم همین را دست‌مایهٔ خرابکاری می‌کنند.</p></div>
+  <div class="zw-cast-grid">{cast}</div>
+</div></section>
+
+<section class="zw-band"><div class="container">
+  <div class="zw-head"><span class="zw-eyebrow">دور و بر</span><h2>ساکنان شهر</h2>
+    <p>شهر زیرو فقط دربارهٔ زی و رو نیست؛ هر گوشه‌اش کسی هست با کار و عادت خودش.</p></div>
+  <ul class="zw-neighbors">{side}</ul>
+</div></section>
+
+<section class="zw-band zw-band--cream"><div class="container">
+  <div class="zw-head"><span class="zw-eyebrow">این دنیا</span><h2>شهر زیرو کجاست؟</h2></div>
+  <div class="zw-places">{places}</div>
+</div></section>
+
+<section class="zw-band"><div class="container">
+  <div class="zw-episode">
+    <span class="zw-eyebrow">{esc(z["episode"]["no"])}</span>
+    <h2>{esc(z["episode"]["title"])}</h2>
+    <p>{esc(z["episode"]["text"])}</p>
+    <p class="zw-note">این قسمت نمونه‌ای از قصهٔ دنیاست؛ متن کامل و ترتیب انتشار با صاحب داستان تعیین می‌شود.</p>
+  </div>
+</div></section>
+
+<section class="zw-band zw-band--cream"><div class="container">
+  <div class="zw-head"><span class="zw-eyebrow">هویت بصری</span><h2>زبان تصویری زیرو</h2>
+    <p>این پالت و این قاعده‌ها از خود تصویرهای رسمی دنیا گرفته شده‌اند.</p></div>
+  <ul class="zw-palette">{swatches}</ul>
+  <div class="zw-rules">{rules}</div>
+</div></section>
+{games_block}
+
+<section class="zw-band zw-band--cream"><div class="container">
+  <div class="zw-head"><span class="zw-eyebrow">در این دنیا</span><h2>چه چیزی ساخته می‌شود؟</h2></div>
+  <ul class="zw-lineup">{lineup}</ul>
+  <p class="zw-note">ترتیب انتشار و زمان‌بندی با صاحب داستان تعیین می‌شود؛ هیچ تاریخی اینجا اعلام نمی‌شود.</p>
+</div></section>
+
+<section class="zw-band"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">دنیاهای دیگر</span><h2>دروازهٔ دنیاها</h2></div>
+    <a class="link-arrow" href="./">همهٔ دنیاها ←</a></div>
+  <div class="hv-worlds">{others}</div>
+</div></section>'''
 
 
 # ───────────────────────────── صفحهٔ دنیای داستانی با هویت بصری
@@ -1040,11 +1173,19 @@ def annotate_site():
                 "key": e["key"], "page": e["page"], "tag": e["tag"],
                 "kind": e["kind"], "default": e["text"],
             })
-    # ساختار فشرده: [کلید, متن پیش‌فرض] — صفحه و تگ از خود کلید درمی‌آید.
-    rows = [[e["key"], e.get("default", "")] for e in
-            sorted(manifest.values(), key=lambda x: (x["page"], x["key"]))]
+    # ساختار فشرده v3: متن‌های تکراری (منو، فوتر، دکمه‌های یکسان) یک بار در
+    # جدول strings می‌آیند و هر ردیف فقط [کلید, شمارهٔ متن] را نگه می‌دارد.
+    # صفحه و تگ از خود کلید درمی‌آید، پس در فایل تکرار نمی‌شوند.
+    strings, ref, rows = [], {}, []
+    for e in sorted(manifest.values(), key=lambda x: (x["page"], x["key"])):
+        text = e.get("default", "")
+        if text not in ref:
+            ref[text] = len(strings)
+            strings.append(text)
+        rows.append([e["key"], ref[text]])
     (SITE / "content-manifest.json").write_text(
-        _json.dumps({"version": 2, "rows": rows}, ensure_ascii=False, separators=(",", ":")),
+        _json.dumps({"version": 3, "strings": strings, "rows": rows},
+                    ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
     return len(manifest)
 

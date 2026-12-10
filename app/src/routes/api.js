@@ -2588,7 +2588,10 @@ async function loadManifest(env) {
     if (res.ok) {
       const json = await res.json();
       const rows = json.rows || [];
-      for (const [key, text] of rows) {
+      // v3 متن‌ها را در جدول مشترک نگه می‌دارد؛ v2 خود متن را کنار کلید داشت.
+      const strings = Array.isArray(json.strings) ? json.strings : null;
+      for (const [key, ref] of rows) {
+        const text = strings ? (strings[ref] ?? "") : ref;
         const parts = String(key).split(":");
         const tag = parts.length >= 2 ? parts[parts.length - 2] : "";
         const page = parts.length >= 3 ? parts.slice(0, -2).join(":") : "site";

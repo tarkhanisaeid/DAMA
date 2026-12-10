@@ -159,8 +159,8 @@ test("هر کلاس استفاده‌شده در صفحات عمومی در CSS 
 
 test("هر قلاب متن در صفحه‌ها در manifest هست و هر کلید manifest قلاب دارد", () => {
   const manifest = JSON.parse(readFileSync(path.join(SITE, "content-manifest.json"), "utf8"));
-  // ساختار فشرده: rows = [[کلید, متن], ...]
-  const rows = manifest.rows.map(([key, text]) => ({ key, text }));
+  // ساختار فشرده v3: strings یک‌بار، rows = [[کلید, شمارهٔ متن], ...]
+  const rows = manifest.rows.map(([key, ref]) => ({ key, text: manifest.strings[ref] }));
   const byKey = new Map(rows.map((e) => [e.key, e]));
 
   const hooks = { text: new Set(), media: new Set() };
