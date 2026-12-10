@@ -2839,6 +2839,7 @@ export const SITE_SECTIONS = [
   { key: "programs", fa: "کارگاه‌های پیش‌رو" },
   { key: "parents", fa: "نوار والدین" },
   { key: "sections", fa: "شبکهٔ بخش‌ها" },
+  { key: "play", fa: "بازی‌های آماده" },
   { key: "gate", fa: "انتخاب نقش و سن" },
 ];
 

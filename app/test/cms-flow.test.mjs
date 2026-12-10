@@ -308,7 +308,7 @@ test("ترتیب و پنهان‌سازی بخش‌ها فقط با انتشار
   const env = makeEnv();
 
   const before = await (await getSectionsAdmin(env, req("/api/v1/admin/site/sections"))).json();
-  assert.equal(before.data.sections.length, 7);
+  assert.equal(before.data.sections.length, 8);
   assert.equal(before.data.sections[0].key, "hero");
 
   await saveSectionsDraft(env, req("/api/v1/admin/site/sections", {
@@ -320,6 +320,7 @@ test("ترتیب و پنهان‌سازی بخش‌ها فقط با انتشار
       { key: "programs", visible: true },
       { key: "parents", visible: true },
       { key: "sections", visible: true },
+      { key: "play", visible: true },
       { key: "gate", visible: true },
     ] },
   }));

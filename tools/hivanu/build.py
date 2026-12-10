@@ -272,6 +272,32 @@ def build_gateway():
   <div class="hv-grid">{"".join(section_card(s) for s in SECTIONS)}</div>
 </div></section>
 
+<section class="section" data-section="play"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">همین حالا</span><h2>بازی کن، بدون نصب</h2></div>
+    <a class="link-arrow" href="hivazi/">کتابخانهٔ بازی‌ها</a></div>
+  <div class="hz-grid hz-grid--home">
+    <a class="hz-card" href="hivaro/play/?m=runner" aria-label="بازی دویدن گُرگُر">
+      <span class="hz-card__media"><img class="hz-card__img" src="assets/img/games/gr01-gorgy-poster.webp" alt="" loading="lazy" decoding="async"></span>
+      <span class="hz-card__body">
+        <span class="hz-card__top"><span class="hz-card__cat">واکنش و تمرکز</span><span class="hz-card__cat hz-card__cat--soft">۵ دقیقه</span></span>
+        <h3 class="hz-card__title">دویدن گُرگُر</h3>
+        <span class="hz-card__desc">گُرگُر می‌دود؛ سکه جمع کن، از بمب و تله و مرداب رد شو و به درِ خروج برس.</span>
+        <span class="hz-card__go">بازی کن ←</span>
+      </span>
+    </a>
+    <a class="hz-card" href="hivaro/play/?m=tunnels" aria-label="بازی تونل‌های موش کور">
+      <span class="hz-card__media"><img class="hz-card__img" src="assets/img/games/gr02-mole-sheet.webp" alt="" loading="lazy" decoding="async"></span>
+      <span class="hz-card__body">
+        <span class="hz-card__top"><span class="hz-card__cat">مسیریابی</span><span class="hz-card__cat hz-card__cat--soft">۶ دقیقه</span></span>
+        <h3 class="hz-card__title">تونل‌های موش کور</h3>
+        <span class="hz-card__desc">تکه‌های تونل را بچرخان تا موش کور به زیر موزه برسد.</span>
+        <span class="hz-card__go">بازی کن ←</span>
+      </span>
+    </a>
+  </div>
+  <p class="hz-note">بازی‌ها در مرورگر اجرا می‌شوند و بدون نصب کار می‌کنند. ثبت داده فقط با رضایت خودت انجام می‌شود.</p>
+</div></section>
+
 <section class="section" data-section="gate"><div class="container">
   <div class="hv-gate">
     <div class="hv-gate__inner">
@@ -295,7 +321,8 @@ def build_gateway():
     </div>
   </div>
 </div></section>'''
-    page("index.html", "هیوانو | دنیای نوجوان‌ها", BRAND["intro"], body, "", "")
+    page("index.html", "هیوانو | دنیای نوجوان‌ها", BRAND["intro"], body, "", "",
+         head_extra='<link rel="stylesheet" href="assets/css/hivazi.css">')
 
 
 # ───────────────────────────── هیوانو چیست
@@ -425,13 +452,29 @@ HIVARO_BODY = """
 
 # وضعیت واقعی هر بخش — از ادعای «آماده» برای چیزی که نیست پرهیز می‌کند.
 STATUS_NOTE = {
-    "hivaro": "سه مأموریت کوتاه فعال است. گزارش توصیفی و پیشنهاد قدم بعدی ساخته شده. "
+    "hivaro": "شش مأموریت کوتاه فعال است، از جمله دو بازی دنیای گرگران. گزارش توصیفی و پیشنهاد قدم بعدی ساخته شده. "
               "اعتبارسنجی روان‌سنجی هنوز انجام نشده و ادعا نمی‌شود.",
     "hivamooz": "برنامه‌ها فهرست شده‌اند؛ تاریخ و ثبت‌نام هر دوره پس از تأیید اعلام می‌شود.",
     "hivabazaar": "فروشگاه باز است؛ محصولات پس از تأیید عرضه اضافه می‌شوند.",
+    "hivazi": "بازی‌های آماده از همین صفحه قابل بازی‌اند؛ بازی تازه از پنل مدیریت به همین فهرست اضافه می‌شود.",
 }
-STATUS_TAG = {"hivaro": "ok", "hivamooz": "warn", "hivabazaar": "warn"}
-STATUS_LABEL = {"hivaro": "بازی‌ها فعال", "hivamooz": "به‌زودی", "hivabazaar": "به‌زودی"}
+STATUS_TAG = {"hivaro": "ok", "hivamooz": "warn", "hivabazaar": "warn", "hivazi": "ok"}
+STATUS_LABEL = {"hivaro": "بازی‌ها فعال", "hivamooz": "به‌زودی", "hivabazaar": "به‌زودی", "hivazi": "بازی‌ها فعال"}
+
+
+# ───────────────────────────── کتابخانهٔ بازی‌های هیوازی
+# فهرست از همان بانک مشترک هیوارو خوانده می‌شود؛ این صفحه فقط نمایش می‌دهد.
+HIVAZI_BODY = '''<section class="section section--alt" id="library"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">کتابخانهٔ بازی‌ها</span><h2>همین حالا بازی کن</h2></div>
+    <a class="link-arrow" href="../hivaro/play/">همهٔ بازی‌های هیوارو</a></div>
+  <p class="hz-lede">همهٔ بازی‌ها یک بانک مشترک دارند: آنچه در هیوازی می‌بینی، همان چیزی است که در هیوارو هم بازی می‌شود.</p>
+  <div class="hz-filter" data-hz-filter aria-label="صافی دسته‌بندی"></div>
+  <div class="hz-grid" data-games-host>
+    <p class="hz-status" data-hz-status>فهرست بازی‌ها در حال بارگذاری است…</p>
+  </div>
+  <noscript><p class="hz-status">برای دیدن فهرست بازی‌ها جاوااسکریپت لازم است. بازی‌ها از <a href="../hivaro/play/">صفحهٔ هیوارو</a> هم باز می‌شوند.</p></noscript>
+  <p class="hz-note">این بازی‌ها برای تجربه و سرگرمی‌اند؛ نتیجهٔ یک اجرا اندازه‌گیری توانایی نیست و هیچ رتبه‌بندی فردی در کار نیست.</p>
+</div></section>'''
 
 
 # ───────────────────────────── صفحهٔ هر بخش
@@ -449,6 +492,8 @@ def build_sections():
 </div></section>'''
         if s["slug"] == "hivaro":
             extra = HIVARO_BODY
+        if s["slug"] == "hivazi":
+            extra = HIVAZI_BODY
 
         if s["slug"] == "hivava":
             extra = f'''<section class="section section--alt"><div class="container">
@@ -482,7 +527,12 @@ def build_sections():
   </div>
 </div></section>
 {extra}'''
-        page(f'{s["slug"]}/index.html', f'{s["fa"]} | HIVANU', s["desc"], body, "../", f'{s["slug"]}/')
+        scripts = head_extra = ""
+        if s["slug"] == "hivazi":
+            head_extra = '<link rel="stylesheet" href="../assets/css/hivazi.css">'
+            scripts = '<script src="../assets/js/hivazi-library.js" defer></script>'
+        page(f'{s["slug"]}/index.html', f'{s["fa"]} | HIVANU', s["desc"], body, "../",
+             f'{s["slug"]}/', scripts=scripts, head_extra=head_extra)
 
 
 def program_card(p, prefix=""):
