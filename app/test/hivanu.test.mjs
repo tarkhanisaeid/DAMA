@@ -87,7 +87,9 @@ test("صفحهٔ حساب سه رضایت، پروندهٔ تجربه و پیو�
   assert.ok(js.includes("/api/v1/me/guardian/accept"));
   assert.ok(js.includes("پاسخ خام و یادداشت خصوصی نوجوان نمایش داده نمی‌شود."));
   assert.ok(js.includes("name=\"birth_year\""));
-  assert.ok(js.includes("name=\"consent_media\""));
+  for (const k of ["consent", "consent_program", "consent_data", "consent_media"]) {
+    assert.ok(js.includes('consentRow("' + k + '"'), `ردیف رضایت نیست: ${k}`);
+  }
 });
 
 test("صفحات عمومی قابل ایندکس‌اند و پنل و حساب نه", () => {
@@ -339,4 +341,42 @@ test("اصطلاحات مدیریتی و حقوقی از صفحه‌های عم�
     for (const w of banned) if (text.includes(w)) hits.push(`${path.relative(SITE, file)}: ${w}`);
   }
   assert.deepEqual(hits, [], "این صفحه‌ها هنوز زبان داخلی دارند");
+});
+
+test("رضایت در فرم ثبت‌نام روشن، توضیح‌دار و با لینک قوانین است", () => {
+  const js = readFileSync(path.join(SITE, "panel", "account.js"), "utf8");
+  // هر ردیف: تیک + عنوان + توضیح + لینک
+  assert.ok(/function consentRow\(name, title, desc, required\)/.test(js));
+  assert.ok(js.includes('class="consent-line"'));
+  assert.ok(js.includes('href="/legal/terms.html"'));
+  assert.ok(js.includes('href="/legal/privacy.html"'));
+  // هیچ تیکی از پیش زده نیست — شرط اعتبار رضایت
+  assert.ok(!/consent-line[\s\S]{0,400}?checked/.test(js), "تیک پیش‌فرض دیده شد");
+  assert.ok(js.includes('consentRow("consent", "قوانین و حریم خصوصی"'));
+  assert.ok(js.includes('consentRow("consent_data", "پردازش داده"'));
+});
+
+test("سرور رضایت برنامه را بدون تیک صریح نمی‌پذیرد", () => {
+  const api = readFileSync(path.resolve("app/src/routes/api.js"), "utf8");
+  assert.ok(api.includes('["program", bool(b.consent_program)]'));
+  assert.ok(!api.includes('b.consent_program === undefined ? true'));
+  assert.ok(api.includes('if (b.consent !== true) errs.push(["consent"'), "سفارش بدون پذیرش قوانین ثبت می‌شود");
+});
+
+test("صفحهٔ بازی، رضایت را در همان‌جا می‌گیرد", () => {
+  const js = readFileSync(path.join(SITE, "assets", "js", "hivaro-play.js"), "utf8");
+  assert.ok(js.includes("function inlineConsent"));
+  assert.ok(js.includes("kind: \"data\", granted: true"));
+  assert.ok(js.includes("/legal/privacy.html"));
+  assert.ok(js.includes("/legal/terms.html"));
+  assert.ok(js.includes("بدون ثبت بازی کنم"));
+});
+
+test("فرم سفارش، تیک قوانین لازم دارد", () => {
+  const html = readFileSync(path.join(SITE, "shop", "index.html"), "utf8");
+  assert.ok(html.includes('class="consent-line consent-line--compact"'));
+  assert.ok(/name="consent" required/.test(html));
+  const shop = readFileSync(path.join(SITE, "assets", "js", "shop.js"), "utf8");
+  assert.ok(shop.includes("form.consent.checked"));
+  assert.ok(shop.includes("consent: true"));
 });

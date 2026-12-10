@@ -64,6 +64,56 @@
       });
   }
 
+
+  /* ────────── رضایت در همان صفحه ──────────
+     تیک + توضیح کوتاه + لینک قوانین؛ با یک دکمه روشن می‌شود و بازی ادامه می‌یابد. */
+  function inlineConsent(host) {
+    HV.clear(host);
+    var card = el("div", "hv-play__card hv-consentgate");
+    card.appendChild(el("span", "eyebrow", "یک تیک کوچک"));
+    card.appendChild(el("h2", "", "اجازه می‌دهی این بازی داده ثبت کند؟"));
+    card.appendChild(el("p", "muted",
+      "با این اجازه، رفتار بازی برای ساخت گزارش توصیفی ثبت می‌شود. " +
+      "بدون آن هم می‌توانی بازی کنی، ولی پیشرفت و گزارش ذخیره نمی‌شود."));
+
+    var label = el("label", "consent-line");
+    var tick = el("input");
+    tick.type = "checkbox";
+    tick.setAttribute("aria-describedby", "consent-note");
+    var body = el("span", "consent-line__body");
+    body.appendChild(el("span", "consent-line__title", "پردازش داده برای گزارش هیوارو"));
+    var desc = el("span", "consent-line__desc", "فقط شواهد بازی؛ بدون ردیابی بیرون از سایت و بدون فروش داده.");
+    desc.id = "consent-note";
+    body.appendChild(desc);
+    var links = el("span", "consent-line__links");
+    var t1 = el("a", "", "حریم خصوصی");
+    t1.href = "/legal/privacy.html"; t1.target = "_blank"; t1.rel = "noopener";
+    var t2 = el("a", "", "قوانین");
+    t2.href = "/legal/terms.html"; t2.target = "_blank"; t2.rel = "noopener";
+    links.appendChild(t1); links.appendChild(document.createTextNode(" · ")); links.appendChild(t2);
+    body.appendChild(links);
+    label.appendChild(tick); label.appendChild(body);
+    card.appendChild(label);
+
+    var actions = el("div", "hero__actions");
+    var go = el("button", "btn btn--primary", "اجازه می‌دهم و ادامه");
+    go.type = "button"; go.disabled = true;
+    var skip = el("button", "btn btn--ghost", "بدون ثبت بازی کنم");
+    skip.type = "button";
+    tick.addEventListener("change", function () { go.disabled = !tick.checked; });
+    go.addEventListener("click", function () {
+      go.disabled = true;
+      HV.api("/api/v1/me/consents", { method: "POST", body: { kind: "data", granted: true } })
+        .then(function () { HV.toast("رضایت ثبت شد"); begin(true); })
+        .catch(function (e) { go.disabled = false; HV.toast(e.message || "ثبت نشد", 2600); });
+    });
+    skip.addEventListener("click", function () { startLocal(); });
+    actions.appendChild(go); actions.appendChild(skip);
+    card.appendChild(actions);
+    card.appendChild(el("p", "small muted", "ممکن است هر زمان از صفحهٔ حساب این اجازه را پس بگیری."));
+    host.appendChild(card);
+  }
+
   /* ────────── شروع یک بازی ────────── */
   function begin(assess) {
     var host = root;
@@ -80,13 +130,7 @@
         return;
       }
       if (info.local && !info.consent) {
-        // کاربر وارد شده ولی رضایت ندارد
-        HV.notice(host, "رضایت پردازش داده خاموش است",
-          "می‌توانی بازی کنی؛ فقط داده ثبت نمی‌شود و گزارش ساخته نمی‌شود.",
-          [
-            { text: "روشن کردن رضایت", href: "/account/", primary: true },
-            { text: "بازی بدون ثبت", onClick: function () { startGame(); } },
-          ]);
+        inlineConsent(host);
         return;
       }
       startGame();

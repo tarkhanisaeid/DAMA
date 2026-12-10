@@ -713,6 +713,11 @@ def build_shop():
       <label>موبایل<input name="phone" required dir="ltr" inputmode="numeric" placeholder="09xxxxxxxxx"></label>
       <label>ایمیل (اختیاری)<input name="email" type="email" dir="ltr"></label>
       <label>یادداشت<input name="note"></label>
+      <label class="consent-line consent-line--compact">
+        <input type="checkbox" name="consent" required>
+        <span class="consent-line__body"><span class="consent-line__title">قوانین فروشگاه را می‌پذیرم</span>
+        <span class="consent-line__links"><a href="../legal/terms.html" target="_blank" rel="noopener">قوانین</a> · <a href="../legal/privacy.html" target="_blank" rel="noopener">حریم خصوصی</a></span></span>
+      </label>
       <button class="btn btn--primary btn--block" type="submit">ثبت سفارش</button>
       <p class="error" data-order-error role="alert"></p>
     </form>

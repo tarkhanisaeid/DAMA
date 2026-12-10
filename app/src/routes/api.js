@@ -1734,6 +1734,7 @@ export async function createOrderPublic(env, request) {
   if (!rl.allowed) return fail("درخواست بیش از حد. کمی بعد دوباره امتحان کنید.", 429, "rate_limited");
   const b = await readJson(request, 32 * 1024);
   const errs = validateOrder(b);
+  if (b.consent !== true) errs.push(["consent", "پذیرش قوانین برای ثبت سفارش لازم است."]);
   if (errs.length) failValidation(errs);
 
   const items = [];
@@ -1754,6 +1755,9 @@ export async function createOrderPublic(env, request) {
     ...items.map((x) => env.DB.prepare(
       "INSERT INTO order_items (id, order_id, product_id, title, unit_price, qty) VALUES (?, ?, ?, ?, ?, ?)"
     ).bind(randomToken(12), id, x.product.id, x.product.title, x.product.price, x.qty)),
+    env.DB.prepare(
+      "INSERT INTO consents (id, user_id, doc_key, version, at, ip) VALUES (?, NULL, 'terms', '1.0', ?, ?)"
+    ).bind(randomToken(10), now(), clientIp(request)),
     ...items.map((x) => env.DB.prepare(
       "UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?"
     ).bind(x.qty, x.product.id, x.qty)),
@@ -2026,7 +2030,7 @@ export async function registerMember(env, request) {
 
   // سه رضایت جدا: شرکت در برنامه با ثبت‌نام، داده و تصویر فقط با تیک صریح.
   const grants = [
-    ["program", b.consent_program === undefined ? true : bool(b.consent_program)],
+    ["program", bool(b.consent_program)],
     ["data", bool(b.consent_data)],
     ["media", bool(b.consent_media)],
   ];

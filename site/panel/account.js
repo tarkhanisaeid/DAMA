@@ -50,6 +50,37 @@
   var TICKET = { open: "باز", pending: "در انتظار", answered: "پاسخ داده‌شده", resolved: "حل‌شده", closed: "بسته" };
   var TIER = { bronze: "برنزی", silver: "نقره‌ای", gold: "طلایی", platinum: "پلاتینیوم" };
 
+
+  /* ─────────── بلوک رضایت ثبت‌نام ───────────
+     هر رضایت با تیک روشن، توضیح یک‌خطی و لینک شرایط. هیچ تیکی از پیش زده نیست. */
+  function consentRow(name, title, desc, required) {
+    return '<label class="consent-line">' +
+      '<input type="checkbox" name="' + name + '"' + (required ? " required" : "") + '>' +
+      '<span class="consent-line__body">' +
+      '<span class="consent-line__title">' + esc(title) +
+      (required ? ' <span class="tag tag--warn">لازم</span>' : ' <span class="tag">اختیاری</span>') +
+      "</span>" +
+      '<span class="consent-line__desc">' + esc(desc) + "</span>" +
+      '<span class="consent-line__links"><a href="/legal/terms.html" target="_blank" rel="noopener">قوانین استفاده</a> · ' +
+      '<a href="/legal/privacy.html" target="_blank" rel="noopener">حریم خصوصی</a></span>' +
+      "</span></label>";
+  }
+
+  function consentBlock() {
+    return '<div class="consent-block">' +
+      '<p class="consent-block__title">پیش از ساخت حساب</p>' +
+      consentRow("consent", "قوانین و حریم خصوصی",
+        "شرایط استفاده و شیوهٔ نگهداری اطلاعات را خوانده‌ام و می‌پذیرم.", true) +
+      '<p class="consent-block__hint">سه رضایت زیر جدا هستند. هر کدام را هر زمان از حساب خودت می‌توانی روشن یا خاموش کنی.</p>' +
+      consentRow("consent_program", "شرکت در برنامه‌ها",
+        "برای ثبت‌نام در کارگاه و رویداد لازم است.", false) +
+      consentRow("consent_data", "پردازش داده",
+        "برای گزارش‌های هیوارو و پیشنهاد مسیر لازم است.", false) +
+      consentRow("consent_media", "تصویر و صدا",
+        "برای استفاده از عکس و ویدئو در گزارش‌ها و انتشار.", false) +
+      "</div>";
+  }
+
   /* ---------------- مهمان: ثبت‌نام / ورود ---------------- */
   function guest(mode) {
     var isSignup = mode === "signup";
@@ -68,11 +99,7 @@
       (isSignup ? '<label>ایمیل (اختیاری)<input name="email" type="email" dir="ltr" autocomplete="email"></label>' : "") +
       (isSignup ? '<label>سال تولد (برای گروه سنی)<input name="birth_year" type="number" min="1920" max="2026" dir="ltr" placeholder="2012"></label>' : "") +
       '<label>رمز عبور<input name="password" type="password" required autocomplete="' + (isSignup ? "new-password" : "current-password") + '"></label>' +
-      (isSignup ? '<label class="check-login"><input type="checkbox" name="consent" required><span>قوانین و سیاست حریم خصوصی هیوانو را خوانده‌ام و می‌پذیرم.</span></label>' : "") +
-      (isSignup ? '<div class="consent-block"><p class="small"><strong>سه رضایت جدا</strong> — هر کدام را می‌توانی بعداً لغو کنی.</p>' +
-        '<label class="check-login"><input type="checkbox" name="consent_program" checked><span>شرکت در برنامه‌ها و کارگاه‌ها</span></label>' +
-        '<label class="check-login"><input type="checkbox" name="consent_data" checked><span>پردازش داده برای پیشنهاد مسیر</span></label>' +
-        '<label class="check-login"><input type="checkbox" name="consent_media"><span>استفاده از تصویر و صدا (اختیاری)</span></label></div>' : "") +
+      (isSignup ? consentBlock() : "") +
       (isSignup ? '<label class="check-login"><input type="checkbox" name="marketing"><span>مایلم خبرها و پیشنهادهای هیوانو را دریافت کنم. (اختیاری)</span></label>' : "") +
       '<button class="btn btn--primary btn--block" type="submit">' + (isSignup ? "ساخت حساب" : "ورود") + "</button>" +
       '<p class="error" data-err role="alert"></p></form>' +
@@ -208,9 +235,9 @@
 
   var AGE_FA = { "10-12": "۱۰–۱۲", "13-15": "۱۳–۱۵", "16-18": "۱۶–۱۸", adult: "بزرگ‌سال" };
   var CONSENT_FA = {
-    program: ["شرکت در برنامه", "اجازهٔ حضور در کارگاه و رویداد"],
-    data: ["پردازش داده", "استفاده از داده برای پیشنهاد مسیر"],
-    media: ["تصویر و انتشار", "استفاده از تصویر و صدا"],
+    program: ["شرکت در برنامه‌ها", "برای ثبت‌نام در کارگاه و رویداد."],
+    data: ["پردازش داده", "برای گزارش هیوارو و پیشنهاد مسیر؛ بدون فروش داده."],
+    media: ["تصویر و صدا", "برای استفاده از عکس و ویدئو در گزارش و انتشار."],
   };
 
 
@@ -222,8 +249,9 @@
     if (!h.consent) {
       return '<h2 style="margin-top:26px">هیوارو</h2>' +
         '<div class="consent-row"><div><strong>پردازش داده برای هیوارو خاموش است</strong>' +
-        '<p class="small muted">تا این رضایت را روشن نکنی، هیچ شاهد یا گزارشی ثبت نمی‌شود.</p></div>' +
-        '<button class="btn btn--primary btn--sm" data-consent="data" data-on="1">روشن کن</button></div>';
+        '<p class="small muted">تا این رضایت را روشن نکنی، هیچ شاهد یا گزارشی ثبت نمی‌شود. ' +
+        '<a href="/legal/privacy.html" target="_blank" rel="noopener">حریم خصوصی</a></p></div>' +
+        '<button class="btn btn--primary btn--sm" data-consent="data" data-on="1">روشن می‌کنم</button></div>';
     }
 
     var ev = latest ? (latest.evidence || []).map(function (e) {
@@ -264,12 +292,18 @@
   function consentsBlock() {
     var c = (state.consents && state.consents.consents) || {};
     return '<h2 style="margin-top:26px">رضایت‌های من</h2>' +
-      '<p class="small muted">سه رضایت جدا و قابل لغو. لغو رضایت داده، پیشنهادها را متوقف می‌کند.</p>' +
+      '<p class="small muted">هر سه جدا هستند و اثرشان فوری است. اگر رضایت «پردازش داده» خاموش باشد، ' +
+      'هیوارو هیچ شاهدی ثبت نمی‌کند. <a href="/legal/privacy.html" target="_blank" rel="noopener">حریم خصوصی</a> · ' +
+      '<a href="/legal/terms.html" target="_blank" rel="noopener">قوانین</a></p>' +
       '<div class="consent-list">' + Object.keys(CONSENT_FA).map(function (k) {
         var on = c[k] && c[k].granted;
-        return '<div class="consent-row"><div><strong>' + esc(CONSENT_FA[k][0]) + "</strong><p class='small muted'>" + esc(CONSENT_FA[k][1]) + "</p></div>" +
+        return '<div class="consent-row"><div>' +
+          '<strong>' + esc(CONSENT_FA[k][0]) + '</strong>' +
+          '<p class="small muted">' + esc(CONSENT_FA[k][1]) + ' ' +
+          '<a href="/legal/privacy.html" target="_blank" rel="noopener">جزئیات</a></p></div>' +
+          '<span class="consent-row__state">' + (on ? "روشن" : "خاموش") + '</span>' +
           '<button class="btn btn--' + (on ? "ghost" : "primary") + ' btn--sm" data-consent="' + k + '" data-on="' + (on ? "0" : "1") + '">' +
-          (on ? "لغو" : "می‌دهم") + "</button></div>";
+          (on ? "پس می‌گیرم" : "روشن می‌کنم") + "</button></div>";
       }).join("") + "</div>";
   }
 

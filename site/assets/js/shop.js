@@ -85,6 +85,7 @@
       var err = form.querySelector("[data-order-error]");
       if (err) err.textContent = "";
       if (!items.length) { if (err) err.textContent = "سبد خرید خالی است."; return; }
+      if (!form.consent.checked) { if (err) err.textContent = "برای ثبت سفارش، پذیرش قوانین لازم است."; return; }
       var btn = form.querySelector("[type=submit]");
       if (btn) btn.disabled = true;
       try {
@@ -93,7 +94,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: form.name.value, phone: form.phone.value, email: form.email.value,
-            note: form.note.value, items: items,
+            note: form.note.value, items: items, consent: true,
           }),
         });
         var j = await res.json();
