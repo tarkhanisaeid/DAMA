@@ -159,8 +159,14 @@ test("هر کلاس استفاده‌شده در صفحات عمومی در CSS 
 
 test("هر قلاب متن در صفحه‌ها در manifest هست و هر کلید manifest قلاب دارد", () => {
   const manifest = JSON.parse(readFileSync(path.join(SITE, "content-manifest.json"), "utf8"));
-  // ساختار فشرده v3: strings یک‌بار، rows = [[کلید, شمارهٔ متن], ...]
-  const rows = manifest.rows.map(([key, ref]) => ({ key, text: manifest.strings[ref] }));
+  // ساختار فشرده v4: strings یک‌بار، rows = [[شمارهٔ صفحه, شمارهٔ تگ, ترتیب, متن], ...]
+  // و کلیدهای نام‌دار در custom = [[کلید, متن, ۱ اگر تصویر], ...].
+  const rows = [
+    ...manifest.rows.map(([p, t, n, s]) => ({
+      key: `${manifest.pages[p]}:${manifest.tags[t]}:${n}`, text: manifest.strings[s],
+    })),
+    ...manifest.custom.map(([key, s]) => ({ key, text: manifest.strings[s] })),
+  ];
   const byKey = new Map(rows.map((e) => [e.key, e]));
 
   const hooks = { text: new Set(), media: new Set() };
@@ -181,14 +187,22 @@ test("هر قلاب متن در صفحه‌ها در manifest هست و هر ک�
 
   assert.ok(rows.length > 500, "تعداد متن‌های قابل ویرایش کمتر از انتظار است");
   assert.ok(rows.some((e) => e.key.startsWith("global:")), "متن‌های مشترک سربرگ و فوتر علامت نخورده‌اند");
+  // جایگاه‌های تصویری نام‌دار باید در manifest هم تصویر شناخته شوند، نه متن.
+  for (const [key, , media] of manifest.custom) {
+    if (/^(world_|section_|logo_|home_hero$)/.test(key)) {
+      assert.equal(media, 1, `جایگاه ${key} باید تصویر باشد`);
+    }
+  }
 });
 
 test("کلید هر متن از متن ساخته نمی‌شود تا ویرایش، کلید را نشکند", () => {
   const manifest = JSON.parse(readFileSync(path.join(SITE, "content-manifest.json"), "utf8"));
-  for (const [key] of manifest.rows) {
-    // کلیدهای خودکار: مسیر:تگ:شماره — کلیدهای دستی قدیمی: نام ساده با زیرخط
-    assert.match(key, /^([a-z0-9/-]+:(global|h[1-4]|p|li|a|span|button|td|th|strong|small|label|figcaption|img):\d+|[a-z0-9_]+)$/, key);
+  const pattern = /^([a-z0-9/-]+:(global|h[1-4]|p|li|a|span|button|td|th|strong|small|label|figcaption|img):\d+|[a-z0-9_]+)$/;
+  // کلیدهای خودکار: مسیر:تگ:شماره — کلیدهای دستی قدیمی: نام ساده با زیرخط
+  for (const [p, t, n] of manifest.rows) {
+    assert.match(`${manifest.pages[p]}:${manifest.tags[t]}:${n}`, pattern);
   }
+  for (const [key] of manifest.custom) assert.match(key, pattern);
 });
 
 test("صفحه‌های عمومی اسکریپت اتصال محتوا را بار می‌کنند", () => {

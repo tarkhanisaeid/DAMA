@@ -1,0 +1,312 @@
+/* دنیای غازگُلَنگ — استایل اختصاصی صفحهٔ دنیا.
+   پالت از تصویرهای رسمی مجموعه گرفته شده است؛ هیچ رنگ تازه‌ای اضافه نشده. */
+
+.gh-hero, .gh-band {
+  --gh-ink: #14100f;
+  --gh-paper: #fdfbf0;
+  --gh-cream: #f6eedc;
+  --gh-beak: #e8752a;
+  --gh-sky: #7acdf5;
+  --gh-green: #4fa83c;
+  --gh-gold: #f1d16a;
+  --gh-night: #2a1052;
+  --gh-red: #9d2c28;
+  --gh-soft: #6b5e52;
+  --gh-line: #e3d7be;
+  --gh-card-bg: #ffffff;
+}
+
+[data-theme="dark"] .gh-hero, [data-theme="dark"] .gh-band {
+  --gh-paper: #17130f;
+  --gh-cream: #1d1813;
+  --gh-card-bg: #221c16;
+  --gh-soft: #cbbda9;
+  --gh-line: #3a2f24;
+  --gh-ink: #fbf5e6;
+}
+
+/* ── هیرو */
+.gh-hero {
+  background: var(--gh-ink);
+  background-image: radial-gradient(120% 90% at 12% -10%, rgba(241,209,106,.22), transparent 62%);
+  color: var(--gh-paper);
+  padding-block: clamp(22px, 3.4vw, 40px) clamp(36px, 5vw, 64px);
+}
+.gh-hero .crumbs, .gh-hero .crumbs a { color: rgba(253,251,240,.7); }
+.gh-hero__text { min-width: 0; }
+.gh-hero__grid {
+  display: grid; grid-template-columns: .92fr 1.08fr;
+  gap: clamp(24px, 4vw, 52px); align-items: center; margin-top: 16px;
+}
+.gh-kicker {
+  margin: 0 0 8px; font-family: var(--font-en);
+  font-size: .76rem; letter-spacing: .18em; color: var(--gh-gold);
+}
+.gh-title {
+  margin: 0 0 14px; font-size: clamp(2.9rem, 6.6vw, 5rem); line-height: 1;
+  color: var(--gh-paper); font-weight: 800; letter-spacing: -.01em;
+}
+.gh-lede {
+  margin: 0 0 18px; max-width: 42ch;
+  font-size: clamp(1rem, 1.5vw, 1.16rem); line-height: 1.9; color: rgba(253,251,240,.82);
+}
+.gh-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.gh-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1.5px solid rgba(253,251,240,.3);
+  background: rgba(253,251,240,.06);
+  color: var(--gh-paper); font-size: .8rem; font-weight: 600;
+}
+.gh-facts {
+  list-style: none; margin: 0 0 22px; padding: 0;
+  display: grid; gap: 6px; max-width: 34ch;
+}
+.gh-facts li { display: flex; justify-content: space-between; gap: 16px; font-size: .84rem; }
+.gh-facts span { color: rgba(253,251,240,.62); }
+.gh-facts strong { color: var(--gh-paper); font-weight: 600; }
+.gh-hero .btn--ghost { color: var(--gh-paper); border: 1.5px solid rgba(253,251,240,.5); background: transparent; }
+.gh-hero .btn--ghost:hover { background: var(--gh-paper); color: var(--gh-ink); }
+
+.gh-hero__art {
+  margin: 0; overflow: hidden; border-radius: 20px;
+  border: 3px solid var(--gh-ink);
+  background: #0b0908;
+  box-shadow: 14px 14px 0 -2px var(--gh-beak);
+}
+.gh-hero__art img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.gh-hero__art figcaption {
+  padding: 8px 14px; font-size: .74rem;
+  color: rgba(253,251,240,.72); background: #0b0908;
+  border-top: 1.5px solid rgba(253,251,240,.14);
+}
+
+/* ── بندها */
+.gh-band { background: var(--gh-cream); color: var(--gh-ink); padding-block: clamp(34px, 5vw, 64px); }
+.gh-band--paper { background: var(--gh-paper); border-block: 1.5px solid var(--gh-line); }
+.gh-eyebrow {
+  display: inline-block; margin: 0 0 10px;
+  font-size: .78rem; font-weight: 700; letter-spacing: .03em; color: var(--gh-soft);
+}
+.gh-head { margin-bottom: 26px; max-width: 64ch; }
+.gh-head h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.1rem); color: var(--gh-ink); }
+.gh-head p { margin: 0; color: var(--gh-soft); line-height: 1.85; }
+.gh-note {
+  margin-top: 18px; padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--gh-beak);
+  font-size: .86rem !important; line-height: 1.8; color: var(--gh-soft); max-width: 70ch;
+}
+
+/* ── شروع قصه */
+.gh-origin {
+  display: grid; grid-template-columns: 1.7fr .8fr;
+  gap: clamp(24px, 4vw, 48px); align-items: start;
+}
+.gh-origin__text {
+  margin: 0; font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  line-height: 2.05; color: var(--gh-ink);
+}
+.gh-motto {
+  margin: 26px 0 18px; padding: 18px 22px;
+  border-radius: 16px; border: 2.5px solid var(--gh-ink);
+  background: var(--gh-gold);
+  color: var(--gh-ink); font-weight: 800; font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+  text-align: center; transform: rotate(-.6deg);
+}
+.gh-theme { margin: 0; font-size: .98rem; line-height: 1.95; color: var(--gh-soft); max-width: 66ch; }
+.gh-poster { margin: 0; }
+.gh-poster img {
+  display: block; width: 100%; border-radius: 16px;
+  border: 3px solid var(--gh-ink); background: var(--gh-paper);
+  box-shadow: 9px 9px 0 -1px var(--gh-red);
+}
+.gh-poster figcaption {
+  margin-top: 10px; font-size: .76rem; line-height: 1.7; color: var(--gh-soft);
+}
+
+/* ── نقش‌ها */
+.gh-roles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.gh-role { margin: 0; display: flex; flex-direction: column; }
+.gh-role img {
+  display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 14px 14px 0 0; border: 2.5px solid var(--gh-ink); border-bottom: 0;
+  background: var(--gh-paper);
+}
+.gh-role figcaption {
+  display: grid; gap: 4px; padding: 10px 12px 14px;
+  border: 2.5px solid var(--gh-ink); border-top: 0;
+  border-radius: 0 0 14px 14px; background: var(--gh-paper);
+  flex: 1;
+}
+.gh-role strong { font-size: .98rem; color: var(--gh-ink); }
+.gh-role span { font-size: .8rem; line-height: 1.7; color: var(--gh-soft); }
+
+/* ── شخصیت‌ها */
+.gh-cast-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+}
+.gh-cast {
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 20px; border: 2.5px solid var(--gh-ink);
+  background: var(--gh-paper);
+  box-shadow: 7px 7px 0 -1px var(--gh-gold);
+}
+.gh-cast--hero { box-shadow: 7px 7px 0 -1px var(--gh-sky); }
+.gh-cast--villain { box-shadow: 7px 7px 0 -1px var(--gh-red); }
+.gh-cast__art {
+  aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(80% 70% at 50% 25%, #ffffff, var(--gh-sky));
+  border-bottom: 2.5px solid var(--gh-ink);
+}
+.gh-cast--villain .gh-cast__art { background: radial-gradient(80% 70% at 50% 25%, #ffffff, var(--gh-night)); }
+.gh-cast__art img { width: 100%; height: 100%; object-fit: cover; }
+.gh-cast__art--type { background: var(--gh-night); }
+.gh-cast__art--type span {
+  font: 800 clamp(3rem, 8vw, 4.4rem)/1 var(--font-en);
+  color: var(--gh-gold); letter-spacing: .06em;
+}
+.gh-cast__body { padding: 14px 16px 18px; display: grid; gap: 5px; }
+.gh-cast__en {
+  font: 700 .68rem/1 system-ui; letter-spacing: .14em; color: var(--gh-soft); order: -1;
+}
+.gh-cast__body h3 { margin: 0; font-size: 1.24rem; color: var(--gh-ink); }
+.gh-cast__role { margin: 0; font-size: .84rem; font-weight: 600; color: var(--gh-beak); }
+.gh-cast--villain .gh-cast__role { color: var(--gh-red); }
+.gh-cast__power { margin: 4px 0 0; font-size: .84rem; line-height: 1.8; color: var(--gh-ink); }
+.gh-cast__power strong { color: var(--gh-green); }
+.gh-cast__line { margin: 0; font-size: .82rem; line-height: 1.8; color: var(--gh-soft); }
+
+.gh-subhead {
+  margin: 34px 0 14px; font-size: 1.1rem; color: var(--gh-ink);
+  padding-bottom: 8px; border-bottom: 2px dashed var(--gh-line);
+}
+.gh-neighbors {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+}
+.gh-neighbor {
+  display: grid; gap: 4px; padding: 15px 17px;
+  border-radius: 14px; background: var(--gh-card-bg);
+  border: 1.5px solid var(--gh-line);
+}
+.gh-neighbor strong { color: var(--gh-ink); font-size: .98rem; }
+.gh-neighbor span { color: var(--gh-soft); font-size: .84rem; line-height: 1.75; }
+
+/* ── دهکده و جنگل */
+.gh-places {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px;
+}
+.gh-place {
+  display: grid; gap: 5px; padding: 18px 20px;
+  border-radius: 14px; border: 1.5px solid var(--gh-line);
+  border-inline-start: 5px solid var(--gh-green);
+  background: var(--gh-paper);
+}
+.gh-place:nth-child(even) { border-inline-start-color: var(--gh-beak); }
+.gh-place:nth-child(3n) { border-inline-start-color: var(--gh-sky); }
+.gh-place strong { color: var(--gh-ink); }
+.gh-place span { color: var(--gh-soft); font-size: .87rem; line-height: 1.8; }
+
+/* ── ساختار قسمت */
+.gh-steps {
+  list-style: none; counter-reset: gh-step; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+}
+.gh-step {
+  position: relative; padding: 20px 20px 20px 20px;
+  border-radius: 16px; background: var(--gh-paper);
+  border: 2.5px solid var(--gh-ink);
+}
+.gh-step::before {
+  counter-increment: gh-step;
+  content: counter(gh-step, persian);
+  display: inline-grid; place-items: center;
+  width: 34px; height: 34px; margin-bottom: 10px;
+  border-radius: 999px; background: var(--gh-ink); color: var(--gh-gold);
+  font-weight: 800; font-size: 1rem;
+}
+.gh-step strong { display: block; margin-bottom: 6px; font-size: 1rem; color: var(--gh-ink); }
+.gh-step p { margin: 0; font-size: .87rem; line-height: 1.85; color: var(--gh-soft); }
+
+/* ── هویت بصری */
+.gh-palette {
+  list-style: none; padding: 0; margin: 0 0 30px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.gh-swatch {
+  display: grid; gap: 3px; padding: 10px 10px 12px;
+  border-radius: 14px; border: 1.5px solid var(--gh-line); background: var(--gh-paper);
+}
+.gh-swatch__chip {
+  display: block; height: 52px; border-radius: 9px; margin-bottom: 6px;
+  background: var(--c); border: 1.5px solid rgba(20,16,15,.18);
+}
+.gh-swatch strong { font-size: .9rem; color: var(--gh-ink); }
+.gh-swatch__hex { font-size: .72rem; color: var(--gh-soft); letter-spacing: .04em; }
+.gh-swatch__use { font-size: .74rem; color: var(--gh-soft); }
+
+.gh-rules {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+}
+.gh-rule { padding: 17px 18px; border-radius: 14px; background: var(--gh-paper); border: 1.5px solid var(--gh-line); }
+.gh-rule h3 { margin: 0 0 6px; font-size: 1rem; color: var(--gh-ink); }
+.gh-rule p { margin: 0; font-size: .87rem; line-height: 1.8; color: var(--gh-soft); }
+
+/* ── بازی‌ها */
+.gh-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.gh-game {
+  display: grid; gap: 6px; padding: 18px; border-radius: 16px;
+  background: var(--gh-paper); border: 2.5px solid var(--gh-ink);
+  color: var(--gh-ink); text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.gh-game:hover, .gh-game:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.gh-game__en { font: 700 .7rem/1 system-ui; letter-spacing: .12em; color: var(--gh-soft); }
+.gh-game strong { font-size: 1.1rem; }
+.gh-game__desc { font-size: .86rem; line-height: 1.75; color: var(--gh-soft); }
+.gh-game__tag { font-size: .74rem; font-weight: 600; color: var(--gh-green); }
+.gh-game__go { margin-top: 4px; font-weight: 700; font-size: .86rem; color: var(--gh-red); }
+.gh-empty {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+}
+.gh-empty h2 { margin: 0 0 8px; font-size: clamp(1.4rem, 2.6vw, 1.9rem); color: var(--gh-ink); }
+.gh-empty p { margin: 0; max-width: 62ch; color: var(--gh-soft); line-height: 1.85; }
+.gh-empty .btn--ghost { border: 2px solid var(--gh-ink); color: var(--gh-ink); }
+
+/* ── این دنیا چه می‌سازد */
+.gh-lineup {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+}
+.gh-line {
+  display: grid; gap: 4px; padding: 17px;
+  border-radius: 14px; background: var(--gh-cream); border: 1.5px solid var(--gh-line);
+}
+.gh-line strong { color: var(--gh-ink); }
+.gh-line span { color: var(--gh-soft); font-size: .86rem; line-height: 1.75; }
+
+/* ── موبایل */
+@media (max-width: 1000px) {
+  .gh-roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .gh-hero__grid { grid-template-columns: 1fr; }
+  .gh-hero__art { order: -1; }
+  .gh-origin { grid-template-columns: 1fr; }
+  .gh-poster { max-width: 340px; }
+}
+@media (max-width: 620px) {
+  .gh-roles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .gh-role figcaption { padding: 8px 9px 11px; }
+  .gh-role strong { font-size: .88rem; }
+  .gh-role span { font-size: .74rem; }
+  .gh-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gh-cast-grid { grid-template-columns: 1fr; }
+  .gh-hero__art { box-shadow: 8px 8px 0 -2px var(--gh-beak); }
+  .gh-motto { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh-game { transition: none; }
+  .gh-game:hover, .gh-game:focus-visible { transform: none; }
+  .gh-motto { transform: none; }
+}

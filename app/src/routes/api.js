@@ -2588,20 +2588,42 @@ async function loadManifest(env) {
     if (res.ok) {
       const json = await res.json();
       const rows = json.rows || [];
-      // v3 متن‌ها را در جدول مشترک نگه می‌دارد؛ v2 خود متن را کنار کلید داشت.
+      // v3/v4 متن‌ها را در جدول مشترک نگه می‌دارند؛ v2 خود متن را کنار کلید داشت.
       const strings = Array.isArray(json.strings) ? json.strings : null;
-      for (const [key, ref] of rows) {
-        const text = strings ? (strings[ref] ?? "") : ref;
-        const parts = String(key).split(":");
-        const tag = parts.length >= 2 ? parts[parts.length - 2] : "";
-        const page = parts.length >= 3 ? parts.slice(0, -2).join(":") : "site";
-        map.set(key, { key, page, tag, kind: tag === "img" ? "media" : "text", default: text });
+      const textOf = (s) => (strings ? (strings[s] ?? "") : s);
+      if (json.version === 4 && Array.isArray(json.pages) && Array.isArray(json.tags)) {
+        // v4: ردیف = [شمارهٔ صفحه, شمارهٔ تگ, شمارهٔ ترتیب, شمارهٔ متن, ۱ اگر تصویر]
+        for (const [p, t, n, s, media] of rows) {
+          const page = json.pages[p] ?? "site";
+          const tag = json.tags[t] ?? "";
+          const key = `${page}:${tag}:${n}`;
+          map.set(key, { key, page, tag, kind: media || tag === "img" ? "media" : "text", default: textOf(s) });
+        }
+        for (const [key, s, media] of json.custom || []) {
+          map.set(key, { key, page: "site", tag: "", kind: media ? "media" : "text", default: textOf(s) });
+        }
+      } else {
+        for (const [key, ref] of rows) {
+          const text = textOf(ref);
+          const parts = String(key).split(":");
+          const tag = parts.length >= 2 ? parts[parts.length - 2] : "";
+          const page = parts.length >= 3 ? parts.slice(0, -2).join(":") : "site";
+          map.set(key, { key, page, tag, kind: tag === "img" ? "media" : "text", default: text });
+        }
       }
       loaded = map.size > 0;
     }
   } catch { /* بدون manifest: فقط جایگاه‌های ثابت */ }
+  // جایگاه‌های نام‌دار مرجع‌اند: نوع و برچسبشان از فهرست ثابت می‌آید، نه از حدس کلید.
   for (const [key, def] of Object.entries(SITE_SLOTS)) {
-    if (!map.has(key)) map.set(key, { key, page: "site", tag: "", kind: def.kind, default: "", fa: def.fa });
+    const cur = map.get(key);
+    if (cur) {
+      cur.kind = def.kind;
+      cur.fa = def.fa;
+      cur.hint = def.hint || "";
+    } else {
+      map.set(key, { key, page: "site", tag: "", kind: def.kind, default: "", fa: def.fa, hint: def.hint || "" });
+    }
   }
   if (loaded) MANIFEST_CACHE = map;
   return map;

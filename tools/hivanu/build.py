@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotate import annotate
-from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP, GORGARAN, ZERO  # noqa: E402
+from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP, GORGARAN, ZERO, GHAZGOLANG  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
@@ -611,11 +611,14 @@ def build_worlds():
 
     for w in WORLDS:
         if w.get("story"):
-            body = zero_world_page(w) if w["slug"] == "zero" else story_world_page(w)
+            body = zero_world_page(w) if w["slug"] == "zero" else (
+                ghaz_world_page(w) if w["slug"] == "ghazgolang" else story_world_page(w))
         else:
             body = world_page(w)
         head = ('<link rel="stylesheet" href="../assets/css/world-zero.css">'
-                if w["slug"] == "zero" else "")
+                if w["slug"] == "zero" else
+                '<link rel="stylesheet" href="../assets/css/world-ghaz.css">'
+                if w["slug"] == "ghazgolang" else "")
         page(f'worlds/{w["slug"]}.html', f'دنیای {w["fa"]} | HIVANU',
              f'دروازهٔ دنیای داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/",
              head_extra=head)
@@ -802,6 +805,151 @@ def zero_world_page(w):
 </div></section>
 
 <section class="zw-band"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">دنیاهای دیگر</span><h2>دروازهٔ دنیاها</h2></div>
+    <a class="link-arrow" href="./">همهٔ دنیاها ←</a></div>
+  <div class="hv-worlds">{others}</div>
+</div></section>'''
+
+
+# ───────────────────────────── دنیای غازگُلَنگ
+def ghaz_world_page(w):
+    g = GHAZGOLANG
+    links = "".join(f'<a class="btn btn--ghost btn--sm" href="../{s["slug"]}/">{esc(s["fa"])}</a>' for s in SECTIONS[:3])
+    others = "".join(world_card(x, "../") for x in WORLDS if x["slug"] != w["slug"])
+    swatches = "".join(
+        f'<li class="gh-swatch"><span class="gh-swatch__chip" style="--c:{c}"></span>'
+        f'<strong>{esc(n)}</strong><span class="gh-swatch__hex" dir="ltr">{c}</span>'
+        f'<span class="gh-swatch__use">{esc(u)}</span></li>' for c, n, u in g["palette"])
+    rules = "".join(
+        f'<div class="gh-rule"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t, d in g["language"])
+    roles = "".join(
+        f'<figure class="gh-role"><img src="../assets/img/worlds/{esc(img)}" '
+        f'alt="غاز در نقش {esc(t)}" loading="lazy" decoding="async">'
+        f'<figcaption><strong>{esc(t)}</strong><span>{esc(d)}</span></figcaption></figure>'
+        for t, d, img in g["roles"])
+    cast = "".join(
+        f'<article class="gh-cast gh-cast--{esc(c["side"])}">'
+        + (f'<div class="gh-cast__art"><img src="../{esc(c["img"])}" alt="{esc(c["name"])}" loading="lazy" decoding="async"></div>'
+           if c["img"] else
+           f'<div class="gh-cast__art gh-cast__art--type"><span dir="ltr">{esc(c["mark"])}</span></div>')
+        + f'<div class="gh-cast__body">'
+        f'<span class="gh-cast__en" dir="ltr">{esc(c["en"])}</span>'
+        f'<h3>{esc(c["name"])}</h3>'
+        f'<p class="gh-cast__role">{esc(c["role"])}</p>'
+        f'<p class="gh-cast__power"><strong>قدرت ویژه:</strong> {esc(c["power"])}</p>'
+        f'<p class="gh-cast__line">{esc(c["line"])}</p>'
+        f'</div></article>' for c in g["cast"])
+    side = "".join(
+        f'<li class="gh-neighbor"><strong>{esc(n)}</strong><span>{esc(d)}</span></li>'
+        for n, d in g["side_cast"])
+    places = "".join(
+        f'<div class="gh-place"><strong>{esc(t)}</strong><span>{esc(d)}</span></div>'
+        for t, d in g["places"])
+    steps = "".join(
+        f'<li class="gh-step"><strong>{esc(t)}</strong><p>{esc(d)}</p></li>'
+        for t, d in g["steps"])
+    facts = "".join(
+        f'<li><span>{esc(k)}</span><strong>{esc(v)}</strong></li>' for k, v in g["format"])
+    lineup = "".join(
+        f'<li class="gh-line"><strong>{esc(t)}</strong><span>{esc(d)}</span></li>' for t, d in g["lineup"])
+    games = "".join(
+        f'<a class="gh-game" href="../hivaro/play/?m={esc(x["key"])}">'
+        f'<span class="gh-game__en" dir="ltr">{esc(x["en"])}</span>'
+        f'<strong>{esc(x["fa"])}</strong>'
+        f'<span class="gh-game__desc">{esc(x["desc"])}</span>'
+        f'<span class="gh-game__tag">{esc(x["tag"])}</span>'
+        f'<span class="gh-game__go">بازی کن ←</span></a>' for x in g["games"])
+    if games:
+        games_block = f'''
+<section class="gh-band"><div class="container">
+  <div class="gh-head"><span class="gh-eyebrow">بازی‌های این دنیا</span><h2>حالا بازی کن</h2>
+    <p>بازی‌های کوتاه این دنیا، با همان دهکده و همان شخصیت‌ها. بدون نصب، در همان مرورگر.</p></div>
+  <div class="gh-games">{games}</div>
+</div></section>'''
+    else:
+        games_block = f'''
+<section class="gh-band"><div class="container gh-empty">
+  <div>
+    <span class="gh-eyebrow">بازی‌های این دنیا</span>
+    <h2>بازی این دنیا هنوز ساخته نشده</h2>
+    <p>قصه و شخصیت‌ها آماده‌اند؛ بازی کوتاه غازگُلَنگ در نوبت ساخت است. تا آن موقع، بازی‌های بقیهٔ دنیاها در هیوازی در دسترس‌اند.</p>
+  </div>
+  <a class="btn btn--ghost btn--sm" href="../hivazi/">رفتن به هیوازی</a>
+</div></section>'''
+    return f'''
+<section class="gh-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="./">دنیاها</a> ← <span>{esc(w["fa"])}</span></nav>
+    <div class="gh-hero__grid">
+      <div class="gh-hero__text">
+        <p class="gh-kicker" dir="ltr">GHAZGOLANG · DETECTIVE COMEDY</p>
+        <h1 class="gh-title">{esc(w["fa"])}</h1>
+        <p class="gh-lede">{esc(w["tag"])}</p>
+        <div class="hero__badges gh-badges"><span class="gh-chip">{esc(w["status"])}</span><span class="gh-chip">{esc(w["age"])}</span></div>
+        <ul class="gh-facts">{facts}</ul>
+        <div class="hero__actions">{links}</div>
+      </div>
+      <figure class="gh-hero__art">
+        <img data-media="world_ghazgolang" src="../assets/img/worlds/ghaz-hero.webp" alt="غاز کارآگاه و شیرِ شهردار؛ شیر نامه‌ای در دست دارد" loading="eager" decoding="async" fetchpriority="high">
+        <figcaption>غاز و شیرِ شهردار — از تصویرهای رسمی دنیا</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="gh-band"><div class="container gh-origin">
+  <div>
+    <p class="gh-eyebrow">قصه از کجا می‌آید</p>
+    <p class="gh-origin__text">{esc(g["origin"])}</p>
+    <p class="gh-motto">«{esc(g["motto"])}»</p>
+    <p class="gh-theme">{esc(g["theme"])}</p>
+  </div>
+  <figure class="gh-poster">
+    <img src="../assets/img/worlds/ghaz-poster.webp" alt="غاز با کلاه آشپزی، روی صحنهٔ پرده‌سرخ" loading="lazy" decoding="async">
+    <figcaption>پردهٔ سرخ — جایی که آیتم‌های کوتاه شروع می‌شوند</figcaption>
+  </figure>
+</div></section>
+
+<section class="gh-band gh-band--paper"><div class="container">
+  <div class="gh-head"><span class="gh-eyebrow">همیشه یک نقش</span><h2>غاز در هر قسمت یک نقش دارد</h2>
+    <p>پیش از قصهٔ کارآگاهی، غاز در آیتم‌های کوتاه هر بار لباس تازه‌ای می‌پوشید. این پنج نقش از خود تصویرهای مجموعه‌اند.</p></div>
+  <div class="gh-roles">{roles}</div>
+</div></section>
+
+<section class="gh-band"><div class="container">
+  <div class="gh-head"><span class="gh-eyebrow">شخصیت‌ها</span><h2>کارآگاه، دستیار و دشمن</h2>
+    <p>سه نفری که هر قسمت حول آن‌ها می‌چرخد.</p></div>
+  <div class="gh-cast-grid">{cast}</div>
+  <h3 class="gh-subhead">ساکنان دهکده</h3>
+  <ul class="gh-neighbors">{side}</ul>
+</div></section>
+
+<section class="gh-band gh-band--paper"><div class="container">
+  <div class="gh-head"><span class="gh-eyebrow">این دنیا</span><h2>دهکده و جنگل</h2></div>
+  <div class="gh-places">{places}</div>
+</div></section>
+
+<section class="gh-band"><div class="container">
+  <div class="gh-head"><span class="gh-eyebrow">ساختار قسمت</span><h2>هر قسمت چطور پیش می‌رود؟</h2>
+    <p>ترتیب ثابت قصه‌ها؛ همان چیزی که هر قسمت را از قسمت قبل جدا می‌کند.</p></div>
+  <ol class="gh-steps">{steps}</ol>
+</div></section>
+
+<section class="gh-band gh-band--paper"><div class="container">
+  <div class="gh-head"><span class="gh-eyebrow">هویت بصری</span><h2>زبان تصویری غازگُلَنگ</h2>
+    <p>این پالت و این قاعده‌ها از خود تصویرهای رسمی دنیا گرفته شده‌اند.</p></div>
+  <ul class="gh-palette">{swatches}</ul>
+  <div class="gh-rules">{rules}</div>
+</div></section>
+{games_block}
+
+<section class="gh-band gh-band--paper"><div class="container">
+  <div class="gh-head"><span class="gh-eyebrow">در این دنیا</span><h2>چه چیزی ساخته می‌شود؟</h2></div>
+  <ul class="gh-lineup">{lineup}</ul>
+  <p class="gh-note">{esc(w["note"])}</p>
+</div></section>
+
+<section class="gh-band"><div class="container">
   <div class="sec-head"><div><span class="eyebrow">دنیاهای دیگر</span><h2>دروازهٔ دنیاها</h2></div>
     <a class="link-arrow" href="./">همهٔ دنیاها ←</a></div>
   <div class="hv-worlds">{others}</div>
@@ -1189,18 +1337,39 @@ def annotate_site():
                 "key": e["key"], "page": e["page"], "tag": e["tag"],
                 "kind": e["kind"], "default": e["text"],
             })
-    # ساختار فشرده v3: متن‌های تکراری (منو، فوتر، دکمه‌های یکسان) یک بار در
-    # جدول strings می‌آیند و هر ردیف فقط [کلید, شمارهٔ متن] را نگه می‌دارد.
-    # صفحه و تگ از خود کلید درمی‌آید، پس در فایل تکرار نمی‌شوند.
-    strings, ref, rows = [], {}, []
+    # ساختار فشرده v4: متن‌های تکراری (منو، فوتر، دکمه‌های یکسان) یک بار در
+    # جدول strings می‌آیند. صفحه و تگ به شماره تبدیل می‌شوند تا در هر ردیف
+    # تکرار نشوند و ردیف فقط [شمارهٔ صفحه, شمارهٔ تگ, شمارهٔ ترتیب, شمارهٔ متن]
+    # باشد. ردیف‌های تصویر یک عضو پنجم دارند و کلیدهای نام‌دار در custom می‌آیند.
+    pages, tags = [], []
+    strings, ref, rows, custom = [], {}, [], []
+
+    def _idx(seq, value):
+        try:
+            return seq.index(value)
+        except ValueError:
+            seq.append(value)
+            return len(seq) - 1
+
     for e in sorted(manifest.values(), key=lambda x: (x["page"], x["key"])):
         text = e.get("default", "")
         if text not in ref:
             ref[text] = len(strings)
             strings.append(text)
-        rows.append([e["key"], ref[text]])
+        s = ref[text]
+        media = e.get("kind") == "media"
+        prefix = f'{e["page"]}:{e["tag"]}:'
+        tail = e["key"][len(prefix):] if e["key"].startswith(prefix) else ""
+        if tail.isdigit():
+            row = [_idx(pages, e["page"]), _idx(tags, e["tag"]), int(tail), s]
+            if media:
+                row.append(1)
+            rows.append(row)
+        else:
+            custom.append([e["key"], s, 1] if media else [e["key"], s])
     (SITE / "content-manifest.json").write_text(
-        _json.dumps({"version": 3, "strings": strings, "rows": rows},
+        _json.dumps({"version": 4, "pages": pages, "tags": tags,
+                     "strings": strings, "rows": rows, "custom": custom},
                     ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
     return len(manifest)

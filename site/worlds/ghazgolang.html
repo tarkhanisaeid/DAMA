@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){try{var t=localStorage.getItem("hivanu-theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <title>دنیای غازگُلَنگ | HIVANU</title>
-<meta name="description" content="دروازهٔ دنیای داستانی غازگُلَنگ: غاز سرآشپز و آیتم‌های کوتاه طنز">
+<meta name="description" content="دروازهٔ دنیای داستانی غازگُلَنگ: غاز کارآگاه دهکدهٔ حیوانات؛ طنز پلیسی با آیتم‌های کوتاه بی‌دیالوگ">
 <meta property="og:title" content="دنیای غازگُلَنگ | HIVANU">
-<meta property="og:description" content="دروازهٔ دنیای داستانی غازگُلَنگ: غاز سرآشپز و آیتم‌های کوتاه طنز">
+<meta property="og:description" content="دروازهٔ دنیای داستانی غازگُلَنگ: غاز کارآگاه دهکدهٔ حیوانات؛ طنز پلیسی با آیتم‌های کوتاه بی‌دیالوگ">
 <meta property="og:type" content="website">
 <meta property="og:image" content="../assets/brand/hivanu/logo-horizontal.png">
 <link rel="icon" href="../assets/brand/hivanu/favicon.png" type="image/png">
 <link rel="preload" href="../assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/hivanu.css">
-
+<link rel="stylesheet" href="../assets/css/world-ghaz.css">
 </head>
 <body class="" data-prefix="../">
 <a data-text="worlds/ghazgolang:a:0" class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -37,54 +37,101 @@
   </nav>
 </header>
 <main id="main">
-<section class="world-hero" style="--hv:#6a430c">
-  <div class="container world-hero__inner">
+<section class="gh-hero">
+  <div class="container">
     <nav class="crumbs"><a data-text="worlds/ghazgolang:a:1" href="../index.html">خانه</a> ← <a data-text="worlds/ghazgolang:a:2" href="./">دنیاها</a> ← <span data-text="worlds/ghazgolang:span:0">غازگُلَنگ</span></nav>
-    <div class="world-hero__grid">
-      <div>
-        <p data-text="worlds/ghazgolang:p:0" class="hv-kicker">GHAZGOLANG</p>
-        <h1 data-text="worlds/ghazgolang:h1:0">غازگُلَنگ</h1>
-        <p data-text="worlds/ghazgolang:p:1" class="lead">غاز سرآشپز و آیتم‌های کوتاه طنز</p>
-        <div class="hero__badges"><span data-text="worlds/ghazgolang:span:1" class="chip">به‌زودی باز می‌شود</span><span data-text="worlds/ghazgolang:span:2" class="chip">گروه سنی به‌زودی</span></div>
+    <div class="gh-hero__grid">
+      <div class="gh-hero__text">
+        <p data-text="worlds/ghazgolang:p:0" class="gh-kicker" dir="ltr">GHAZGOLANG · DETECTIVE COMEDY</p>
+        <h1 data-text="worlds/ghazgolang:h1:0" class="gh-title">غازگُلَنگ</h1>
+        <p data-text="worlds/ghazgolang:p:1" class="gh-lede">غاز کارآگاه دهکدهٔ حیوانات؛ طنز پلیسی با آیتم‌های کوتاه بی‌دیالوگ</p>
+        <div class="hero__badges gh-badges"><span data-text="worlds/ghazgolang:span:1" class="gh-chip">اثر تکم فیلم</span><span data-text="worlds/ghazgolang:span:2" class="gh-chip">کودک و نوجوان</span></div>
+        <ul class="gh-facts"><li><span data-text="worlds/ghazgolang:span:3">قالب</span><strong data-text="worlds/ghazgolang:strong:0">۵۲ قسمت ۱۵ دقیقه‌ای</strong></li><li><span data-text="worlds/ghazgolang:span:4">مخاطب</span><strong data-text="worlds/ghazgolang:strong:1">کودک و نوجوان</strong></li><li><span data-text="worlds/ghazgolang:span:5">ژانر</span><strong data-text="worlds/ghazgolang:strong:2">پلیسی · معمایی · طنز</strong></li><li><span data-text="worlds/ghazgolang:span:6">آیتم کوتاه</span><strong data-text="worlds/ghazgolang:strong:3">بیش از ۲۴۰ آیتم بی‌دیالوگ</strong></li></ul>
         <div class="hero__actions"><a data-text="worlds/ghazgolang:a:3" class="btn btn--ghost btn--sm" href="../hivanma/">هیوانما</a><a data-text="worlds/ghazgolang:a:4" class="btn btn--ghost btn--sm" href="../hivazi/">هیوازی</a><a data-text="worlds/ghazgolang:a:5" class="btn btn--ghost btn--sm" href="../hivabazaar/">هیوابازار</a></div>
       </div>
-      <div class="world-art" data-media="world_ghazgolang" role="img" aria-label="تصویر دنیای غازگُلَنگ">
-        <span data-text="worlds/ghazgolang:span:3" class="world-art__note">تصویر رسمی این دنیا به‌زودی</span>
-      </div>
+      <figure class="gh-hero__art">
+        <img data-media="world_ghazgolang" src="../assets/img/worlds/ghaz-hero.webp" alt="غاز کارآگاه و شیرِ شهردار؛ شیر نامه‌ای در دست دارد" loading="eager" decoding="async" fetchpriority="high">
+        <figcaption data-text="worlds/ghazgolang:figcaption:0">غاز و شیرِ شهردار — از تصویرهای رسمی دنیا</figcaption>
+      </figure>
     </div>
   </div>
 </section>
 
-<section class="section"><div class="container">
-  <div class="sec-head"><div><span data-text="worlds/ghazgolang:span:4" class="eyebrow">در این دنیا</span><h2 data-text="worlds/ghazgolang:h2:0">چه چیزی هست؟</h2></div></div>
-  <div class="world-features"><div class="world-feature"><strong data-text="worlds/ghazgolang:strong:0">انیمیشن</strong><span data-text="worlds/ghazgolang:span:5">قسمت‌های کوتاه و بلند این دنیا</span></div><div class="world-feature"><strong data-text="worlds/ghazgolang:strong:1">بازی</strong><span data-text="worlds/ghazgolang:span:6">بازی‌های مرتبط با داستان</span></div><div class="world-feature"><strong data-text="worlds/ghazgolang:strong:2">داستان</strong><span data-text="worlds/ghazgolang:span:7">کتاب و قصهٔ صوتی</span></div><div class="world-feature"><strong data-text="worlds/ghazgolang:strong:3">مأموریت</strong><span data-text="worlds/ghazgolang:span:8">چالش‌های گروهی و فردی</span></div><div class="world-feature"><strong data-text="worlds/ghazgolang:strong:4">باشگاه</strong><span data-text="worlds/ghazgolang:span:9">نشان پیشرفت شخصی</span></div><div class="world-feature"><strong data-text="worlds/ghazgolang:strong:5">محصولات</strong><span data-text="worlds/ghazgolang:span:10">کتاب، پوشاک و بازی رومیزی</span></div></div>
-</div></section>
-
-<section class="section section--alt"><div class="container split">
+<section class="gh-band"><div class="container gh-origin">
   <div>
-    <h2 data-text="worlds/ghazgolang:h2:1">داستان این دنیا</h2>
-    <p data-text="worlds/ghazgolang:p:2">آیتم‌های کوتاه طنز با محوریت غاز سرآشپز؛ جزئیات به‌زودی.</p>
-    <div class="hv-soon"><strong data-text="worlds/ghazgolang:strong:6">به‌زودی</strong><span data-text="worlds/ghazgolang:span:11">کتاب مرجع این دنیا در حال تدوین است.</span></div>
+    <p data-text="worlds/ghazgolang:p:2" class="gh-eyebrow">قصه از کجا می‌آید</p>
+    <p data-text="worlds/ghazgolang:p:3" class="gh-origin__text">غازگُلَنگ از یک مجموعهٔ میان‌برنامه‌ای بیرون آمد: آیتم‌های کوتاه بی‌دیالوگ که فقط با حرکت و صدا می‌خنداندند و شخصیت اصلی‌شان غازی بود که هر بار نقشی تازه می‌گرفت. همین غاز وقتی قرار شد قصه‌ای دنباله‌دار ساخته شود، کارآگاه دهکدهٔ حیوانات شد. دهکده جایی است که حیوانات با همان خلق‌وخوی حیوانی‌شان مثل آدم‌ها زندگی می‌کنند: شیر شهردار است، سگ کلانتر، اسب پستچی، خرس عاشق عسل، خر زودباور و ببر بدعنق.</p>
+    <p data-text="worlds/ghazgolang:p:4" class="gh-motto">«اول حرف بزن، بعد فکر کن»</p>
+    <p data-text="worlds/ghazgolang:p:5" class="gh-theme">هر قسمت با یک نامه شروع می‌شود و با یک خرابکاری ادامه پیدا می‌کند. غاز پرحرف و زودباور است؛ اول حرف می‌زند و بعد فکر می‌کند، برای همین بیشتر دردسرها را خودش می‌سازد و بعد با خوش‌شانسی و یک ایدهٔ عجیب از آن‌ها بیرون می‌آید. زیر خنده، هر قسمت یک نکتهٔ ساده دربارهٔ رابطه با دیگران هم دارد.</p>
   </div>
-  <div class="card"><h3 data-text="worlds/ghazgolang:h3:0">از اینجا ادامه بده</h3><p data-text="worlds/ghazgolang:p:3">تماشا، بازی و کارگاه‌های مرتبط با این دنیا.</p>
-    <div class="card__meta" style="margin-top:12px"><a data-text="worlds/ghazgolang:a:6" class="btn btn--ghost btn--sm" href="../hivanma/">هیوانما</a><a data-text="worlds/ghazgolang:a:7" class="btn btn--ghost btn--sm" href="../hivazi/">هیوازی</a><a data-text="worlds/ghazgolang:a:8" class="btn btn--ghost btn--sm" href="../hivabazaar/">هیوابازار</a></div></div>
+  <figure class="gh-poster">
+    <img data-media="worlds/ghazgolang:img:0" src="../assets/img/worlds/ghaz-poster.webp" alt="غاز با کلاه آشپزی، روی صحنهٔ پرده‌سرخ" loading="lazy" decoding="async">
+    <figcaption data-text="worlds/ghazgolang:figcaption:1">پردهٔ سرخ — جایی که آیتم‌های کوتاه شروع می‌شوند</figcaption>
+  </figure>
 </div></section>
 
-<section class="section"><div class="container">
-  <div class="sec-head"><div><span data-text="worlds/ghazgolang:span:12" class="eyebrow">دنیاهای دیگر</span><h2 data-text="worlds/ghazgolang:h2:2">دروازهٔ دنیاها</h2></div>
-    <a data-text="worlds/ghazgolang:a:9" class="link-arrow" href="./">همهٔ دنیاها ←</a></div>
+<section class="gh-band gh-band--paper"><div class="container">
+  <div class="gh-head"><span data-text="worlds/ghazgolang:span:7" class="gh-eyebrow">همیشه یک نقش</span><h2 data-text="worlds/ghazgolang:h2:0">غاز در هر قسمت یک نقش دارد</h2>
+    <p data-text="worlds/ghazgolang:p:6">پیش از قصهٔ کارآگاهی، غاز در آیتم‌های کوتاه هر بار لباس تازه‌ای می‌پوشید. این پنج نقش از خود تصویرهای مجموعه‌اند.</p></div>
+  <div class="gh-roles"><figure class="gh-role"><img data-media="worlds/ghazgolang:img:1" src="../assets/img/worlds/ghaz-chef.webp" alt="غاز در نقش سرآشپز" loading="lazy" decoding="async"><figcaption><strong data-text="worlds/ghazgolang:strong:4">سرآشپز</strong><span data-text="worlds/ghazgolang:span:8">پیش‌بند سفید و ماهیتابه در دست؛ آشپزخانه با آمدنش به هم می‌ریزد.</span></figcaption></figure><figure class="gh-role"><img data-media="worlds/ghazgolang:img:2" src="../assets/img/worlds/ghaz-night.webp" alt="غاز در نقش کارآگاه" loading="lazy" decoding="async"><figcaption><strong data-text="worlds/ghazgolang:strong:5">کارآگاه</strong><span data-text="worlds/ghazgolang:span:9">شنل و کلاه، زیر ماه، روی پشت‌بام‌های شهر.</span></figcaption></figure><figure class="gh-role"><img data-media="worlds/ghazgolang:img:3" src="../assets/img/worlds/ghaz-football.webp" alt="غاز در نقش فوتبالیست" loading="lazy" decoding="async"><figcaption><strong data-text="worlds/ghazgolang:strong:6">فوتبالیست</strong><span data-text="worlds/ghazgolang:span:10">پیراهن سرخ شمارهٔ ۱۱، چشم به توپ و آمادهٔ ضربهٔ سر.</span></figcaption></figure><figure class="gh-role"><img data-media="worlds/ghazgolang:img:4" src="../assets/img/worlds/ghaz-boxer.webp" alt="غاز در نقش بوکسور" loading="lazy" decoding="async"><figcaption><strong data-text="worlds/ghazgolang:strong:7">بوکسور</strong><span data-text="worlds/ghazgolang:span:11">دستکش سبز و حالت دفاعی، وسط رینگ زیر نور.</span></figcaption></figure><figure class="gh-role"><img data-media="worlds/ghazgolang:img:5" src="../assets/img/worlds/ghaz-pilot.webp" alt="غاز در نقش خلبان" loading="lazy" decoding="async"><figcaption><strong data-text="worlds/ghazgolang:strong:8">خلبان</strong><span data-text="worlds/ghazgolang:span:12">هواپیمای قرمز و عینک پرواز؛ لبخندش از پنجرهٔ کابین دیده می‌شود.</span></figcaption></figure></div>
+</div></section>
+
+<section class="gh-band"><div class="container">
+  <div class="gh-head"><span data-text="worlds/ghazgolang:span:13" class="gh-eyebrow">شخصیت‌ها</span><h2 data-text="worlds/ghazgolang:h2:1">کارآگاه، دستیار و دشمن</h2>
+    <p data-text="worlds/ghazgolang:p:7">سه نفری که هر قسمت حول آن‌ها می‌چرخد.</p></div>
+  <div class="gh-cast-grid"><article class="gh-cast gh-cast--hero"><div class="gh-cast__art"><img data-media="worlds/ghazgolang:img:6" src="../assets/img/worlds/ghaz-goose.webp" alt="غاز کارآگاه" loading="lazy" decoding="async"></div><div class="gh-cast__body"><span data-text="worlds/ghazgolang:span:14" class="gh-cast__en" dir="ltr">THE GOOSE</span><h3 data-text="worlds/ghazgolang:h3:0">غاز کارآگاه</h3><p data-text="worlds/ghazgolang:p:8" class="gh-cast__role">کارآگاه دهکده</p><p class="gh-cast__power"><strong data-text="worlds/ghazgolang:strong:9">قدرت ویژه:</strong> پرحرفی و بلهوسی؛ برای هر سؤالی جوابی آماده دارد.</p><p data-text="worlds/ghazgolang:p:9" class="gh-cast__line">شجاع، کنجکاو و کمی خودشیفته. اول می‌پرد وسط ماجرا و بعد می‌پرسد ماجرا چیست.</p></div></article><article class="gh-cast gh-cast--hero"><div class="gh-cast__art gh-cast__art--type"><span data-text="worlds/ghazgolang:span:15" dir="ltr">L</span></div><div class="gh-cast__body"><span data-text="worlds/ghazgolang:span:16" class="gh-cast__en" dir="ltr">THE LIZARD</span><h3 data-text="worlds/ghazgolang:h3:1">سوسمار</h3><p data-text="worlds/ghazgolang:p:10" class="gh-cast__role">دستیار کارآگاه</p><p class="gh-cast__power"><strong data-text="worlds/ghazgolang:strong:10">قدرت ویژه:</strong> گوش دادن و پیدا کردن سرنخ، وقتی رئیسش مشغول حرف زدن است.</p><p data-text="worlds/ghazgolang:p:11" class="gh-cast__line">آرام و دقیق؛ همان کسی که غاز را از بیشترین دردسرها بیرون می‌کشد.</p></div></article><article class="gh-cast gh-cast--villain"><div class="gh-cast__art gh-cast__art--type"><span data-text="worlds/ghazgolang:span:17" dir="ltr">A</span></div><div class="gh-cast__body"><span data-text="worlds/ghazgolang:span:18" class="gh-cast__en" dir="ltr">ADIYAM</span><h3 data-text="worlds/ghazgolang:h3:2">آدیوام</h3><p data-text="worlds/ghazgolang:p:12" class="gh-cast__role">مغز پشت خرابکاری‌ها</p><p class="gh-cast__power"><strong data-text="worlds/ghazgolang:strong:11">قدرت ویژه:</strong> از جنگل نقشه می‌کشد و کلاغ، روباه و گرگ را برای اجرای آن می‌فرستد.</p><p data-text="worlds/ghazgolang:p:13" class="gh-cast__line">جایی نامعلوم در جنگل زندگی می‌کند و خودش را نشان نمی‌دهد؛ هر خرابکاری، زیر سر اوست.</p></div></article></div>
+  <h3 data-text="worlds/ghazgolang:h3:3" class="gh-subhead">ساکنان دهکده</h3>
+  <ul class="gh-neighbors"><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:12">شیر</strong><span data-text="worlds/ghazgolang:span:19">شهردار دهکده و حاکم منطقه؛ قانون را او تعیین می‌کند.</span></li><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:13">سگ</strong><span data-text="worlds/ghazgolang:span:20">کلانتر دهکده؛ نامه‌های مأموریت را او برای غاز می‌فرستد.</span></li><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:14">اسب</strong><span data-text="worlds/ghazgolang:span:21">پستچی دهکده؛ یک جا بند نمی‌شود و همیشه در راه است.</span></li><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:15">خرس</strong><span data-text="worlds/ghazgolang:span:22">شکموی دهکده، با علاقهٔ جدی به عسل.</span></li><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:16">خر</strong><span data-text="worlds/ghazgolang:span:23">ساده‌لوح و زودباور؛ هر حرفی را باور می‌کند.</span></li><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:17">ببر</strong><span data-text="worlds/ghazgolang:span:24">همسایهٔ بدعنق؛ زود عصبانی می‌شود و اعصاب ندارد.</span></li><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:18">کلاغ</strong><span data-text="worlds/ghazgolang:span:25">عضو دارودستهٔ آدیوام؛ در دهکده خانه ندارد.</span></li><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:19">روباه</strong><span data-text="worlds/ghazgolang:span:26">عضو دارودستهٔ آدیوام؛ حیله‌گر و اهل نقشه‌های پیچیده.</span></li><li class="gh-neighbor"><strong data-text="worlds/ghazgolang:strong:20">گرگ</strong><span data-text="worlds/ghazgolang:span:27">عضو دارودستهٔ آدیوام؛ زور بازوی گروه.</span></li></ul>
+</div></section>
+
+<section class="gh-band gh-band--paper"><div class="container">
+  <div class="gh-head"><span data-text="worlds/ghazgolang:span:28" class="gh-eyebrow">این دنیا</span><h2 data-text="worlds/ghazgolang:h2:2">دهکده و جنگل</h2></div>
+  <div class="gh-places"><div class="gh-place"><strong data-text="worlds/ghazgolang:strong:21">دهکدهٔ حیوانات</strong><span data-text="worlds/ghazgolang:span:29">خانه‌ها، کوچه و مغازه‌ها مثل یک دهکدهٔ انسانی‌اند، فقط ساکنانش حیوان‌اند با همان خلق‌وخوی خودشان.</span></div><div class="gh-place"><strong data-text="worlds/ghazgolang:strong:22">کلانتری</strong><span data-text="worlds/ghazgolang:span:30">دفتر سگ کلانتر؛ نامه‌ای که هر قسمت را شروع می‌کند از همین‌جا می‌آید.</span></div><div class="gh-place"><strong data-text="worlds/ghazgolang:strong:23">جنگل</strong><span data-text="worlds/ghazgolang:span:31">آن‌سوی دهکده؛ آدیوام و دارودسته‌اش این‌جا زندگی می‌کنند و هیچ خانه‌ای در دهکده ندارند.</span></div><div class="gh-place"><strong data-text="worlds/ghazgolang:strong:24">پردهٔ سرخ</strong><span data-text="worlds/ghazgolang:span:32">صحنه‌ای که آیتم‌های کوتاه روی آن شروع می‌شوند؛ غاز از میان پرده می‌آید و نقشش را بازی می‌کند.</span></div><div class="gh-place"><strong data-text="worlds/ghazgolang:strong:25">پشت‌بام شب</strong><span data-text="worlds/ghazgolang:span:33">شهر زیر ماه، با آنتن‌ها و پنجره‌های روشن؛ جای آیتم‌های شبانه و شنل و ماسک.</span></div></div>
+</div></section>
+
+<section class="gh-band"><div class="container">
+  <div class="gh-head"><span data-text="worlds/ghazgolang:span:34" class="gh-eyebrow">ساختار قسمت</span><h2 data-text="worlds/ghazgolang:h2:3">هر قسمت چطور پیش می‌رود؟</h2>
+    <p data-text="worlds/ghazgolang:p:14">ترتیب ثابت قصه‌ها؛ همان چیزی که هر قسمت را از قسمت قبل جدا می‌کند.</p></div>
+  <ol class="gh-steps"><li class="gh-step"><strong data-text="worlds/ghazgolang:strong:26">نامه می‌رسد</strong><p data-text="worlds/ghazgolang:p:15">از کلانتری نامه‌ای برای غاز می‌آید: آدیوام می‌خواهد این بار فلان کار را بکند، یا معمایی در دهکده افتاده است.</p></li><li class="gh-step"><strong data-text="worlds/ghazgolang:strong:27">غاز وارد می‌شود</strong><p data-text="worlds/ghazgolang:p:16">غاز و دستیارش راه می‌افتند. غاز اول حرف می‌زند، بعد فکر می‌کند.</p></li><li class="gh-step"><strong data-text="worlds/ghazgolang:strong:28">دردسر</strong><p data-text="worlds/ghazgolang:p:17">پرحرفی و بلهوسی کار را به هم می‌ریزد و ماجرا از آنچه بود پیچیده‌تر می‌شود.</p></li><li class="gh-step"><strong data-text="worlds/ghazgolang:strong:29">حل</strong><p data-text="worlds/ghazgolang:p:18">با یک خوش‌شانسی و ایده‌ای که هیچ‌کس انتظارش را ندارد، معما باز می‌شود و نقشهٔ آدیوام نقش بر آب می‌شود.</p></li></ol>
+</div></section>
+
+<section class="gh-band gh-band--paper"><div class="container">
+  <div class="gh-head"><span data-text="worlds/ghazgolang:span:35" class="gh-eyebrow">هویت بصری</span><h2 data-text="worlds/ghazgolang:h2:4">زبان تصویری غازگُلَنگ</h2>
+    <p data-text="worlds/ghazgolang:p:19">این پالت و این قاعده‌ها از خود تصویرهای رسمی دنیا گرفته شده‌اند.</p></div>
+  <ul class="gh-palette"><li class="gh-swatch"><span class="gh-swatch__chip" style="--c:#14100F"></span><strong data-text="worlds/ghazgolang:strong:30">جوهر</strong><span data-text="worlds/ghazgolang:span:36" class="gh-swatch__hex" dir="ltr">#14100F</span><span data-text="worlds/ghazgolang:span:37" class="gh-swatch__use">خط دور و نوشته</span></li><li class="gh-swatch"><span class="gh-swatch__chip" style="--c:#FDFBF0"></span><strong data-text="worlds/ghazgolang:strong:31">پر غاز</strong><span data-text="worlds/ghazgolang:span:38" class="gh-swatch__hex" dir="ltr">#FDFBF0</span><span data-text="worlds/ghazgolang:span:39" class="gh-swatch__use">بدن غاز و زمینهٔ روشن</span></li><li class="gh-swatch"><span class="gh-swatch__chip" style="--c:#E8752A"></span><strong data-text="worlds/ghazgolang:strong:32">منقار نارنجی</strong><span data-text="worlds/ghazgolang:span:40" class="gh-swatch__hex" dir="ltr">#E8752A</span><span data-text="worlds/ghazgolang:span:41" class="gh-swatch__use">نقطهٔ توجه و دکمه</span></li><li class="gh-swatch"><span class="gh-swatch__chip" style="--c:#7ACDF5"></span><strong data-text="worlds/ghazgolang:strong:33">آسمان روز</strong><span data-text="worlds/ghazgolang:span:42" class="gh-swatch__hex" dir="ltr">#7ACDF5</span><span data-text="worlds/ghazgolang:span:43" class="gh-swatch__use">پس‌زمینهٔ روز</span></li><li class="gh-swatch"><span class="gh-swatch__chip" style="--c:#4FA83C"></span><strong data-text="worlds/ghazgolang:strong:34">چمن</strong><span data-text="worlds/ghazgolang:span:44" class="gh-swatch__hex" dir="ltr">#4FA83C</span><span data-text="worlds/ghazgolang:span:45" class="gh-swatch__use">دهکده و دشت</span></li><li class="gh-swatch"><span class="gh-swatch__chip" style="--c:#F1D16A"></span><strong data-text="worlds/ghazgolang:strong:35">یال شیر</strong><span data-text="worlds/ghazgolang:span:46" class="gh-swatch__hex" dir="ltr">#F1D16A</span><span data-text="worlds/ghazgolang:span:47" class="gh-swatch__use">طلایی گرم</span></li><li class="gh-swatch"><span class="gh-swatch__chip" style="--c:#2A1052"></span><strong data-text="worlds/ghazgolang:strong:36">شب بنفش</strong><span data-text="worlds/ghazgolang:span:48" class="gh-swatch__hex" dir="ltr">#2A1052</span><span data-text="worlds/ghazgolang:span:49" class="gh-swatch__use">آیتم‌های شبانه</span></li><li class="gh-swatch"><span class="gh-swatch__chip" style="--c:#9D2C28"></span><strong data-text="worlds/ghazgolang:strong:37">پردهٔ سرخ</strong><span data-text="worlds/ghazgolang:span:50" class="gh-swatch__hex" dir="ltr">#9D2C28</span><span data-text="worlds/ghazgolang:span:51" class="gh-swatch__use">صحنه و پوستر</span></li></ul>
+  <div class="gh-rules"><div class="gh-rule"><h3 data-text="worlds/ghazgolang:h3:4">خط ضخیم، رنگ تخت</h3><p data-text="worlds/ghazgolang:p:20">همه‌چیز دورخط مشکی دارد و رنگ‌ها یک‌دست‌اند؛ خبری از گرادیان نرم و سطح براق نیست.</p></div><div class="gh-rule"><h3 data-text="worlds/ghazgolang:h3:5">گردن دراز، بدن کشیده</h3><p data-text="worlds/ghazgolang:p:21">غاز با گردن بلند و بدنی کشیده کشیده می‌شود؛ بقیهٔ حیوانات هم با همان نسبت‌های ساده و خوانا.</p></div><div class="gh-rule"><h3 data-text="worlds/ghazgolang:h3:6">پس‌زمینهٔ کم‌جزئیات</h3><p data-text="worlds/ghazgolang:p:22">دیوار، چمن و آسمان ساده می‌مانند تا حرکت شخصیت اول دیده شود.</p></div><div class="gh-rule"><h3 data-text="worlds/ghazgolang:h3:7">طنز بی‌دیالوگ</h3><p data-text="worlds/ghazgolang:p:23">آیتم‌های کوتاه هیچ دیالوگی ندارند؛ خنده از حرکت و صدا می‌آید.</p></div><div class="gh-rule"><h3 data-text="worlds/ghazgolang:h3:8">هر آیتم یک ایده</h3><p data-text="worlds/ghazgolang:p:24">یک موقعیت ساده، یک اشتباه، یک پایان خنده‌دار؛ بدون مقدمه‌چینی.</p></div></div>
+</div></section>
+
+<section class="gh-band"><div class="container gh-empty">
+  <div>
+    <span data-text="worlds/ghazgolang:span:52" class="gh-eyebrow">بازی‌های این دنیا</span>
+    <h2 data-text="worlds/ghazgolang:h2:5">بازی این دنیا هنوز ساخته نشده</h2>
+    <p data-text="worlds/ghazgolang:p:25">قصه و شخصیت‌ها آماده‌اند؛ بازی کوتاه غازگُلَنگ در نوبت ساخت است. تا آن موقع، بازی‌های بقیهٔ دنیاها در هیوازی در دسترس‌اند.</p>
+  </div>
+  <a data-text="worlds/ghazgolang:a:6" class="btn btn--ghost btn--sm" href="../hivazi/">رفتن به هیوازی</a>
+</div></section>
+
+<section class="gh-band gh-band--paper"><div class="container">
+  <div class="gh-head"><span data-text="worlds/ghazgolang:span:53" class="gh-eyebrow">در این دنیا</span><h2 data-text="worlds/ghazgolang:h2:6">چه چیزی ساخته می‌شود؟</h2></div>
+  <ul class="gh-lineup"><li class="gh-line"><strong data-text="worlds/ghazgolang:strong:38">انیمیشن</strong><span data-text="worlds/ghazgolang:span:54">۵۲ قسمت ۱۵ دقیقه‌ای با قصه‌های پلیسی؛ پخش آن به تصمیم صاحب اثر بستگی دارد.</span></li><li class="gh-line"><strong data-text="worlds/ghazgolang:strong:39">میان‌برنامه</strong><span data-text="worlds/ghazgolang:span:55">آیتم‌های کوتاه بی‌دیالوگ که این شخصیت از آن‌جا آمد.</span></li><li class="gh-line"><strong data-text="worlds/ghazgolang:strong:40">بازی</strong><span data-text="worlds/ghazgolang:span:56">بازی کوتاه در مرورگر با دهکده و شخصیت‌های همین دنیا؛ هنوز ساخته نشده.</span></li><li class="gh-line"><strong data-text="worlds/ghazgolang:strong:41">کتاب و کمیک</strong><span data-text="worlds/ghazgolang:span:57">معماهای کوتاه برای خواندن و حل کردن.</span></li></ul>
+  <p data-text="worlds/ghazgolang:p:26" class="gh-note">شخصیت‌ها و تصویرهای این دنیا اثر تکم فیلم است. این صفحه دنیا را معرفی می‌کند؛ پخش قسمت‌ها و ساخت بازی به تصمیم صاحب اثر بستگی دارد.</p>
+</div></section>
+
+<section class="gh-band"><div class="container">
+  <div class="sec-head"><div><span data-text="worlds/ghazgolang:span:58" class="eyebrow">دنیاهای دیگر</span><h2 data-text="worlds/ghazgolang:h2:7">دروازهٔ دنیاها</h2></div>
+    <a data-text="worlds/ghazgolang:a:7" class="link-arrow" href="./">همهٔ دنیاها ←</a></div>
   <div class="hv-worlds"><a class="hv-world hv-world--art" style="--hv:#0d5c66" href="../worlds/zero.html">
   <img class="hv-world__img" data-media="world_zero" src="../assets/img/worlds/zero-scene.webp" alt="" loading="lazy" decoding="async">
-  <span data-text="worlds/ghazgolang:span:13" class="hv-world__badge">دنیای اصلی هیوانو</span>
-  <h3 data-text="worlds/ghazgolang:h3:1">زیرو</h3>
-  <p data-text="worlds/ghazgolang:p:4">شهری از اشیای دورریخته؛ زی و رو، و دشمنی به نام «دهان گنده»</p>
-  <span data-text="worlds/ghazgolang:span:14" class="hv-world__age">۷–۱۲</span>
+  <span data-text="worlds/ghazgolang:span:59" class="hv-world__badge">دنیای اصلی هیوانو</span>
+  <h3 data-text="worlds/ghazgolang:h3:9">زیرو</h3>
+  <p data-text="worlds/ghazgolang:p:27">شهری از اشیای دورریخته؛ زی و رو، و دشمنی به نام «دهان گنده»</p>
+  <span data-text="worlds/ghazgolang:span:60" class="hv-world__age">۷–۱۲</span>
 </a><a class="hv-world hv-world--art" style="--hv:#108dd6" href="../worlds/gorgaran.html">
   <img class="hv-world__img" data-media="world_gorgaran" src="../assets/img/worlds/gorgaran-scene.svg" alt="" loading="lazy" decoding="async">
-  <span data-text="worlds/ghazgolang:span:15" class="hv-world__badge">با همکاری صاحب داستان</span>
-  <h3 data-text="worlds/ghazgolang:h3:2">گرگران</h3>
-  <p data-text="worlds/ghazgolang:p:5">بُزبُز قندی، بزها و گرگ‌ها؛ روایتی امروزی از یک قصهٔ کهن</p>
-  <span data-text="worlds/ghazgolang:span:16" class="hv-world__age">۷–۱۸</span>
+  <span data-text="worlds/ghazgolang:span:61" class="hv-world__badge">با همکاری صاحب داستان</span>
+  <h3 data-text="worlds/ghazgolang:h3:10">گرگران</h3>
+  <p data-text="worlds/ghazgolang:p:28">بُزبُز قندی، بزها و گرگ‌ها؛ روایتی امروزی از یک قصهٔ کهن</p>
+  <span data-text="worlds/ghazgolang:span:62" class="hv-world__age">۷–۱۸</span>
 </a></div>
 </div></section></main>
 <footer class="site-footer">

@@ -301,6 +301,12 @@ test("با manifest واقعی، پنل همهٔ متن‌ها را فهرست �
   assert.ok(data.pages.some((p) => p.page === "global"));
   const lead = data.slots.find((s) => s.key === "index:p:0" || s.page === "index" && s.kind === "text");
   assert.ok(lead, "هیچ متن صفحهٔ اصلی پیدا نشد");
+  // جایگاه تصویر دنیا باید از manifest هم تصویر خوانده شود، نه متن.
+  const world = data.slots.find((s) => s.key === "world_ghazgolang");
+  assert.ok(world, "جایگاه تصویر غازگُلَنگ در پنل نیست");
+  assert.equal(world.kind, "media");
+  assert.equal(world.fa, "تصویر دنیای غازگُلَنگ");
+  assert.ok(world.default.endsWith("ghaz-hero.webp"));
 });
 
 test("ترتیب و پنهان‌سازی بخش‌ها فقط با انتشار به سایت می‌رسد", async () => {
