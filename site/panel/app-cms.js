@@ -321,9 +321,39 @@
 
 
   /* ─────────── هیوارو: مأموریت‌ها و آمار ─────────── */
+
+  function pilotPanel(p) {
+    if (!p) return '<p class="small muted">گزارش پایلوت خوانده نشد.</p>';
+    var indFa = { post_fail_actions: "حرکت پس از اولین شکست", retries: "شروع دوباره" };
+    var levelTag = { insufficient: "warn", very_early: "warn", none: "info", signal: "ok" };
+    var levelFa = { insufficient: "داده کافی نیست", very_early: "بسیار اولیه", none: "سیگنالی دیده نشد", signal: "سیگنال مقدماتی" };
+
+    function row(name, x) {
+      return '<tr><td>' + esc(name) + '</td><td class="num">' + FA(x.n) + '</td>' +
+        '<td class="num ltr">' + (x.rho === null ? "—" : x.rho.toFixed(2)) + '</td>' +
+        '<td><span class="tag tag--' + (levelTag[x.verdict.level] || "info") + '">' + esc(levelFa[x.verdict.level] || x.verdict.level) + '</span></td>' +
+        '<td class="small">' + esc(x.verdict.fa) + '</td></tr>';
+    }
+
+    return '<p class="small muted">' + esc(p.note) + '</p>' +
+      '<div class="kpis">' +
+      '<div class="kpi"><span class="kpi__k">جفت داده</span><strong class="kpi__v">' + FA(p.total.pairs) + '</strong></div>' +
+      '<div class="kpi"><span class="kpi__k">نوجوان</span><strong class="kpi__v">' + FA(p.total.teens) + '</strong></div>' +
+      '<div class="kpi"><span class="kpi__k">سازه</span><strong class="kpi__v" style="font-size:1rem">' + esc(p.construct) + '</strong></div>' +
+      '</div>' +
+      '<div class="table-wrap"><table class="atable"><thead><tr>' +
+      '<th>شاخص بازی</th><th>n</th><th>rho</th><th>وضعیت</th><th>تفسیر</th></tr></thead><tbody>' +
+      Object.keys(p.byIndicator).map(function (k) { return row(indFa[k] || k, p.byIndicator[k]); }).join("") +
+      row("سازگاری بین دو مأموریت", p.consistency) +
+      '</tbody></table></div>' +
+      '<p class="small muted" style="margin-top:10px">' + esc(p.privacy) + '</p>' +
+      '<p class="small muted">ابزار معیار: ' + esc(p.instrument) + ' — ابزار داخلی و اعتبارسنجی‌نشده.</p>';
+  }
+
   async function hivaroAdmin() {
     var missions = await api("/api/v1/admin/hivaro/missions");
     var stats = await api("/api/v1/admin/hivaro/stats").catch(function () { return { byMission: [], byDim: [], totals: {} }; });
+    var pilot = await api("/api/v1/admin/hivaro/pilot").catch(function () { return null; });
     var box = document.getElementById("panel-body");
     var st = {};
     (stats.byMission || []).forEach(function (m) { st[m.mission_key] = m; });
@@ -350,6 +380,10 @@
           '<button class="btn btn--ghost btn--sm" data-mstatus="draft">پیش‌نویس</button> ' +
           '<button class="btn btn--ghost btn--sm" data-mstatus="archived">آرشیو</button></td></tr>';
       }).join("") + '</tbody></table></div>' +
+
+
+      '<h3 style="margin-top:30px">آزمون پایلوت: آیا سیگنالی هست؟</h3>' +
+      pilotPanel(pilot),
 
       '<h3 style="margin-top:28px">توزیع شواهد</h3>' +
       ((stats.byDim || []).length

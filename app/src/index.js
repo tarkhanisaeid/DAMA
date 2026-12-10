@@ -4,6 +4,7 @@ import { createRouter } from "./lib/router.js";
 import { findSession } from "./lib/auth.js";
 import * as api from "./routes/api.js";
 import * as hivaro from "./routes/hivaro.js";
+import * as pilot from "./routes/hivaro-pilot.js";
 
 const r = createRouter();
 
@@ -40,6 +41,11 @@ r.del("/api/v1/me/hivaro", (env, req) => hivaro.deleteMyHivaro(env, req));
 r.get("/api/v1/admin/hivaro/missions", (env, req) => hivaro.adminListMissions(env, req));
 r.post("/api/v1/admin/hivaro/missions", (env, req) => hivaro.adminSaveMission(env, req));
 r.get("/api/v1/admin/hivaro/stats", (env, req) => hivaro.adminHivaroStats(env, req));
+r.get("/api/v1/me/hivaro/criterion", (env, req) => pilot.myCriterion(env, req));
+r.post("/api/v1/me/hivaro/criterion", (env, req) => pilot.submitCriterion(env, req));
+r.get("/api/v1/admin/hivaro/pilot", (env, req) => pilot.pilotReport(env, req));
+r.get("/api/v1/admin/hivaro/pilots", (env, req) => pilot.listPilots(env, req));
+r.post("/api/v1/admin/hivaro/pilots", (env, req) => pilot.savePilot(env, req));
 r.get("/api/v1/me/profile", (env, req) => api.myProfile(env, req));
 r.patch("/api/v1/me", (env, req) => api.updateMyProfile(env, req));
 r.post("/api/v1/registrations", (env, req) => api.registerPublic(env, req));

@@ -153,9 +153,16 @@ export async function startRun(env, request) {
 
   const id = randomToken(12);
   const device = String(b.device || "").slice(0, 40);
+  // کد هم‌گروه پایلوت از مدرسه یا مرکز می‌آید؛ اگر معتبر نباشد، خالی می‌ماند.
+  let pilotCode = "";
+  const wanted = String(b.pilot_code || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+  if (wanted) {
+    const row = await env.DB.prepare("SELECT code FROM hivaro_pilots WHERE code = ? AND active = 1").bind(wanted).first();
+    if (row) pilotCode = row.code;
+  }
   await env.DB.prepare(
-    "INSERT INTO hivaro_runs (id, user_id, mission_key, started_at, status, device) VALUES (?, ?, ?, ?, 'open', ?)"
-  ).bind(id, session.user.id, missionKey, now(), device).run();
+    "INSERT INTO hivaro_runs (id, user_id, mission_key, started_at, status, device, pilot_code) VALUES (?, ?, ?, ?, 'open', ?, ?)"
+  ).bind(id, session.user.id, missionKey, now(), device, pilotCode).run();
 
   await env.DB.prepare(
     "INSERT INTO hivaro_events (run_id, at, kind, target, value, meta) VALUES (?, 0, 'start', '', NULL, '')"

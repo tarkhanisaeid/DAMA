@@ -6,8 +6,9 @@
   var root = document.getElementById("hivaro-play");
   if (!root) return;
 
-  var MISSION = root.getAttribute("data-mission") ||
-    new URLSearchParams(location.search).get("m") || "";
+  var QS = new URLSearchParams(location.search);
+  var MISSION = root.getAttribute("data-mission") || QS.get("m") || "";
+  var PILOT = (QS.get("p") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
   var state = { csrf: "", runId: null, t0: 0, queue: [], timer: null, done: false, user: null };
 
   /* ─────────── ارتباط ─────────── */
@@ -133,7 +134,68 @@
     card.appendChild(row);
 
     root.appendChild(card);
+    root.appendChild(criterionCard(report));
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ─────────── پرسش‌نامهٔ معیار (اختیاری) ─────────── */
+  function criterionCard(report) {
+    var wrap = el("div", "hv-play__card hv-criterion");
+    wrap.appendChild(el("span", "eyebrow", "یک پرسش کوتاه"));
+    wrap.appendChild(el("h3", "", "این چند جمله چقدر دربارهٔ تو درست است؟"));
+    wrap.appendChild(el("p", "muted", "برای اینکه بفهمیم بازی واقعاً چیزی را نشان می‌دهد یا نه، به یک پاسخ بیرونی نیاز داریم. این پرسش‌نامه اختیاری است و به گزارش تو اضافه نمی‌شود."));
+
+    var items = [
+      ["q1", "وقتی کاری سخت می‌شود، باز هم ادامه می‌دهم."],
+      ["q2", "اگر بار اول نشد، رهایش می‌کنم."],
+      ["q3", "حتی وقتی نتیجهٔ زودرس نمی‌بینم، تلاش می‌کنم."],
+      ["q4", "وقتی در مسئله‌ای گیر می‌کنم، دنبال راه دیگری می‌گردم."],
+      ["q5", "ناکامی زود از ادامه‌دادن منصرفم می‌کند."],
+      ["q6", "کارهای سخت را تا آخر می‌رسانم."],
+    ];
+    var answers = {};
+    var form = el("div", "hv-likert");
+
+    items.forEach(function (it, idx) {
+      var row = el("div", "hv-likert__row");
+      row.appendChild(el("span", "hv-likert__q", it[1]));
+      var opts = el("div", "hv-likert__opts");
+      [1, 2, 3, 4, 5].forEach(function (v) {
+        var b = el("button", "hv-likert__dot", String(v));
+        b.type = "button";
+        b.setAttribute("aria-label", it[1] + " — " + v + " از ۵");
+        b.addEventListener("click", function () {
+          answers[it[0]] = v;
+          row.querySelectorAll(".hv-likert__dot").forEach(function (d) { d.classList.remove("is-on"); });
+          b.classList.add("is-on");
+          if (Object.keys(answers).length === items.length) btn.disabled = false;
+        });
+        opts.appendChild(b);
+      });
+      row.appendChild(opts);
+      form.appendChild(row);
+    });
+
+    wrap.appendChild(form);
+    wrap.appendChild(el("p", "small muted", "۱ = کاملاً نادرست · ۵ = کاملاً درست"));
+
+    var btn = el("button", "btn btn--primary btn--sm", "ثبت پاسخ");
+    btn.type = "button";
+    btn.disabled = true;
+    btn.addEventListener("click", function () {
+      btn.disabled = true;
+      api("/api/v1/me/hivaro/criterion", { method: "POST", body: {
+        run_id: state.runId, answers: answers, pilot_code: PILOT,
+      } }).then(function () {
+        wrap.innerHTML = "";
+        wrap.appendChild(el("p", "hv-note", "پاسخ ثبت شد. ممنون؛ این داده فقط برای آزمون اینکه بازی سیگنال دارد استفاده می‌شود."));
+      }).catch(function (e) {
+        wrap.appendChild(el("p", "error", e.message));
+        btn.disabled = false;
+      });
+    });
+    wrap.appendChild(btn);
+    return wrap;
   }
 
   /* ─────────── بوت ─────────── */
@@ -164,7 +226,7 @@
 
   function start() {
     loading("در حال آماده‌سازی مأموریت…");
-    api("/api/v1/me/hivaro/start", { method: "POST", body: { mission_key: MISSION, device: deviceKind() } })
+    api("/api/v1/me/hivaro/start", { method: "POST", body: { mission_key: MISSION, device: deviceKind(), pilot_code: PILOT } })
       .then(function (out) {
         state.runId = out.run_id;
         state.t0 = performance.now();
@@ -476,7 +538,7 @@
       var wrap = el("div", "hv-picker");
       (data.missions || []).forEach(function (m, i) {
         var a = el("a", "hv-picker__card");
-        a.href = "/hivaro/play/?m=" + encodeURIComponent(m.key);
+        a.href = "/hivaro/play/?m=" + encodeURIComponent(m.key) + (PILOT ? "&p=" + encodeURIComponent(PILOT) : "");
         a.appendChild(el("span", "eyebrow", "مأموریت " + (i + 1)));
         a.appendChild(el("h3", "", m.fa));
         a.appendChild(el("p", "muted", m.desc));

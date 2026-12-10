@@ -774,3 +774,17 @@ body:has(.draft-bar) { padding-bottom: 46px; }
   .hv-grid-puzzle { gap: 6px; }
   .hv-shape { width: 76px; height: 76px; }
 }
+
+/* پرسش‌نامهٔ معیار پایلوت */
+.hv-criterion { margin-top: 18px; }
+.hv-likert { display: grid; gap: 12px; margin: 14px 0 8px; }
+.hv-likert__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.hv-likert__q { flex: 1 1 240px; font-size: .92rem; }
+.hv-likert__opts { display: flex; gap: 6px; }
+.hv-likert__dot {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-soft); font: inherit; font-size: .85rem; cursor: pointer;
+}
+.hv-likert__dot:hover { border-color: var(--brand); }
+.hv-likert__dot.is-on { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); font-weight: 700; }
