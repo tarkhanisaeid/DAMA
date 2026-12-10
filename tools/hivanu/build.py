@@ -392,9 +392,19 @@ HIVARO_BODY = """
 </div></section>
 
 <section class="section"><div class="container">
-  <div class="sec-head"><div><span class="eyebrow">بازی‌ها</span><h2>چهار تجربهٔ کوتاه</h2></div>
+  <div class="sec-head"><div><span class="eyebrow">بازی‌ها</span><h2>همین حالا بازی کن</h2></div>
     <a class="link-arrow" href="play/">همهٔ بازی‌ها</a></div>
   <div class="hv-programs">
+    <a class="hv-program" href="play/?m=runner">
+      <div class="hv-program__top"><h3>دویدن گُرگُر</h3><span class="tag">۵ دقیقه</span></div>
+      <p>گُرگُر می‌دود؛ سکه جمع کن، از بمب و تله و مرداب رد شو و به درِ خروج برس.</p>
+      <div class="hv-program__foot"><span class="small muted">دنیای گرگران · واکنش و تمرکز</span></div>
+    </a>
+    <a class="hv-program" href="play/?m=tunnels">
+      <div class="hv-program__top"><h3>تونل‌های موش کور</h3><span class="tag">۶ دقیقه</span></div>
+      <p>تکه‌های تونل را بچرخان تا موش کور به زیر موزه برسد.</p>
+      <div class="hv-program__foot"><span class="small muted">دنیای گرگران · مسیریابی · ۹ مرحله</span></div>
+    </a>
     <a class="hv-program" href="play/?m=bridge">
       <div class="hv-program__top"><h3>پل گمشده</h3><span class="tag">۵ دقیقه</span></div>
       <p>مسیری از سنگ‌ها بساز که مسافر را به آن سوی دره برساند. پرتگاه‌ها را کشف کن.</p>
