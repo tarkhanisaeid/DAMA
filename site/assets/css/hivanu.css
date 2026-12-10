@@ -966,3 +966,93 @@ body:has(.draft-bar) { padding-bottom: 46px; }
   .consent-line { padding: 12px; }
   .consent-row__state { display: none; }
 }
+
+/* ============================================================================
+   دنیای گرگران — هویت بصری استخراج‌شده از خود دنیا
+   کاغذ کرم، جوهر تیره، خط دست‌ساز؛ رنگ‌ها فقط از پالت گرگران.
+   ========================================================================== */
+.wg-hero, .wg-band {
+  --wg-paper: #f0e6dc;
+  --wg-paper-2: #e8dccb;
+  --wg-ink: #122436;
+  --wg-soft: #4d5c65;
+  --wg-line: #d6c7b4;
+  --wg-sky: #108dd6;
+  --wg-red: #e60a0a;
+  --wg-gold: #c79a3c;
+}
+[data-theme="dark"] .wg-hero, [data-theme="dark"] .wg-band {
+  --wg-paper: #121c22;
+  --wg-paper-2: #17242b;
+  --wg-ink: #f0e6dc;
+  --wg-soft: #b3c1c8;
+  --wg-line: #2a3a43;
+}
+.wg-hero { background: var(--wg-paper); color: var(--wg-ink); padding-block: clamp(26px, 4vw, 52px) clamp(32px, 5vw, 60px); border-bottom: 2px solid var(--wg-line); }
+.wg-hero .crumbs, .wg-hero .crumbs a { color: var(--wg-soft); }
+.wg-hero__text { min-width: 0; }
+.wg-origin { max-width: 78ch; }
+.wg-hero__grid { display: grid; grid-template-columns: .92fr 1.08fr; gap: clamp(24px, 4vw, 56px); align-items: center; margin-top: 18px; }
+.wg-kicker { margin: 0 0 6px; font-family: var(--font-en); font-size: .78rem; letter-spacing: .18em; color: var(--wg-soft); }
+.wg-title { margin: 0 0 20px; font-size: clamp(2.6rem, 6.4vw, 4.6rem); line-height: 1.05; color: var(--wg-ink); font-weight: 700; position: relative; display: inline-block; }
+.wg-title::after { content: ""; position: absolute; inset-inline: -2px; bottom: -2px; height: 7px; background: var(--wg-red); border-radius: 999px; transform: rotate(-1deg); opacity: .9; }
+.wg-lede { font-size: clamp(1rem, 1.5vw, 1.18rem); line-height: 1.85; color: var(--wg-soft); margin: 0 0 18px; max-width: 46ch; }
+.wg-badges .wg-chip { background: var(--wg-paper-2); border: 1.5px solid var(--wg-line); color: var(--wg-ink); border-radius: 999px; padding: 6px 14px; font-size: .82rem; font-weight: 600; }
+.wg-hero .btn--ghost { color: var(--wg-ink); border: 1.5px solid var(--wg-ink); background: transparent; }
+.wg-hero .btn--ghost:hover { background: var(--wg-ink); color: var(--wg-paper); }
+.wg-art { margin: 0; border-radius: 20px; overflow: hidden; border: 2.5px solid var(--wg-ink); background: var(--wg-paper-2); box-shadow: 10px 10px 0 -2px var(--wg-line); }
+.wg-art__img { display: block; width: 100%; aspect-ratio: 800 / 520; object-fit: cover; }
+.wg-art figcaption { padding: 9px 14px; font-size: .76rem; color: var(--wg-soft); background: var(--wg-paper-2); border-top: 1.5px solid var(--wg-line); }
+
+.wg-band { background: var(--wg-paper); color: var(--wg-ink); padding-block: clamp(34px, 5vw, 64px); }
+.wg-band--paper { background: var(--wg-paper-2); }
+.wg-eyebrow { display: inline-block; margin: 0 0 10px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--wg-soft); text-transform: none; }
+.wg-band h2 { margin: 0 0 10px; color: var(--wg-ink); font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.wg-head { margin-bottom: 26px; max-width: 62ch; }
+.wg-lede-sm { color: var(--wg-soft); line-height: 1.8; margin: 0; }
+.wg-note { margin: 22px 0 0; font-size: .86rem; line-height: 1.8; color: var(--wg-soft); border-inline-start: 3px solid var(--wg-gold); padding-inline-start: 14px; max-width: 70ch; }
+.wg-origin__text { font-size: clamp(1.05rem, 1.8vw, 1.35rem); line-height: 2; margin: 0; max-width: 62ch; color: var(--wg-ink); }
+
+.wg-palette { --n: 8; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0 0 34px; }
+.wg-swatch { background: var(--wg-paper); border: 1.5px solid var(--wg-line); border-radius: 14px; padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.wg-swatch__chip { display: block; height: 54px; border-radius: 9px; background: var(--c); border: 1.5px solid rgba(18,36,54,.22); margin-bottom: 6px; }
+.wg-swatch strong { font-size: .92rem; color: var(--wg-ink); }
+.wg-swatch__hex { font-size: .74rem; color: var(--wg-soft); letter-spacing: .04em; }
+.wg-swatch__use { font-size: .76rem; color: var(--wg-soft); }
+
+.wg-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.wg-rule { background: var(--wg-paper); border: 1.5px solid var(--wg-line); border-radius: 14px; padding: 18px 18px 16px; }
+.wg-rule h3 { margin: 0 0 6px; font-size: 1rem; color: var(--wg-ink); }
+.wg-rule p { margin: 0; font-size: .88rem; line-height: 1.8; color: var(--wg-soft); }
+
+.wg-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.wg-place { display: flex; flex-direction: column; gap: 5px; padding: 20px; border-radius: 14px; background: var(--wg-paper-2); border: 1.5px solid var(--wg-line); border-inline-start: 5px solid var(--wg-sky); }
+.wg-place strong { color: var(--wg-ink); }
+.wg-place span { color: var(--wg-soft); font-size: .88rem; line-height: 1.75; }
+
+.wg-cast-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.wg-cast { display: flex; flex-direction: column; gap: 3px; padding: 16px 18px; border-radius: 999px 999px 16px 16px; background: var(--wg-paper); border: 1.5px solid var(--wg-line); text-align: center; }
+.wg-cast strong { color: var(--wg-ink); font-size: 1.02rem; }
+.wg-cast span { color: var(--wg-soft); font-size: .82rem; }
+
+.wg-lineup { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.wg-line { padding: 18px; border-radius: 14px; background: var(--wg-paper-2); border: 1.5px solid var(--wg-line); display: flex; flex-direction: column; gap: 4px; }
+.wg-line strong { color: var(--wg-ink); }
+.wg-line span { color: var(--wg-soft); font-size: .87rem; line-height: 1.75; }
+
+/* کارت دنیا با تصویر */
+.hv-world--art { justify-content: flex-end; color: #fff; }
+.hv-world__img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.hv-world--art::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(18,36,54,0) 34%, rgba(18,36,54,.78) 74%, rgba(18,36,54,.94) 100%); }
+.hv-world--art::after { opacity: .22; }
+
+@media (max-width: 900px) {
+  .wg-hero__grid { grid-template-columns: 1fr; }
+  .wg-art { order: -1; }
+  .wg-palette { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wg-swatch__use { display: none; }
+}
+@media (max-width: 620px) {
+  .wg-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wg-swatch__use { display: block; }
+}

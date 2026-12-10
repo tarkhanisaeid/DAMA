@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotate import annotate
-from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP  # noqa: E402
+from content import BRAND, CONTACT, SECTIONS, WORLDS, PROGRAMS, PRINCIPLES, LOOP, GORGARAN  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
@@ -163,8 +163,16 @@ def section_card(s, prefix=""):
 
 
 def world_card(w, prefix=""):
-    return f'''<a class="hv-world" style="--hv:{w["color"]}" href="{prefix}worlds/{w["slug"]}.html">
-  <span class="hv-world__media" data-media="world_{w["slug"]}" aria-hidden="true"></span>
+    art = w.get("art")
+    if art:
+        media = (f'<img class="hv-world__img" data-media="world_{w["slug"]}" src="{prefix}{art}" '
+                 f'alt="" loading="lazy" decoding="async">')
+        cls = "hv-world hv-world--art"
+    else:
+        media = f'<span class="hv-world__media" data-media="world_{w["slug"]}" aria-hidden="true"></span>'
+        cls = "hv-world"
+    return f'''<a class="{cls}" style="--hv:{w["color"]}" href="{prefix}worlds/{w["slug"]}.html">
+  {media}
   <span class="hv-world__badge">{esc(w["status"])}</span>
   <h3>{esc(w["fa"])}</h3>
   <p>{esc(w["tag"])}</p>
@@ -527,7 +535,7 @@ def build_worlds():
          "دروازهٔ دنیاهای داستانی هیوانو: زیرو، گرگران و غازگُلَنگ.", body, "../", "worlds/")
 
     for w in WORLDS:
-        body = world_page(w)
+        body = story_world_page(w) if w.get("story") else world_page(w)
         page(f'worlds/{w["slug"]}.html', f'دنیای {w["fa"]} | HIVANU',
              f'دروازهٔ دنیای داستانی {w["fa"]}: {w["tag"]}', body, "../", "worlds/")
 
@@ -590,6 +598,78 @@ def world_page(w):
   <div class="hv-worlds">{others}</div>
 </div></section>'''
 
+
+
+# ───────────────────────────── صفحهٔ دنیای داستانی با هویت بصری
+def story_world_page(w):
+    g = GORGARAN
+    links = "".join(f'<a class="btn btn--ghost btn--sm" href="../{s["slug"]}/">{esc(s["fa"])}</a>' for s in SECTIONS[:3])
+    others = "".join(world_card(x, "../") for x in WORLDS if x["slug"] != w["slug"])
+    swatches = "".join(
+        f'<li class="wg-swatch"><span class="wg-swatch__chip" style="--c:{c}"></span>'
+        f'<strong>{esc(n)}</strong><span class="wg-swatch__hex" dir="ltr">{c}</span>'
+        f'<span class="wg-swatch__use">{esc(u)}</span></li>' for c, n, u in g["palette"])
+    language = "".join(
+        f'<div class="wg-rule"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t, d in g["language"])
+    places = "".join(
+        f'<div class="wg-place"><strong>{esc(t)}</strong><span>{esc(d)}</span></div>' for t, d in g["world"])
+    cast = "".join(
+        f'<li class="wg-cast"><strong>{esc(n)}</strong><span>{esc(r)}</span></li>' for n, r in g["cast"])
+    lineup = "".join(
+        f'<li class="wg-line"><strong>{esc(t)}</strong><span>{esc(d)}</span></li>' for t, d in g["lineup"])
+    art = f'<img class="wg-art__img" data-media="world_{w["slug"]}" src="../{w["art"]}" alt="دشت گرگران: خانه‌های کاهگلی، درخت‌های رنگی و آبشار" loading="eager" decoding="async">'
+    return f'''
+<section class="wg-hero">
+  <div class="container">
+    <nav class="crumbs"><a href="../index.html">خانه</a> ← <a href="./">دنیاها</a> ← <span>{esc(w["fa"])}</span></nav>
+    <div class="wg-hero__grid">
+      <div class="wg-hero__text">
+        <p class="wg-kicker" dir="ltr">{esc(w["en"])}</p>
+        <h1 class="wg-title">{esc(w["fa"])}</h1>
+        <p class="wg-lede">{esc(w["tag"])}</p>
+        <div class="hero__badges wg-badges"><span class="wg-chip">{esc(w["status"])}</span><span class="wg-chip">گروه سنی {esc(w["age"])}</span></div>
+        <div class="hero__actions">{links}</div>
+      </div>
+      <figure class="wg-art">{art}<figcaption>دشت گرگران — بازنمایی از زبان تصویری این دنیا</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="wg-band"><div class="container wg-origin">
+  <p class="wg-eyebrow">قصه از کجا می‌آید</p>
+  <p class="wg-origin__text">{esc(g["origin"])}</p>
+  <p class="wg-note">گرگران دنیایی مستقل است؛ داستان و شخصیت‌هایش با همکاری صاحب آن در هیوانو معرفی می‌شوند.</p>
+</div></section>
+
+<section class="wg-band wg-band--paper"><div class="container">
+  <div class="wg-head"><span class="wg-eyebrow">هویت بصری</span><h2>زبان تصویری گرگران</h2>
+    <p class="wg-lede-sm">این پالت و این قاعده‌ها از خود تصویرسازی‌های دنیا گرفته شده‌اند؛ همهٔ بخش‌های گرگران در هیوانو با همین زبان ساخته می‌شوند.</p></div>
+  <ul class="wg-palette">{swatches}</ul>
+  <div class="wg-rules">{language}</div>
+</div></section>
+
+<section class="wg-band"><div class="container">
+  <div class="wg-head"><span class="wg-eyebrow">این دنیا</span><h2>در دشت گرگران چه هست؟</h2></div>
+  <div class="wg-places">{places}</div>
+</div></section>
+
+<section class="wg-band wg-band--paper"><div class="container">
+  <div class="wg-head"><span class="wg-eyebrow">شخصیت‌ها</span><h2>بزها و گرگ‌ها</h2>
+    <p class="wg-lede-sm">سه بزغالهٔ قصهٔ کهن، و گرگ‌هایی که هر کدام دنیای خودشان را دارند.</p></div>
+  <ul class="wg-cast-list">{cast}</ul>
+</div></section>
+
+<section class="wg-band"><div class="container">
+  <div class="wg-head"><span class="wg-eyebrow">در این دنیا</span><h2>چه چیزی ساخته می‌شود؟</h2></div>
+  <ul class="wg-lineup">{lineup}</ul>
+  <p class="wg-note">ترتیب انتشار و زمان‌بندی با صاحب داستان تعیین می‌شود؛ هیچ تاریخی اینجا اعلام نمی‌شود.</p>
+</div></section>
+
+<section class="wg-band wg-band--paper"><div class="container">
+  <div class="sec-head"><div><span class="eyebrow">دنیاهای دیگر</span><h2>دروازهٔ دنیاها</h2></div>
+    <a class="link-arrow" href="./">همهٔ دنیاها ←</a></div>
+  <div class="hv-worlds">{others}</div>
+</div></section>'''
 
 
 # ───────────────────────────── هیوارو: صفحهٔ بازی

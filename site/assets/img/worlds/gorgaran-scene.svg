@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="دشت گرگران: خانه‌های کاهگلی، درخت‌های رنگارنگ، صخره و آبشار">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5CC0EE"/>
+      <stop offset=".55" stop-color="#2BA3DE"/>
+      <stop offset="1" stop-color="#108DD6"/>
+    </linearGradient>
+    <linearGradient id="fall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7FDFF"/>
+      <stop offset="1" stop-color="#BFE6F5"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="800" height="520"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="800" height="520" fill="url(#sky)"/>
+
+    <!-- خورشید و ابر -->
+    <circle cx="648" cy="84" r="38" fill="#FCE9A8"/>
+    <g fill="#FFFFFF" opacity=".94">
+      <ellipse cx="150" cy="78" rx="46" ry="22"/>
+      <ellipse cx="196" cy="68" rx="34" ry="26"/>
+      <ellipse cx="118" cy="70" rx="30" ry="19"/>
+      <ellipse cx="452" cy="56" rx="40" ry="17"/>
+      <ellipse cx="486" cy="48" rx="26" ry="19"/>
+    </g>
+
+    <!-- کوه‌های دور -->
+    <path d="M-20 252 L84 170 L148 208 L230 134 L316 220 L398 178 L468 246 L820 240 L820 306 L-20 306 Z" fill="#9FC46B"/>
+    <path d="M-20 270 L58 216 L140 260 L214 224 L300 284 L380 252 L470 298 L820 282 L820 324 L-20 324 Z" fill="#8FB455"/>
+
+    <!-- صخره، آبشار و برج -->
+    <path d="M486 320 L510 152 L546 112 L604 98 L652 130 L676 214 L706 320 Z" fill="#4A5057"/>
+    <path d="M546 118 L584 108 L610 148 L596 226 L556 248 Z" fill="#5B636B"/>
+    <path d="M612 150 L634 162 L640 250 L614 262 Z" fill="url(#fall)"/>
+    <path d="M558 44 L596 8 L634 44 Z" fill="#C4402F" stroke="#22303A" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="568" y="44" width="56" height="62" rx="4" fill="#F3E7D5" stroke="#22303A" stroke-width="3"/>
+    <rect x="588" y="70" width="18" height="28" rx="7" fill="#0E8F8C" stroke="#22303A" stroke-width="2.6"/>
+    <rect x="574" y="52" width="10" height="10" rx="3" fill="#FCE9A8"/>
+
+    <!-- تپهٔ میانی -->
+    <path d="M-20 328 Q140 276 288 320 Q420 334 540 318 Q668 272 820 320 L820 452 L-20 452 Z" fill="#7FA640"/>
+
+    <!-- درخت‌های آبنباتی -->
+    <g stroke="#22303A" stroke-width="3" stroke-linejoin="round">
+      <rect x="92" y="282" width="11" height="60" rx="5" fill="#8A6A3E"/>
+      <circle cx="97" cy="252" r="38" fill="#8A4FA0"/>
+      <circle cx="72" cy="268" r="20" fill="#9B5CB0"/>
+      <rect x="222" y="288" width="10" height="54" rx="5" fill="#8A6A3E"/>
+      <circle cx="227" cy="262" r="32" fill="#C86AA8"/>
+      <rect x="418" y="292" width="10" height="50" rx="5" fill="#8A6A3E"/>
+      <circle cx="423" cy="266" r="34" fill="#2E7FC2"/>
+      <rect x="742" y="286" width="9" height="58" rx="4" fill="#8A6A3E"/>
+      <circle cx="746" cy="258" r="30" fill="#0E8F8C"/>
+    </g>
+
+    <!-- تودهٔ کاه -->
+    <g stroke="#22303A" stroke-width="3" stroke-linejoin="round">
+      <path d="M446 372 Q448 334 476 330 Q504 334 506 372 Z" fill="#C79A3C"/>
+      <path d="M458 350 Q476 342 494 350" fill="none"/>
+    </g>
+
+    <!-- خانهٔ کاهگلی -->
+    <g stroke="#22303A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="266" y="298" width="104" height="76" fill="#F6ECDD"/>
+      <path d="M252 300 Q258 244 318 232 Q378 244 384 300 Z" fill="#C79A3C"/>
+      <path d="M268 284 Q318 262 368 284" fill="none" stroke-width="2.4" opacity=".55"/>
+      <path d="M276 264 Q318 246 360 264" fill="none" stroke-width="2.4" opacity=".45"/>
+      <rect x="300" y="326" width="36" height="48" rx="14" fill="#0E8F8C"/>
+      <circle cx="284" cy="320" r="9" fill="#FCE9A8"/>
+      <circle cx="354" cy="320" r="9" fill="#FCE9A8"/>
+      <path d="M318 232 L318 196" stroke-width="4"/>
+      <path d="M318 196 L354 208 L318 220 Z" fill="#E60A0A"/>
+    </g>
+
+    <!-- حصار سفید -->
+    <g stroke="#22303A" stroke-width="2.4" stroke-linejoin="round" fill="#FFF8EC">
+      <path d="M186 396 L186 366 M204 396 L204 366 M222 396 L222 366 M240 396 L240 366"/>
+      <path d="M180 374 L246 374 M180 388 L246 388"/>
+    </g>
+
+    <!-- چمن پیش‌رو و راه -->
+    <path d="M-20 414 Q200 388 420 414 Q620 438 820 408 L820 540 L-20 540 Z" fill="#7C8F2A"/>
+    <path d="M330 540 Q352 486 402 448 Q444 416 470 392" fill="none" stroke="#E8DC9C" stroke-width="15" stroke-linecap="round" opacity=".7"/>
+    <path d="M330 540 Q352 486 402 448 Q444 416 470 392" fill="none" stroke="#5E7020" stroke-width="1.6" stroke-linecap="round" opacity=".3"/>
+
+    <!-- بوته و سنگ -->
+    <g stroke="#22303A" stroke-width="2.5" stroke-linejoin="round">
+      <ellipse cx="120" cy="450" rx="30" ry="19" fill="#6B8C24"/>
+      <ellipse cx="612" cy="468" rx="36" ry="21" fill="#6B8C24"/>
+      <ellipse cx="700" cy="424" rx="20" ry="12" fill="#5E7A20"/>
+      <path d="M486 494 q20 -20 42 0 z" fill="#A9A18C"/>
+      <path d="M64 502 q22 -22 46 0 z" fill="#A9A18C"/>
+      <path d="M742 500 q16 -16 34 0 z" fill="#A9A18C"/>
+    </g>
+
+    <!-- پرنده -->
+    <g fill="none" stroke="#22303A" stroke-width="2.6" stroke-linecap="round">
+      <path d="M690 122 q9 -9 18 0 q9 -9 18 0"/>
+      <path d="M654 150 q7 -7 14 0 q7 -7 14 0"/>
+    </g>
+  </g>
+</svg>

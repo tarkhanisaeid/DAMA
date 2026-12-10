@@ -6,3 +6,4 @@ node_modules/
 # فایل‌های پیوست کاربر — وارد مخزن نشوند
 uploads/
 backups/
+outputs/

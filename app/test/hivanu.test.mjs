@@ -180,7 +180,7 @@ test("کلید هر متن از متن ساخته نمی‌شود تا ویرا�
   const manifest = JSON.parse(readFileSync(path.join(SITE, "content-manifest.json"), "utf8"));
   for (const [key] of manifest.rows) {
     // کلیدهای خودکار: مسیر:تگ:شماره — کلیدهای دستی قدیمی: نام ساده با زیرخط
-    assert.match(key, /^([a-z0-9/-]+:(global|h[1-4]|p|li|a|span|button|td|th|strong|small|label|img):\d+|[a-z0-9_]+)$/, key);
+    assert.match(key, /^([a-z0-9/-]+:(global|h[1-4]|p|li|a|span|button|td|th|strong|small|label|figcaption|img):\d+|[a-z0-9_]+)$/, key);
   }
 });
 
