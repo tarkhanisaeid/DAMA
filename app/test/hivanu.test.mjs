@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 
 const SITE = path.resolve("site");
 const FORBIDDEN = ["داما", "داماپ", "DAMA", "داماستودیو", "damastudio"];
@@ -485,4 +486,193 @@ test("فرم سفارش، تیک قوانین لازم دارد", () => {
   const shop = readFileSync(path.join(SITE, "assets", "js", "shop.js"), "utf8");
   assert.ok(shop.includes("form.consent.checked"));
   assert.ok(shop.includes("consent: true"));
+});
+
+/* ────────── GZ-01 — غاز کارآگاه ────────── */
+
+/** فایل بازی را در یک محیط ساختگی اجرا می‌کند و پرونده‌ها را برمی‌گرداند. */
+function loadGhaz() {
+  const code = readFileSync(path.join(SITE, "assets", "js", "game-ghaz.js"), "utf8");
+  const registered = [];
+  const win = {
+    HV: {
+      el: () => ({}), track: () => {}, state: {}, games: {},
+      register: (d) => registered.push(d),
+    },
+  };
+  vm.runInNewContext(code, { window: win, document: { createElement: () => ({}) } });
+  return { registered, debug: win.HVGamesDebug };
+}
+
+test("بازی غاز کارآگاه در بانک بازی و در صفحهٔ دنیا ثبت شده", () => {
+  const html = readFileSync(path.join(SITE, "hivaro", "play", "index.html"), "utf8");
+  assert.ok(html.includes("game-ghaz.js"), "اسکریپت بازی در صفحهٔ بازی بار نمی‌شود");
+  assert.ok(html.includes("game-ghaz.css"), "استایل بازی در صفحهٔ بازی بار نمی‌شود");
+
+  const { registered } = loadGhaz();
+  assert.equal(registered.length, 1);
+  assert.equal(registered[0].key, "ghaz");
+  assert.equal(typeof registered[0].start, "function");
+
+  // دنیا باید به بازی لینک بدهد و ادعای «ساخته نشده» برداشته شود
+  const world = readFileSync(path.join(SITE, "worlds", "ghazgolang.html"), "utf8");
+  assert.ok(world.includes("hivaro/play/?m=ghaz"), "صفحهٔ دنیا به بازی لینک نمی‌دهد");
+  assert.ok(!world.includes("بازی این دنیا هنوز ساخته نشده"), "ادعای قدیمی هنوز در صفحه مانده");
+  assert.ok(!world.includes("هنوز ساخته نشده"), "ادعای قدیمی هنوز در صفحه مانده");
+
+  // مأموریت و ردیف بانک بازی باید در مایگریشن باشد، نه فقط در کد
+  const sql = readFileSync(path.resolve("app/migrations/0017_ghaz_detective.sql"), "utf8");
+  assert.ok(sql.includes("('ghaz'"), "مأموریت غاز در مایگریشن نیست");
+  assert.ok(sql.includes("assets/img/worlds/ghaz-goose.webp"), "پوستر بازی ثبت نشده");
+});
+
+test("هر پروندهٔ غاز کارآگاه دقیقاً یک دروغ دارد و کامل است", () => {
+  const { debug } = loadGhaz();
+  const cases = debug.ghazCases;
+  assert.equal(cases.length, 4, "تعداد پرونده‌ها با اعلام بازی نمی‌خواند");
+  assert.equal(debug.GHAZ_TOTAL, cases.length);
+
+  const keys = new Set();
+  for (const c of cases) {
+    assert.ok(c.fa && c.brief && c.reveal, `پروندهٔ ناقص: ${c.key}`);
+    assert.ok(!keys.has(c.key), `کلید تکراری: ${c.key}`);
+    keys.add(c.key);
+
+    assert.ok(Array.isArray(c.facts) && c.facts.length >= 4, `سرنخ کم: ${c.key}`);
+    assert.ok(Array.isArray(c.suspects) && c.suspects.length === 4, `مظنون‌ها باید چهار نفر باشند: ${c.key}`);
+
+    const guilty = c.suspects.filter((s) => s.guilty);
+    assert.equal(guilty.length, 1, `پروندهٔ ${c.key} باید دقیقاً یک دروغ داشته باشد`);
+
+    const names = new Set();
+    for (const s of c.suspects) {
+      assert.ok(s.name && s.say && s.why, `حرف یا دلیل ناقص در ${c.key}`);
+      assert.ok(!names.has(s.name), `نام تکراری در ${c.key}: ${s.name}`);
+      names.add(s.name);
+    }
+  }
+});
+
+test("گزارش غاز کارآگاه دقت واقعی را از رویدادها حساب می‌کند", async () => {
+  const { computeIndicators } = await import("../src/routes/hivaro.js");
+  const events = [
+    { kind: "start", at: 0 },
+    { kind: "choose", at: 1200 },
+    { kind: "fail", at: 1300 },
+    { kind: "choose", at: 2000 },
+    { kind: "success", at: 2100 },
+    { kind: "success", at: 3000 },
+  ];
+  const ind = computeIndicators(events, "ghaz");
+  assert.equal(ind.first_action_ms, 1200);
+  assert.equal(ind.post_fail_actions, 1);
+  assert.equal(ind.accuracy, 2 / 3);
+  assert.ok(ind.accuracy >= 0.5 && ind.accuracy < 0.8, "دستهٔ دقت باید «میانه» باشد");
+});
+
+test("هر نوع رویدادی که بازی‌ها می‌فرستند در سرور پذیرفته می‌شود", () => {
+  // رویداد ناشناس بی‌صدا دور ریخته می‌شود و شاخص گزارش را صفر می‌کند.
+  const server = readFileSync(path.resolve("app/src/routes/hivaro.js"), "utf8");
+  const block = server.match(/const EVENT_KINDS = \[([\s\S]*?)\];/);
+  assert.ok(block, "فهرست رویدادهای مجاز پیدا نشد");
+  const allowed = new Set([...block[1].matchAll(/"([a-z]+)"/g)].map((m) => m[1]));
+
+  const missing = new Set();
+  for (const f of walk(path.join(SITE, "assets", "js")).filter((n) => n.endsWith(".js"))) {
+    const js = readFileSync(f, "utf8");
+    for (const m of js.matchAll(/\btrack\(\s*"([a-z]+)"/g)) {
+      if (!allowed.has(m[1])) missing.add(`${m[1]} — ${path.basename(f)}`);
+    }
+  }
+  assert.deepEqual([...missing], [], "این رویدادها در سرور پذیرفته نمی‌شوند");
+});
+
+/** DOM ساختگی کوچک؛ فقط برای آزمودن جریان واقعی بازی بدون مرورگر. */
+function fakeDom() {
+  const make = (tag) => {
+    const node = {
+      tagName: tag.toUpperCase(), children: [], attrs: {}, style: {}, listeners: {},
+      className: "", textContent: "", disabled: false,
+      appendChild(c) { node.children.push(c); c.parentNode = node; return c; },
+      removeChild(c) { node.children = node.children.filter((x) => x !== c); return c; },
+      setAttribute(k, v) { node.attrs[k] = String(v); },
+      getAttribute(k) { return node.attrs[k]; },
+      addEventListener(t, f) { (node.listeners[t] = node.listeners[t] || []).push(f); },
+      click() { (node.listeners.click || []).forEach((f) => f({ preventDefault() {} })); },
+      scrollIntoView() {},
+      querySelectorAll() { return []; },
+      querySelector() { return null; },
+    };
+    node.classList = {
+      _get() { return new Set(String(node.className).split(/\s+/).filter(Boolean)); },
+      _set(s) { node.className = [...s].join(" "); },
+      add(...c) { const s = this._get(); c.forEach((x) => s.add(x)); this._set(s); },
+      remove(...c) { const s = this._get(); c.forEach((x) => s.delete(x)); this._set(s); },
+      toggle(c, on) { const s = this._get(); on ? s.add(c) : s.delete(c); this._set(s); },
+      contains(c) { return this._get().has(c); },
+    };
+    return node;
+  };
+  const el = (tag, cls, text) => {
+    const n = make(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const all = (n, out = []) => { out.push(n); n.children.forEach((c) => all(c, out)); return out; };
+  return { make, el, all };
+}
+
+test("بازی غاز کارآگاه از پروندهٔ اول تا آخر قابل بازی است", () => {
+  const dom = fakeDom();
+  const host = dom.make("div");
+  const registered = [];
+  let finished = null;
+  const win = {
+    HV: {
+      el: dom.el, track: () => {}, state: { paused: false }, games: {},
+      setLevel() {}, setDifficulty() {},
+      register: (d) => registered.push(d),
+    },
+    HVGamesUI: {
+      chrome: (h) => {
+        while (h.children.length) h.children.pop();
+        const wrap = dom.make("div"), body = dom.make("div");
+        wrap.appendChild(body); h.appendChild(wrap);
+        return body;
+      },
+      done: (_h, opts) => { finished = opts; },
+    },
+  };
+  vm.runInNewContext(readFileSync(path.join(SITE, "assets", "js", "game-ghaz.js"), "utf8"),
+    { window: win, document: { createElement: dom.make } });
+
+  const game = registered[0];
+  const cases = win.HVGamesDebug.ghazCases;
+  game.start(host);
+
+  for (const c of cases) {
+    const buttons = dom.all(host).filter((n) => n.classList.contains("gzg-say__btn"));
+    assert.equal(buttons.length, 4, `پروندهٔ ${c.key}: دکمه‌های حرف‌ها ساخته نشدند`);
+    const names = buttons.map((b) => b.children[0].textContent);
+    const guilty = names.indexOf(c.suspects.find((s) => s.guilty).name);
+    assert.ok(guilty >= 0, `پروندهٔ ${c.key}: دروغ‌گو در صفحه نیست`);
+
+    // حدس نادرست باید کنار گذاشته شود و دلیلش نوشته شود
+    const wrong = buttons[(guilty + 1) % 4];
+    wrong.click();
+    assert.ok(wrong.classList.contains("is-out"), "حدس نادرست کنار گذاشته نشد");
+    assert.ok(wrong.disabled, "حدس نادرست هنوز قابل کلیک است");
+
+    buttons[guilty].click();
+    assert.ok(buttons[guilty].classList.contains("is-caught"), "دروغ‌گو علامت نخورد");
+
+    const next = dom.all(host).find((n) => n.tagName === "BUTTON" && /پروندهٔ (بعد|آخر)/.test(n.textContent));
+    assert.ok(next, `پروندهٔ ${c.key}: دکمهٔ ادامه نیست`);
+    next.click();
+  }
+
+  assert.ok(finished, "بازی به گزارش پایانی نرسید");
+  assert.equal(finished.summary.caught, cases.length);
+  assert.equal(finished.summary.wrong, cases.length);
 });

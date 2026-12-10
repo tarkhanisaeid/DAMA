@@ -13,7 +13,12 @@ const now = () => new Date().toISOString();
 const MAX_EVENTS_PER_RUN = 2000;
 const MAX_EVENTS_PER_CALL = 300;
 
-const EVENT_KINDS = ["start", "move", "retry", "fail", "success", "rule", "idle", "finish", "quit"];
+/* رویدادهای مجاز؛ باید هر چیزی را که SDK و بازی‌ها می‌فرستند بپذیرد،
+   وگرنه رویداد بی‌صدا دور ریخته می‌شود و شاخص‌ها اشتباه درمی‌آیند. */
+const EVENT_KINDS = [
+  "start", "move", "choose", "retry", "fail", "success",
+  "rule", "idle", "pause", "resume", "finish", "quit",
+];
 
 /** آستانه‌های طراحی‌شده. مبنای مقایسه با دیگران نیست؛ فقط برای دسته‌بندی توصیفی. */
 const BANDS = {
@@ -73,6 +78,12 @@ const MISSION_MAP = {
     { indicator: "post_fail_actions", dimension: "perseverance" },
     { indicator: "accuracy", dimension: "flexibility" },
   ],
+  // GZ-01 — غاز کارآگاه: مقایسهٔ حرف‌ها با سرنخ‌ها و رد کردن حدس نادرست
+  ghaz: [
+    { indicator: "first_action_ms", dimension: "planning" },
+    { indicator: "post_fail_actions", dimension: "perseverance" },
+    { indicator: "accuracy", dimension: "flexibility" },
+  ],
 };
 
 /* ─────────────── کمکی ─────────────── */
@@ -127,6 +138,13 @@ export function computeIndicators(events, missionKey) {
     const solved = list.filter((e) => e.kind === "success").length;
     const dropped = list.filter((e) => e.kind === "fail").length;
     out.accuracy = solved + dropped ? solved / (solved + dropped) : 0;
+  }
+
+  if (missionKey === "ghaz") {
+    // کارآگاه: نسبت پرونده‌های درست‌بسته به مجموع حدس درست و نادرست
+    const solved = list.filter((e) => e.kind === "success").length;
+    const wrongPicks = list.filter((e) => e.kind === "fail").length;
+    out.accuracy = solved + wrongPicks ? solved / (solved + wrongPicks) : 0;
   }
 
   // مأموریت‌های انتخابی: دقت کل و دقت پس از تغییر سختی/قاعده

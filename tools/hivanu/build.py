@@ -479,6 +479,11 @@ HIVARO_BODY = """
       <p>الگوی پنهان ستاره‌ها را پیدا کن و رمز هر سیاره را بگشا.</p>
       <div class="hv-program__foot"><span class="small muted">کشف الگو · ۱۵ مرحله</span></div>
     </a>
+    <a class="hv-program" href="play/?m=ghaz">
+      <div class="hv-program__top"><h3>غاز کارآگاه</h3><span class="tag">۵ دقیقه</span></div>
+      <p>سرنخ‌ها را بخوان، حرف چهار نفر را مقایسه کن و بگو کدام یکی دروغ می‌گوید.</p>
+      <div class="hv-program__foot"><span class="small muted">دنیای غازگُلَنگ · استدلال و توجه · ۴ پرونده</span></div>
+    </a>
   </div>
 </div></section>
 
@@ -1103,13 +1108,15 @@ def build_hivaro_play():
          extra_class="hv-playpage",
          head_extra=('<link rel="stylesheet" href="../../assets/css/game-tunnels.css">'
                        '<link rel="stylesheet" href="../../assets/css/game-runner.css">'
-                       '<link rel="stylesheet" href="../../assets/css/game-swing.css">'),
+                       '<link rel="stylesheet" href="../../assets/css/game-swing.css">'
+                       '<link rel="stylesheet" href="../../assets/css/game-ghaz.css">'),
          scripts=(
              '<script src="../../assets/js/hivaro-sdk.js" defer></script>'
              '<script src="../../assets/js/hivaro-games.js" defer></script>'
              '<script src="../../assets/js/game-tunnels.js" defer></script>',
         '<script src="../../assets/js/game-runner.js" defer></script>'
              '<script src="../../assets/js/game-swing.js" defer></script>'
+             '<script src="../../assets/js/game-ghaz.js" defer></script>'
              '<script src="../../assets/js/hivaro-play.js" defer></script>'
              '<script src="../../assets/js/hivaro-criterion.js" defer></script>'
          ))
