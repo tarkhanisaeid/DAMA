@@ -127,9 +127,12 @@ test("صفحات عمومی یک سیستم طراحی واحد دارند و ف
   for (const file of pages) {
     const html = readFileSync(file, "utf8");
     const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-    if (css.length !== 1 || !css[0].endsWith("assets/css/hivanu.css")) {
+    if (css.length < 1 || !css[0].endsWith("assets/css/hivanu.css")) {
       bad.push(`${path.relative(SITE, file)}: ${css.join(", ")}`);
     }
+    // فایل CSS اضافه فقط از پوشهٔ assets/css مجاز است (مثل استایل اختصاصی بازی)
+    const stray = css.slice(1).filter((h) => !/assets\/css\/[a-z0-9-]+\.css$/.test(h));
+    if (stray.length) bad.push(`${path.relative(SITE, file)}: ${stray.join(", ")}`);
     if (html.includes("main.css")) bad.push(`${path.relative(SITE, file)}: main.css`);
     if (/\.(ttf|otf)"/.test(html)) bad.push(`${path.relative(SITE, file)}: font غیر WOFF2`);
   }
@@ -137,7 +140,11 @@ test("صفحات عمومی یک سیستم طراحی واحد دارند و ف
 });
 
 test("هر کلاس استفاده‌شده در صفحات عمومی در CSS تعریف شده است", () => {
-  const css = readFileSync(path.join(SITE, "assets", "css", "hivanu.css"), "utf8");
+  const cssDir = path.join(SITE, "assets", "css");
+  const css = readdirSync(cssDir)
+    .filter((f) => f.endsWith(".css") && f !== "main.css")
+    .map((f) => readFileSync(path.join(cssDir, f), "utf8"))
+    .join("\n");
   const defined = new Set([...css.matchAll(/\.([a-zA-Z][a-zA-Z0-9_-]*)/g)].map((m) => m[1]));
   const used = new Set();
   for (const file of walk(SITE).filter((f) => f.endsWith(".html"))) {

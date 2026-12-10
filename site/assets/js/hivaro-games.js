@@ -486,4 +486,7 @@
       renderLevel();
     },
   });
+  /* قاب مشترک برای بازی‌هایی که فایل جدا دارند (مثل بازی‌های دنیاها) */
+  window.HVGamesUI = { done: done, chrome: chrome };
+
 })();

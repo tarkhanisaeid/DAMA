@@ -117,7 +117,7 @@ def footer(prefix):
 </footer>'''
 
 
-def page(path, title, desc, body, prefix="", active="", extra_class="", scripts=""):
+def page(path, title, desc, body, prefix="", active="", extra_class="", scripts="", head_extra=""):
     depth = "../" * path.count("/")
     full = f'''<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
@@ -134,6 +134,7 @@ def page(path, title, desc, body, prefix="", active="", extra_class="", scripts=
 <link rel="icon" href="{prefix}assets/brand/hivanu/favicon.png" type="image/png">
 <link rel="preload" href="{prefix}assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{prefix}assets/css/hivanu.css">
+{head_extra}
 </head>
 <body class="{extra_class}" data-prefix="{depth}">
 {nav(prefix, active)}
@@ -618,6 +619,14 @@ def story_world_page(w):
     lineup = "".join(
         f'<li class="wg-line"><strong>{esc(t)}</strong><span>{esc(d)}</span></li>' for t, d in g["lineup"])
     art = f'<img class="wg-art__img" data-media="world_{w["slug"]}" src="../{w["art"]}" alt="دشت گرگران: خانه‌های کاهگلی، درخت‌های رنگی و آبشار" loading="eager" decoding="async">'
+    games = "".join(
+        f'<a class="wg-game" href="../hivaro/play/?m={esc(g["key"])}">'
+        f'<span class="wg-game__en" dir="ltr">{esc(g["en"])}</span>'
+        f'<strong>{esc(g["fa"])}</strong>'
+        f'<span class="wg-game__desc">{esc(g["desc"])}</span>'
+        f'<span class="wg-game__tag">{esc(g["tag"])}</span>'
+        f'<span class="wg-game__go">بازی کن ←</span></a>'
+        for g in g["games"])
     return f'''
 <section class="wg-hero">
   <div class="container">
@@ -660,6 +669,12 @@ def story_world_page(w):
 </div></section>
 
 <section class="wg-band"><div class="container">
+  <div class="wg-head"><span class="wg-eyebrow">بازی‌های این دنیا</span><h2>حالا بازی کن</h2>
+    <p class="wg-lede-sm">بازی‌های کوتاه دنیای گرگران، با همان شخصیت‌ها و همان دشت. بدون نصب، در همان مرورگر.</p></div>
+  <div class="wg-games">{games}</div>
+</div></section>
+
+<section class="wg-band wg-band--paper"><div class="container">
   <div class="wg-head"><span class="wg-eyebrow">در این دنیا</span><h2>چه چیزی ساخته می‌شود؟</h2></div>
   <ul class="wg-lineup">{lineup}</ul>
   <p class="wg-note">ترتیب انتشار و زمان‌بندی با صاحب داستان تعیین می‌شود؛ هیچ تاریخی اینجا اعلام نمی‌شود.</p>
@@ -690,9 +705,11 @@ def build_hivaro_play():
          "بازی‌های کوتاه هیوارو برای کشف علاقه و دیدن شیوهٔ مواجهه با مسئله.",
          body, "../../", "hivaro/",
          extra_class="hv-playpage",
+         head_extra='<link rel="stylesheet" href="../../assets/css/game-tunnels.css">',
          scripts=(
              '<script src="../../assets/js/hivaro-sdk.js" defer></script>'
              '<script src="../../assets/js/hivaro-games.js" defer></script>'
+             '<script src="../../assets/js/game-tunnels.js" defer></script>'
              '<script src="../../assets/js/hivaro-play.js" defer></script>'
              '<script src="../../assets/js/hivaro-criterion.js" defer></script>'
          ))

@@ -55,6 +55,12 @@ const MISSION_MAP = {
     { indicator: "post_fail_actions", dimension: "perseverance" },
     { indicator: "switch_recovery", dimension: "flexibility" },
   ],
+  // GR-02 — تونل‌های موش کور: مسیریابی و تجسم فضایی
+  tunnels: [
+    { indicator: "first_action_ms", dimension: "planning" },
+    { indicator: "post_fail_actions", dimension: "perseverance" },
+    { indicator: "accuracy", dimension: "flexibility" },
+  ],
 };
 
 /* ─────────────── کمکی ─────────────── */
@@ -95,6 +101,13 @@ export function computeIndicators(events, missionKey) {
     fails: fails.length,
     duration_ms: lastEvent ? Math.max(0, lastEvent.at) : 0,
   };
+
+  // مأموریت مسیریابی: نسبت مرحله‌های کامل‌شده به مرحله‌های رهاشده
+  if (missionKey === "tunnels") {
+    const solved = list.filter((e) => e.kind === "success").length;
+    const dropped = list.filter((e) => e.kind === "fail").length;
+    out.accuracy = solved + dropped ? solved / (solved + dropped) : 0;
+  }
 
   // مأموریت‌های انتخابی: دقت کل و دقت پس از تغییر سختی/قاعده
   if (missionKey === "sort" || missionKey === "galaxy") {

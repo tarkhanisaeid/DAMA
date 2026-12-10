@@ -1056,3 +1056,12 @@ body:has(.draft-bar) { padding-bottom: 46px; }
   .wg-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wg-swatch__use { display: block; }
 }
+
+.wg-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.wg-game{position:relative;display:grid;gap:6px;padding:18px 18px 16px;border-radius:16px;background:var(--wg-paper);border:1.5px solid var(--wg-line);color:var(--wg-ink);text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.wg-game:hover,.wg-game:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.wg-game__en{font:600 .7rem/1 system-ui;letter-spacing:.12em;color:var(--wg-soft)}
+.wg-game strong{font-size:1.12rem}
+.wg-game__desc{font-size:.86rem;line-height:1.75;color:var(--wg-soft)}
+.wg-game__tag{font-size:.74rem;font-weight:600;color:var(--wg-sky)}
+.wg-game__go{margin-top:4px;font-weight:700;font-size:.86rem;color:var(--wg-sky)}

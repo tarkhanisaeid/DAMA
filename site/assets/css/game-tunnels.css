@@ -1,0 +1,138 @@
+/* GR-02 — تونل‌های موش کور · استایل بازی
+   رنگ‌ها از پالت خود گرگران: کاغذ کرم، جوهر، و تونل خاکی. */
+
+.tg {
+  --tg-ink: #122436;
+  --tg-paper: #f0e6dc;
+  --tg-paper-2: #e8dccb;
+  --tg-soil: #9b7654;
+  --tg-soil-dark: #48372b;
+  --tg-soil-lit: #e3c49c;
+  --tg-green: #7c8f2a;
+  --tg-red: #e60a0a;
+}
+
+[data-theme="dark"] .tg {
+  --tg-paper: #16211f;
+  --tg-paper-2: #1d2a28;
+  --tg-ink: #f0e6dc;
+}
+
+.tg .hv-game__body { gap: 14px; }
+
+.tg-avatar {
+  display: inline-grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 50%;
+  overflow: hidden; background: var(--tg-paper); flex: none;
+}
+.tg-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+
+/* ────────── نوار وضعیت ────────── */
+.tg-hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tg-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--tg-paper); color: var(--tg-ink);
+  border: 1.5px solid color-mix(in srgb, var(--tg-ink) 16%, transparent);
+  font-size: .8rem; font-weight: 600;
+}
+.tg-chip--step { background: var(--tg-ink); color: var(--tg-paper); border-color: var(--tg-ink); }
+.tg-chip--soft { font-weight: 500; opacity: .82; }
+
+/* ────────── صحنه ────────── */
+.tg-stage {
+  position: relative; margin-inline: auto;
+  width: min(100%, 560px);
+  padding: 26px 20px 20px 34px;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--tg-paper-2) 90%, #fff), var(--tg-paper-2));
+  border: 1.5px solid color-mix(in srgb, var(--tg-ink) 14%, transparent);
+}
+
+.tg-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+  gap: clamp(3px, 1.1vw, 7px);
+}
+
+.tg-tile {
+  position: relative; aspect-ratio: 1 / 1;
+  display: block; width: 100%; padding: 0;
+  border: 0; background: none; border-radius: 14px;
+  cursor: pointer; touch-action: manipulation;
+  transition: transform .12s ease;
+}
+.tg-tile:active { transform: scale(.955); }
+.tg-tile:focus-visible { outline: 3px solid var(--tg-green); outline-offset: 2px; }
+.tg-tile svg { display: block; width: 100%; height: 100%; }
+
+.tg-tile__ground { fill: var(--tg-soil); stroke: color-mix(in srgb, var(--tg-soil-dark) 60%, transparent); stroke-width: 2; }
+.tg-tile__wall { fill: none; stroke: var(--tg-soil-dark); stroke-width: 27; stroke-linecap: round; stroke-linejoin: round; }
+.tg-tile__floor { fill: none; stroke: var(--tg-soil-lit); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+
+.tg-tile--start .tg-tile__ground { fill: #8a6a3e; }
+.tg-tile--goal .tg-tile__ground { fill: #6f8a2c; }
+
+.tg-tile.is-on .tg-tile__floor { stroke: #f2e2c4; }
+.tg-tile.is-on { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tg-green) 70%, transparent) inset; border-radius: 14px; }
+.tg-tile.is-hint svg { animation: tg-pulse .9s ease-in-out 2; }
+.tg-tile.is-hint { outline: 3px dashed var(--tg-green); outline-offset: 1px; border-radius: 14px; }
+
+@keyframes tg-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(.9); }
+}
+
+/* نشانه‌های ورودی و مقصد */
+.tg-marker {
+  position: absolute; z-index: 2;
+  font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--tg-ink); color: var(--tg-paper);
+  border: 1.5px solid var(--tg-paper); white-space: nowrap;
+}
+.tg-marker--goal { top: 4px; inset-inline-end: 20px; }
+.tg-marker--entry { bottom: 6px; inset-inline-start: 2px; transform: rotate(-90deg); transform-origin: left center; }
+
+.tg-status {
+  margin: 4px 0 0; min-height: 1.6em; text-align: center;
+  font-size: .9rem; color: var(--muted);
+}
+.tg-status strong { color: var(--ink); }
+
+.tg-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tg-tools .btn { min-height: 40px; }
+
+/* ────────── آموزش ────────── */
+.tg-tut {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; padding: 18px;
+  background: rgba(10, 18, 24, .62); backdrop-filter: blur(4px);
+}
+.tg-tut__card {
+  display: grid; grid-template-columns: 128px 1fr; gap: 18px;
+  width: min(100%, 560px); padding: 20px;
+  border-radius: 22px; background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid var(--line);
+}
+.tg-tut__pic {
+  width: 128px; height: 168px; object-fit: cover; object-position: 50% 8%;
+  border-radius: 14px; background: #f0e6dc;
+  border: 1.5px solid var(--line);
+}
+.tg-tut__text h2 { margin: 0 0 8px; font-size: 1.25rem; color: var(--ink); }
+.tg-tut__steps { margin: 0 0 16px; padding-inline-start: 18px; display: grid; gap: 6px; font-size: .9rem; line-height: 1.7; color: var(--ink-soft); }
+.tg-tut__text .btn { width: 100%; }
+
+@media (max-width: 560px) {
+  .tg-tut__card { grid-template-columns: 1fr; text-align: center; }
+  .tg-tut__pic { width: 92px; height: 120px; margin-inline: auto; }
+  .tg-stage { padding: 24px 12px 16px 26px; }
+  .tg-tools .btn { flex: 1 1 calc(50% - 8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-tile, .tg-tile.is-hint svg { transition: none; animation: none; }
+}
