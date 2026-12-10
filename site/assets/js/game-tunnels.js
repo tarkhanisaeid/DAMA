@@ -510,7 +510,36 @@
         });
       }
 
-      tutorial(function () { renderLevel(); });
+      /* ────────── انتخاب نقطهٔ شروع ──────────
+         بازیکن برگشتی لازم نیست از مرحلهٔ ۱ آغاز کند. */
+      function pickStart() {
+        if (best <= 1) { level = 1; renderLevel(); return; }
+        var body = frame("ادامه یا شروع تازه");
+        var card = el("div", "tg-start");
+        card.appendChild(el("h2", "", "از کجا شروع کنیم؟"));
+        card.appendChild(el("p", "tg-start__text",
+          "دفعهٔ پیش تا مرحلهٔ " + best + " رسیدی. می‌توانی همان‌جا ادامه بدهی یا از اول بازی کنی."));
+        var row = el("div", "tg-start__row");
+        var resume = el("button", "btn btn--primary", "ادامه از مرحلهٔ " + best);
+        resume.type = "button";
+        resume.addEventListener("click", function () {
+          level = best;
+          track("start", "resume", level);
+          renderLevel();
+        });
+        row.appendChild(resume);
+        var fresh = el("button", "btn btn--ghost", "از مرحلهٔ ۱");
+        fresh.type = "button";
+        fresh.addEventListener("click", function () {
+          level = 1;
+          renderLevel();
+        });
+        row.appendChild(fresh);
+        card.appendChild(row);
+        body.appendChild(card);
+      }
+
+      tutorial(pickStart);
     },
   });
 })();

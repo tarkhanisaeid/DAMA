@@ -600,7 +600,28 @@
         window.addEventListener("pagehide", teardown, { once: true });
       }
 
-      tutorial(function () { playStage(); });
+      /* ────────── انتخاب نقطهٔ شروع ────────── */
+      function pickStart() {
+        if (best <= 0 || best >= STAGES.length) { stage = 0; playStage(); return; }
+        var body = frame("ادامه یا شروع تازه");
+        var card = el("div", "rg-start");
+        card.appendChild(el("h2", "", "از کجا شروع کنیم؟"));
+        card.appendChild(el("p", "rg-start__text",
+          "دفعهٔ پیش تا مرحلهٔ " + best + " رسیدی. می‌توانی از مرحلهٔ بعد ادامه بدهی یا از اول بدوی."));
+        var row = el("div", "rg-start__row");
+        var next = el("button", "btn btn--primary", "ادامه از مرحلهٔ " + (best + 1));
+        next.type = "button";
+        next.addEventListener("click", function () { stage = best; playStage(); });
+        row.appendChild(next);
+        var fresh = el("button", "btn btn--ghost", "از مرحلهٔ ۱");
+        fresh.type = "button";
+        fresh.addEventListener("click", function () { stage = 0; playStage(); });
+        row.appendChild(fresh);
+        card.appendChild(row);
+        body.appendChild(card);
+      }
+
+      tutorial(pickStart);
     },
   });
 

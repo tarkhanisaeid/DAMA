@@ -136,3 +136,14 @@
 @media (prefers-reduced-motion: reduce) {
   .tg-tile, .tg-tile.is-hint svg { transition: none; animation: none; }
 }
+
+/* ────────── انتخاب نقطهٔ شروع ────────── */
+.tg-start {
+  width: min(100%, 460px); margin: 6px auto; padding: 20px;
+  border-radius: 18px; text-align: center;
+  background: var(--tg-paper); color: var(--tg-ink);
+  border: 1.5px solid color-mix(in srgb, var(--tg-ink) 14%, transparent);
+}
+.tg-start h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.tg-start__text { margin: 0 0 16px; font-size: .9rem; line-height: 1.8; opacity: .8; }
+.tg-start__row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
