@@ -250,14 +250,93 @@ test("صفحهٔ هیوارو مدل شواهد را دارد و ادعای حک
   assert.ok(html.includes("تعیین نمی‌کند"));
 });
 
-test("صفحهٔ بازی، موتور مأموریت‌ها را بار می‌کند", () => {
+test("صفحهٔ بازی، SDK و بازی‌ها را بار می‌کند", () => {
   const html = readFileSync(path.join(SITE, "hivaro", "play", "index.html"), "utf8");
   assert.ok(html.includes('id="hivaro-play"'));
-  assert.ok(html.includes("hivaro-missions.js"));
-  const js = readFileSync(path.join(SITE, "assets", "js", "hivaro-missions.js"), "utf8");
-  for (const needle of ["/api/v1/me/hivaro/start", "/events", "/finish", "consent", "رضایت پردازش داده"]) {
-    assert.ok(js.includes(needle), `نبود: ${needle}`);
+  for (const f of ["hivaro-sdk.js", "hivaro-games.js", "hivaro-play.js", "hivaro-criterion.js"]) {
+    assert.ok(html.includes(f), `بارگذاری نشده: ${f}`);
   }
-  // هیچ ذخیرهٔ محلی از دادهٔ بازی
-  assert.ok(!js.includes("localStorage.setItem"));
+  const sdk = readFileSync(path.join(SITE, "assets", "js", "hivaro-sdk.js"), "utf8");
+  for (const needle of ["startRun", "pause", "resume", "progress", "feedbackCard", "assess"]) {
+    assert.ok(sdk.includes(needle), `SDK بدون ${needle}`);
+  }
+  const games = readFileSync(path.join(SITE, "assets", "js", "hivaro-games.js"), "utf8");
+  for (const key of ["bridge", "lights", "sort", "galaxy"]) {
+    assert.ok(games.includes('key: "' + key + '"'), `بازی ثبت نشده: ${key}`);
+  }
+  // هیچ ذخیرهٔ محلی از دادهٔ شخصی جز پیشرفت بازی
+  assert.ok(!games.includes("localStorage.setItem"));
+});
+
+test("بخش‌های صفحهٔ اصلی قلاب data-section دارند و با فهرست پنل یکی‌اند", async () => {
+  const { SITE_SECTIONS } = await import("../src/routes/api.js");
+  const html = readFileSync(path.join(SITE, "index.html"), "utf8");
+  const hooks = [...html.matchAll(/data-section="([^"]+)"/g)].map((m) => m[1]);
+  const known = SITE_SECTIONS.map((s) => s.key);
+  assert.deepEqual(hooks, known, "ترتیب قلاب‌ها با فهرست بخش‌ها یکی نیست");
+});
+
+test("اسکریپت اتصال، ترتیب بخش‌ها و حالت پیش‌نمایش را می‌شناسد", () => {
+  const js = readFileSync(path.join(SITE, "assets", "js", "hivanu-live.js"), "utf8");
+  assert.ok(js.includes("applySections"));
+  assert.ok(js.includes('data-section'));
+  assert.ok(js.includes("draft=1"));
+  assert.ok(js.includes("api/v1/admin/site/draft"));
+  assert.ok(js.includes("draft-bar"));
+});
+
+test("هیچ فایل عمومی از سقف حجم عبور نمی‌کند", () => {
+  // فایل‌های بزرگ‌تر از این حد در مسیرهای ضعیف ناقص منتقل می‌شوند و
+  // اسکریپت پنل یا تصویر صفحه را از کار می‌اندازند.
+  const LIMIT = 60 * 1024;
+  const big = [];
+  for (const f of walk(SITE)) {
+    const size = statSync(f).size;
+    if (size > LIMIT) big.push(`${path.relative(SITE, f)} — ${Math.round(size / 1024)}KB`);
+  }
+  assert.deepEqual(big, [], "این فایل‌ها از سقف حجم گذشته‌اند");
+});
+
+test("اسکریپت پنل به سه فایل زیر سقف تقسیم شده و هر سه بار می‌شوند", () => {
+  for (const name of ["app.js", "app-modules.js", "app-cms.js"]) {
+    const f = path.join(SITE, "panel", name);
+    assert.ok(statSync(f).size < 60 * 1024, `${name} بزرگ‌تر از سقف است`);
+  }
+  const shell = readFileSync(path.resolve("app/src/index.js"), "utf8");
+  for (const name of ["app.js", "app-modules.js", "app-cms.js"]) {
+    assert.ok(shell.includes(`/panel/${name}`), `${name} در shell بارگذاری نمی‌شود`);
+  }
+});
+
+test("صفحهٔ هیوارو مدل شواهد را دارد و ادعای حکم نمی‌کند", () => {
+  const html = readFileSync(path.join(SITE, "hivaro", "index.html"), "utf8");
+  for (const needle of [
+    "یک آینه، نه یک برچسب",
+    "پایداری در دشواری",
+    "برنامه‌ریزی",
+    "انطباق‌پذیری",
+    "انعطاف شناختی",
+    "پل گمشده",
+    "چراغ‌های شهر",
+    "قانون عوض می‌شود",
+    "بدون رضایت، بدون داده",
+  ]) assert.ok(html.includes(needle), `نبود: ${needle}`);
+
+  // ادعاهای ممنوع
+  for (const bad of ["استعداد تو", "شغل مناسب تو", "رشتهٔ مناسب تو", "هوش تو"]) {
+    assert.ok(!html.includes(bad), `ادعای ممنوع: ${bad}`);
+  }
+  assert.ok(html.includes("تعیین نمی‌کند"));
+});
+
+
+
+test("اصطلاحات مدیریتی و حقوقی از صفحه‌های عمومی بیرون رفته‌اند", () => {
+  const banned = ["لایسنس", "مالکیت", "پرچم‌دار", "در حال آماده‌سازی", "وضعیت توسعه", "گزارش فنی"];
+  const hits = [];
+  for (const file of walk(SITE).filter((f) => f.endsWith(".html"))) {
+    const text = readFileSync(file, "utf8");
+    for (const w of banned) if (text.includes(w)) hits.push(`${path.relative(SITE, file)}: ${w}`);
+  }
+  assert.deepEqual(hits, [], "این صفحه‌ها هنوز زبان داخلی دارند");
 });

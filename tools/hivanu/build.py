@@ -356,8 +356,8 @@ HIVARO_BODY = """
 </div></section>
 
 <section class="section"><div class="container">
-  <div class="sec-head"><div><span class="eyebrow">مأموریت‌ها</span><h2>سه تجربهٔ کوتاه</h2></div>
-    <a class="link-arrow" href="play/">همهٔ مأموریت‌ها</a></div>
+  <div class="sec-head"><div><span class="eyebrow">بازی‌ها</span><h2>چهار تجربهٔ کوتاه</h2></div>
+    <a class="link-arrow" href="play/">همهٔ بازی‌ها</a></div>
   <div class="hv-programs">
     <a class="hv-program" href="play/?m=bridge">
       <div class="hv-program__top"><h3>پل گمشده</h3><span class="tag">۵ دقیقه</span></div>
@@ -373,6 +373,11 @@ HIVARO_BODY = """
       <div class="hv-program__top"><h3>قانون عوض می‌شود</h3><span class="tag">۴ دقیقه</span></div>
       <p>کارت‌ها را دسته‌بندی کن؛ وسط کار قاعده عوض می‌شود.</p>
       <div class="hv-program__foot"><span class="small muted">انعطاف شناختی</span></div>
+    </a>
+    <a class="hv-program" href="play/?m=galaxy">
+      <div class="hv-program__top"><h3>رمزگشای کهکشان</h3><span class="tag">۸ دقیقه</span></div>
+      <p>الگوی پنهان ستاره‌ها را پیدا کن و رمز هر سیاره را بگشا.</p>
+      <div class="hv-program__foot"><span class="small muted">کشف الگو · ۱۵ مرحله</span></div>
     </a>
   </div>
 </div></section>
@@ -417,7 +422,7 @@ STATUS_NOTE = {
     "hivabazaar": "فروشگاه باز است؛ محصولات پس از تأیید عرضه اضافه می‌شوند.",
 }
 STATUS_TAG = {"hivaro": "ok", "hivamooz": "warn", "hivabazaar": "warn"}
-STATUS_LABEL = {"hivaro": "مأموریت‌ها فعال", "hivamooz": "در حال آماده‌سازی", "hivabazaar": "در حال آماده‌سازی"}
+STATUS_LABEL = {"hivaro": "بازی‌ها فعال", "hivamooz": "به‌زودی", "hivabazaar": "به‌زودی"}
 
 
 # ───────────────────────────── صفحهٔ هر بخش
@@ -462,9 +467,9 @@ def build_sections():
     <ul class="feature-list">{feats}</ul>
     <div class="hero__actions" style="margin-top:18px">{cta}<a class="btn btn--ghost" href="../hivanu/">بازگشت به هیوانو</a></div>
   </div>
-  <div class="card"><h3>وضعیت</h3>
-    <p>{esc(s["tag"])}. {esc(STATUS_NOTE.get(s["slug"], "این بخش در حال آماده‌سازی است و بخش‌های ساخته‌نشده با «به‌زودی» مشخص می‌شوند."))}</p>
-    <span class="tag tag--{STATUS_TAG.get(s["slug"], "warn")}">{esc(STATUS_LABEL.get(s["slug"], "در حال آماده‌سازی"))}</span>
+  <div class="card"><h3>چه چیزی در راه است؟</h3>
+    <p>{esc(s["tag"])}. {esc(STATUS_NOTE.get(s["slug"], "این بخش هنوز باز نشده. وقتی آماده شد، از همین‌جا می‌توانی واردش شوی."))}</p>
+    <span class="tag tag--{STATUS_TAG.get(s["slug"], "warn")}">{esc(STATUS_LABEL.get(s["slug"], "به‌زودی"))}</span>
   </div>
 </div></section>
 {extra}'''
@@ -590,30 +595,27 @@ def world_page(w):
 # ───────────────────────────── هیوارو: صفحهٔ بازی
 def build_hivaro_play():
     body = """
-<section class="page-hero hv-hero" style="--hv:#6b5aa8">
+<section class="hv-gamepage">
   <div class="container">
-    <nav class="crumbs"><a href="../../index.html">خانه</a> ← <a href="../">هیوارو</a> ← <span>مأموریت</span></nav>
-    <p class="hv-kicker">HIVARO · PLAY</p>
-    <h1>یک مأموریت کوتاه</h1>
-    <p class="lead">چند دقیقه بازی کن؛ در پایان، شواهد همین اجرا را با زبان توصیفی می‌بینی. نه نمره، نه رتبه، نه حکم استعداد.</p>
-    <div class="hero__badges"><span class="chip">بدون مقایسه با دیگران</span><span class="chip">قابل حذف</span></div>
+    <nav class="crumbs"><a href="../../index.html">خانه</a> ← <a href="../">هیوارو</a> ← <span>بازی‌ها</span></nav>
+    <div id="hivaro-play" class="hv-play"></div>
+    <noscript><p class="hv-soon"><strong>برای بازی، جاوااسکریپت لازم است</strong><span>بازی‌ها در مرورگر اجرا می‌شوند.</span></p></noscript>
+    <p class="hv-gamepage__foot">
+      <a href="../">بازگشت به هیوارو</a> ·
+      <button type="button" class="linklike" data-report-issue>مشکلی دیدم</button>
+    </p>
   </div>
-</section>
-<section class="section"><div class="container">
-  <div id="hivaro-play" class="hv-play"></div>
-  <noscript><p class="hv-soon"><strong>برای بازی، جاوااسکریپت لازم است</strong><span>مأموریت‌ها در مرورگر اجرا می‌شوند.</span></p></noscript>
-</div></section>
-<section class="section section--alt"><div class="container">
-  <div class="sec-head"><div><span class="eyebrow">پیش از شروع</span><h2>سه چیز را بدان</h2></div></div>
-  <div class="hv-grid">
-    <div class="hv-principle"><h3>رضایت لازم است</h3><p>بدون رضایت «پردازش داده» هیچ رویدادی ثبت نمی‌شود.</p></div>
-    <div class="hv-principle"><h3>یک اجرا کافی نیست</h3><p>گزارش فقط همین اجرا را توصیف می‌کند؛ چند تجربهٔ متفاوت تصویر بهتری می‌دهد.</p></div>
-    <div class="hv-principle"><h3>حذف همیشه ممکن است</h3><p>هر زمان بخواهی، همهٔ دادهٔ هیوارو از حساب پاک می‌شود.</p></div>
-  </div>
-</div></section>"""
-    page("hivaro/play/index.html", "مأموریت هیوارو | HIVANU",
-         "مأموریت‌های کوتاه هیوارو برای دیدن شواهد رفتاری، بدون نمره و رتبه.",
-         body, "../../", "hivaro/", scripts='<script src="/assets/js/hivaro-missions.js" defer></script>')
+</section>"""
+    page("hivaro/play/index.html", "بازی‌های هیوارو | HIVANU",
+         "بازی‌های کوتاه هیوارو برای کشف علاقه و دیدن شیوهٔ مواجهه با مسئله.",
+         body, "../../", "hivaro/",
+         extra_class="hv-playpage",
+         scripts=(
+             '<script src="../../assets/js/hivaro-sdk.js" defer></script>'
+             '<script src="../../assets/js/hivaro-games.js" defer></script>'
+             '<script src="../../assets/js/hivaro-play.js" defer></script>'
+             '<script src="../../assets/js/hivaro-criterion.js" defer></script>'
+         ))
 
 
 # ───────────────────────────── همکاری
@@ -631,7 +633,7 @@ def build_collab():
   <div class="hv-grid">
     <div class="hv-principle"><h3>کارگاه اختصاصی</h3><p>طراحی و اجرای کارگاه متناسب با گروه سنی و هدف سازمان.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
     <div class="hv-principle"><h3>همکاری با مدرسه</h3><p>اجرای برنامه‌های تجربه‌محور در فضای مدرسه یا کافه فیکا.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
-    <div class="hv-principle"><h3>همکاری دنیای داستانی</h3><p>معرفی دنیا با عنوان همکاری یا لایسنس؛ بدون انتقال مالکیت.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
+    <div class="hv-principle"><h3>همکاری دنیای داستانی</h3><p>داستان هر دنیا با همکاری صاحب آن ساخته و معرفی می‌شود.</p><span class="tag tag--warn">جزئیات به‌زودی</span></div>
   </div>
   <div class="card" style="margin-top:22px">
     <h3>ارتباط</h3>

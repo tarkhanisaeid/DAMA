@@ -50,6 +50,11 @@ const MISSION_MAP = {
     { indicator: "switch_recovery", dimension: "flexibility" },
     { indicator: "actions", dimension: "perseverance" },
   ],
+  galaxy: [
+    { indicator: "accuracy", dimension: "planning" },
+    { indicator: "post_fail_actions", dimension: "perseverance" },
+    { indicator: "switch_recovery", dimension: "flexibility" },
+  ],
 };
 
 /* ─────────────── کمکی ─────────────── */
@@ -91,8 +96,8 @@ export function computeIndicators(events, missionKey) {
     duration_ms: lastEvent ? Math.max(0, lastEvent.at) : 0,
   };
 
-  // مأموریت دسته‌بندی: دقت کل و دقت پس از تغییر قاعده
-  if (missionKey === "sort") {
+  // مأموریت‌های انتخابی: دقت کل و دقت پس از تغییر سختی/قاعده
+  if (missionKey === "sort" || missionKey === "galaxy") {
     const graded = list.filter((e) => e.kind === "success" || e.kind === "fail");
     out.accuracy = graded.length ? graded.filter((e) => e.kind === "success").length / graded.length : 0;
 
@@ -111,6 +116,27 @@ export function computeIndicators(events, missionKey) {
 }
 
 /* ─────────────── عمومی ─────────────── */
+
+/** فهرست بازی‌های فعال برای صفحهٔ بازی — از جدول پنل، نه از کد. */
+export async function listGamesPublic(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT key, fa, en, desc, poster, category, age_min, age_max, minutes, levels, difficulties, version FROM hivaro_games WHERE enabled = 1 ORDER BY order_index, key"
+  ).all();
+  return ok({ games: results });
+}
+
+/** گزارش خطا یا بازخورد از داخل بازی؛ بدون داده شخصی و با سقف طول. */
+export async function postGameFeedback(env, request) {
+  const b = await readJson(request, 4 * 1024);
+  const gameKey = String(b.game_key || "").slice(0, 40);
+  const message = String(b.message || "").slice(0, 500).trim();
+  if (!message) return fail("متن گزارش خالی است.", 400, "validation");
+  const id = randomToken(10);
+  await env.DB.prepare(
+    "INSERT INTO hivaro_feedback (id, game_key, kind, message, at) VALUES (?, ?, ?, ?, ?)"
+  ).bind(id, gameKey, String(b.kind || "issue").slice(0, 20), message, now()).run();
+  return ok({ sent: true });
+}
 
 /** فهرست مأموریت‌های فعال برای صفحهٔ هیوارو. */
 export async function listMissionsPublic(env) {
@@ -423,6 +449,58 @@ export async function adminSaveMission(env, request) {
     now(), key
   ).run();
   await auditHivaro(env, session.user.id, "hivaro.mission.save", key, { status });
+  return ok({ saved: true });
+}
+
+export async function adminListGames(env, request) {
+  await guard(env, request, "content", "read");
+  const { results } = await env.DB.prepare("SELECT * FROM hivaro_games ORDER BY order_index, key").all();
+  const { results: stats } = await env.DB.prepare(
+    "SELECT mission_key, COUNT(*) AS runs, SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done FROM hivaro_runs GROUP BY mission_key"
+  ).all();
+  const byKey = Object.fromEntries(stats.map((r) => [r.mission_key, r]));
+  const { results: errors } = await env.DB.prepare(
+    "SELECT game_key, COUNT(*) AS n FROM hivaro_feedback GROUP BY game_key"
+  ).all();
+  const errBy = Object.fromEntries(errors.map((r) => [r.game_key, r.n]));
+  return ok(results.map((g) => ({ ...g, runs: byKey[g.key]?.runs || 0, done: byKey[g.key]?.done || 0,
+    reports: errBy[g.key] || 0 })));
+}
+
+export async function adminSaveGame(env, request) {
+  const session = await guard(env, request, "content", "write");
+  requireCsrf(session, request);
+  const b = await readJson(request, 16 * 1024);
+  const key = String(b.key || "").trim();
+  const row = await env.DB.prepare("SELECT * FROM hivaro_games WHERE key = ?").bind(key).first();
+  if (!row) return fail("بازی پیدا نشد.", 404, "not_found");
+
+  const clip = (v, n) => String(v === undefined ? "" : v).slice(0, n);
+  const num = (v, def, lo, hi) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : def;
+  };
+  await env.DB.prepare(
+    `UPDATE hivaro_games SET fa = ?, en = ?, desc = ?, guide = ?, poster = ?, category = ?,
+       age_min = ?, age_max = ?, minutes = ?, difficulties = ?, enabled = ?, order_index = ?,
+       version = ?, updated_at = ? WHERE key = ?`
+  ).bind(
+    b.fa === undefined ? row.fa : clip(b.fa, 80),
+    b.en === undefined ? row.en : clip(b.en, 60),
+    b.desc === undefined ? row.desc : clip(b.desc, 400),
+    b.guide === undefined ? row.guide : clip(b.guide, 600),
+    b.poster === undefined ? row.poster : clip(b.poster, 400),
+    b.category === undefined ? row.category : clip(b.category, 40),
+    b.age_min === undefined ? row.age_min : num(b.age_min, row.age_min, 6, 18),
+    b.age_max === undefined ? row.age_max : num(b.age_max, row.age_max, 6, 18),
+    b.minutes === undefined ? row.minutes : num(b.minutes, row.minutes, 1, 60),
+    b.difficulties === undefined ? row.difficulties : clip(b.difficulties, 40),
+    b.enabled === undefined ? row.enabled : (b.enabled ? 1 : 0),
+    b.order_index === undefined ? row.order_index : num(b.order_index, row.order_index, 0, 999),
+    b.version === undefined ? row.version : clip(b.version, 20),
+    now(), key
+  ).run();
+  await auditHivaro(env, session.user.id, "hivaro.game.save", key, { enabled: b.enabled });
   return ok({ saved: true });
 }
 

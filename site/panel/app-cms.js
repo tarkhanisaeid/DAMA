@@ -322,6 +322,51 @@
 
   /* ─────────── هیوارو: مأموریت‌ها و آمار ─────────── */
 
+
+  function gamesPanel(list) {
+    if (!list || !list.length) return "";
+    return '<h3>بازی‌ها</h3>' +
+      '<p class="small muted">پوستر، توضیح، گروه سنی و ترتیب نمایش از همین‌جا مدیریت می‌شود. ' +
+      'قواعد سنجش (شاخص‌ها، آستانه‌ها و نگاشت به ابعاد) عمداً از این جدول قابل تغییر نیست.</p>' +
+      '<div class="table-wrap" style="margin-top:12px"><table class="atable"><thead><tr>' +
+      '<th>بازی</th><th>توضیح</th><th>سن</th><th>دقیقه</th><th>ترتیب</th><th>آمار</th><th>نمایش</th><th>اقدام</th></tr></thead><tbody>' +
+      list.map(function (g) {
+        return '<tr data-game="' + esc(g.key) + '">' +
+          '<td><strong>' + esc(g.fa) + '</strong><br><span class="small muted ltr">' + esc(g.key) + ' · v' + esc(g.version) + '</span></td>' +
+          '<td><textarea data-g-desc rows="2" style="min-width:180px">' + esc(g.desc) + '</textarea>' +
+            '<input data-g-poster placeholder="نشانی پوستر (اختیاری)" value="' + esc(g.poster || "") + '" dir="ltr" style="margin-top:4px">' +
+            '<input data-g-guide placeholder="راهنمای کوتاه" value="' + esc(g.guide || "") + '" style="margin-top:4px"></td>' +
+          '<td class="ltr small"><input class="score-input" type="number" data-g-amin value="' + esc(String(g.age_min)) + '">–' +
+            '<input class="score-input" type="number" data-g-amax value="' + esc(String(g.age_max)) + '"></td>' +
+          '<td><input class="score-input" type="number" data-g-min value="' + esc(String(g.minutes)) + '"></td>' +
+          '<td><input class="score-input" type="number" data-g-order value="' + esc(String(g.order_index)) + '"></td>' +
+          '<td class="small">' + FA(g.runs) + ' اجرا<br>' + FA(g.done) + ' کامل<br>' + FA(g.reports) + ' گزارش</td>' +
+          '<td>' + (g.enabled ? '<span class="tag tag--ok">فعال</span>' : '<span class="tag tag--warn">خاموش</span>') + '</td>' +
+          '<td><button class="btn btn--ghost btn--sm" data-g-save>ذخیره</button> ' +
+            '<button class="btn btn--ghost btn--sm" data-g-toggle>' + (g.enabled ? "خاموش" : "فعال") + '</button> ' +
+            '<a class="btn btn--ghost btn--sm" href="/hivaro/play/?m=' + esc(g.key) + '" target="_blank" rel="noopener">پیش‌نمایش</a></td>' +
+          '</tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+
+  async function saveGameRow(row, extra) {
+    var key = row.getAttribute("data-game");
+    var body = {
+      key: key,
+      desc: row.querySelector("[data-g-desc]").value,
+      poster: row.querySelector("[data-g-poster]").value,
+      guide: row.querySelector("[data-g-guide]").value,
+      age_min: Number(row.querySelector("[data-g-amin]").value),
+      age_max: Number(row.querySelector("[data-g-amax]").value),
+      minutes: Number(row.querySelector("[data-g-min]").value),
+      order_index: Number(row.querySelector("[data-g-order]").value),
+    };
+    Object.assign(body, extra || {});
+    await api("/api/v1/admin/hivaro/games", { method: "POST", body: body });
+    toast("ذخیره شد");
+    await hivaroAdmin();
+  }
+
   function pilotPanel(p) {
     if (!p) return '<p class="small muted">گزارش پایلوت خوانده نشد.</p>';
     var indFa = { post_fail_actions: "حرکت پس از اولین شکست", retries: "شروع دوباره" };
@@ -354,6 +399,7 @@
     var missions = await api("/api/v1/admin/hivaro/missions");
     var stats = await api("/api/v1/admin/hivaro/stats").catch(function () { return { byMission: [], byDim: [], totals: {} }; });
     var pilot = await api("/api/v1/admin/hivaro/pilot").catch(function () { return null; });
+    var gameList = await api("/api/v1/admin/hivaro/games").catch(function () { return []; });
     var box = document.getElementById("panel-body");
     var st = {};
     (stats.byMission || []).forEach(function (m) { st[m.mission_key] = m; });
@@ -366,7 +412,10 @@
       '<div class="kpi"><span class="kpi__k">نوجوانان</span><strong class="kpi__v">' + FA(stats.totals?.teens || 0) + '</strong></div>' +
       '<div class="kpi"><span class="kpi__k">مأموریت فعال</span><strong class="kpi__v">' + FA((missions || []).filter(function (m) { return m.status === "active"; }).length) + '</strong></div>' +
       '</div>' +
-      '<div class="table-wrap" style="margin-top:18px"><table class="atable"><thead><tr>' +
+      gamesPanel(gameList) +
+
+      '<h3 style="margin-top:28px">وضعیت موتور سنجش</h3>' +
+      '<div class="table-wrap"><table class="atable"><thead><tr>' +
       '<th>مأموریت</th><th>وضعیت</th><th>اجرا</th><th>تکمیل</th><th>ترتیب</th><th>اقدام</th></tr></thead><tbody>' +
       (missions || []).map(function (m) {
         var s = st[m.key] || { runs: 0, done: 0 };
@@ -395,6 +444,17 @@
         : '<p class="small muted">هنوز شواهدی ثبت نشده است.</p>');
 
     box.addEventListener("click", async function (e) {
+      var gsave = e.target.closest("[data-g-save]");
+      var gtog = e.target.closest("[data-g-toggle]");
+      try {
+        if (gsave) { await saveGameRow(gsave.closest("[data-game]")); return; }
+        if (gtog) {
+          var grow = gtog.closest("[data-game]");
+          var enabled = gtog.textContent.trim() === "فعال";
+          await saveGameRow(grow, { enabled: enabled });
+          return;
+        }
+      } catch (ex) { toast(ex.message, false); return; }
       var btn = e.target.closest("[data-mstatus]");
       if (!btn) return;
       var row = btn.closest("[data-mission]");

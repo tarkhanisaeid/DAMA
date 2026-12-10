@@ -132,3 +132,19 @@ test("مسیرهای بخش‌ها، پیش‌نمایش و برش بدون ور
     assert.equal(res.status, 401, `${method} ${path}`);
   }
 });
+
+test("فهرست بازی‌های هیوارو عمومی است و مدیریتش بسته", async () => {
+  const pub = await call("/api/v1/hivaro/games");
+  assert.equal(pub.status, 200);
+  assert.ok(Array.isArray((await pub.json()).data.games));
+
+  for (const [method, path] of [["GET", "/api/v1/admin/hivaro/games"], ["POST", "/api/v1/admin/hivaro/games"]]) {
+    const res = await call(path, { method, headers: { "content-type": "application/json" }, body: method === "GET" ? undefined : "{}" });
+    assert.equal(res.status, 401, `${method} ${path}`);
+  }
+
+  const empty = await call("/api/v1/hivaro/feedback", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game_key: "galaxy", message: "" }),
+  });
+  assert.equal(empty.status, 400, "گزارش خالی رد می‌شود");
+});

@@ -788,3 +788,142 @@ body:has(.draft-bar) { padding-bottom: 46px; }
 }
 .hv-likert__dot:hover { border-color: var(--brand); }
 .hv-likert__dot.is-on { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); font-weight: 700; }
+
+/* ============================================================================
+   هیوارو — محیط بازی، فهرست بازی‌ها و قاب مشترک
+   ========================================================================== */
+.hv-playpage { background: var(--bg-alt); }
+.hv-playpage .site-footer { display: none; }
+.hv-gamepage { padding-block: 18px 40px; min-height: calc(100vh - var(--header-h)); }
+.hv-gamepage .container { max-width: 980px; }
+.hv-gamepage__foot { margin-top: 22px; font-size: .82rem; color: var(--muted); text-align: center; }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--brand-deep); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* فهرست بازی‌ها */
+.hv-catalog { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
+.hv-gamecard {
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--radius-lg); border: 1px solid var(--line);
+  background: var(--surface); box-shadow: var(--shadow);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.hv-gamecard:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.hv-gamecard__art {
+  position: relative; aspect-ratio: 16 / 10;
+  background-size: cover; background-position: center;
+  display: grid; place-items: center;
+  background-image:
+    radial-gradient(120% 120% at 20% 0%, color-mix(in srgb, var(--brand) 55%, transparent), transparent 60%),
+    radial-gradient(100% 100% at 90% 100%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 62%),
+    linear-gradient(160deg, #123746, #0d1c26);
+}
+.hv-gamecard__art::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,.5) 0 1.5px, transparent 2px);
+  background-size: 26px 26px; opacity: .35;
+}
+.hv-gamecard__art[data-key="bridge"] { background-image: radial-gradient(90% 90% at 30% 20%, #2f6f9e, #0d2438 70%); }
+.hv-gamecard__art[data-key="lights"] { background-image: radial-gradient(90% 90% at 70% 20%, #c8892f, #2a1a08 72%); }
+.hv-gamecard__art[data-key="sort"] { background-image: radial-gradient(90% 90% at 30% 80%, #6b5aa8, #1a1430 72%); }
+.hv-gamecard__art[data-key="galaxy"] { background-image: radial-gradient(80% 80% at 50% 10%, #2b1e5e, #080a1c 72%); }
+.hv-gamecard__badge {
+  position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1;
+  padding: 4px 12px; border-radius: 999px; font-size: .72rem; font-weight: 600;
+  background: rgba(0,0,0,.4); color: #fff; border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(6px);
+}
+.hv-gamecard__body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; }
+.hv-gamecard__body h3 { margin: 0; font-size: 1.08rem; }
+.hv-gamecard__body p { margin: 0; font-size: .86rem; color: var(--muted); line-height: 1.65; }
+.hv-gamecard__meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: .76rem; color: var(--muted); margin: 2px 0 8px; }
+.hv-gamecard__meta span { display: inline-flex; align-items: center; gap: 4px; }
+.hv-gamecard .btn { margin-top: auto; align-self: flex-start; }
+.hv-catalog__note { margin-top: 18px; }
+
+/* قاب بازی */
+.hv-game {
+  border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--line);
+  background: var(--surface); box-shadow: var(--shadow-lg);
+}
+.hv-game__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+}
+.hv-game__title { display: flex; flex-direction: column; gap: 2px; }
+.hv-game__title strong { font-size: .98rem; }
+.hv-game__sub { font-size: .76rem; color: var(--muted); }
+.hv-game__tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hv-game__btn {
+  display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+  font: inherit; font-size: .8rem; cursor: pointer;
+}
+.hv-game__btn:hover { border-color: var(--brand); color: var(--brand-deep); }
+.hv-game__body { padding: clamp(14px, 3vw, 24px); display: flex; flex-direction: column; align-items: center; }
+.hv-game__body > p { text-align: center; }
+.hv-gamepage .hv-grid-puzzle { width: 100%; }
+.hv-game__hintbar { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+/* رمزگشای کهکشان */
+.hv-sky {
+  display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 16px);
+  flex-wrap: wrap; width: 100%; padding: clamp(18px, 4vw, 34px) 12px;
+  border-radius: var(--radius-lg); margin: 10px 0 16px;
+  background:
+    radial-gradient(40% 60% at 50% 0%, rgba(107, 90, 168, .45), transparent 70%),
+    radial-gradient(30% 40% at 80% 80%, rgba(53, 196, 196, .18), transparent 70%),
+    #080a1c;
+  border: 1px solid #1d2550;
+}
+.hv-sky__q { font-size: 2rem; color: #8f9bd0; font-weight: 700; }
+.hv-star {
+  display: inline-block; width: calc(46px * var(--sz, 1)); height: calc(46px * var(--sz, 1));
+  background: var(--sc, #fcca46);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--sc, #fcca46) 70%, transparent));
+}
+.hv-star--sm { width: calc(38px * var(--sz, 1)); height: calc(38px * var(--sz, 1)); }
+.hv-star--star { clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.hv-star--moon { border-radius: 50%; box-shadow: inset -10px 4px 0 0 #080a1c; }
+.hv-star--planet { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--sc) 42%, color-mix(in srgb, var(--sc) 50%, #000) 100%); }
+.hv-star--comet { border-radius: 50% 50% 50% 10%; transform: rotate(-20deg); }
+
+.hv-galaxy-options { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; width: 100%; }
+.hv-galaxy-opt {
+  display: grid; place-items: center; width: clamp(84px, 20vw, 110px); aspect-ratio: 1;
+  border-radius: var(--radius-lg); border: 2px solid #1d2550; background: #0b0f26;
+  cursor: pointer; transition: transform .15s ease, border-color .15s ease;
+}
+.hv-galaxy-opt:hover { transform: translateY(-3px); border-color: var(--brand); }
+.hv-galaxy-opt.is-ok { border-color: #35c4c4; box-shadow: 0 0 0 4px rgba(53,196,196,.25); }
+.hv-galaxy-opt.is-bad { border-color: #b23b2e; opacity: .55; }
+.hv-locked { pointer-events: none; }
+
+/* بازخورد و اعلان */
+.hv-toast {
+  position: fixed; inset-inline-start: 50%; bottom: 26px; transform: translate(50%, 24px);
+  padding: 11px 20px; border-radius: 999px; font-size: .86rem; font-weight: 600;
+  background: var(--ink); color: var(--bg); z-index: 700; opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.hv-toast.is-on { opacity: 1; transform: translate(50%, 0); }
+
+/* توقف */
+.hv-pause { position: fixed; inset: 0; z-index: 650; display: grid; place-items: center; padding: 20px;
+  background: rgba(7, 18, 26, .72); backdrop-filter: blur(4px); }
+.hv-pause[hidden] { display: none; }
+.hv-pause__box { width: min(360px, 100%); padding: 24px; border-radius: var(--radius-lg);
+  background: var(--surface); border: 1px solid var(--line); text-align: center; box-shadow: var(--shadow-lg); }
+.hv-pause__box h3 { margin-top: 0; }
+.hv-pause__actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+
+.hv-feedback { margin: 0 auto; }
+
+@media (max-width: 900px) {
+  .hv-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .hv-catalog { grid-template-columns: 1fr; }
+  .hv-gamepage .crumbs { margin-bottom: 10px; }
+  .hv-star { --sz: .85; }
+}
